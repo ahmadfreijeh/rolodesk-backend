@@ -108,8 +108,8 @@ When an action saves several things that must succeed or fail together (a pipeli
   | `NotFound` | 404 (also any URL with no route) |
   | `Conflict` | 409 |
   | `RuleBroken` | 422 |
-  | `ValidationError` (Zod) | 400, with the field issues |
-  | Anything else | 500, with a generic message |
+  | `ValidationError` (Zod) | 400, with the field issues (also a body that isn't valid JSON or is too large) |
+  | Anything else | 500, code `InternalError`, with a generic message |
 
 - Every error response has this shape:
 
