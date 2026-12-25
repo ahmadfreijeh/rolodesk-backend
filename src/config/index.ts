@@ -7,6 +7,7 @@ const schema = z.object({
   DATABASE_URL: z.url(),
   REDIS_URL: z.url(),
   JWT_SECRET: z.string().min(32),
+  FRONTEND_ORIGIN: z.url(),
 });
 
 const result = schema.safeParse(process.env);

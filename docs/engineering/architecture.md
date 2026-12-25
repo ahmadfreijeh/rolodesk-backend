@@ -33,6 +33,8 @@ flowchart TD
 
 Steps 1 to 3 run before the controller, in that order. A request the user isn't allowed to make is rejected before its input is looked at.
 
+**CORS** runs before every route. It allows only `FRONTEND_ORIGIN` and the `Content-Type` and `Authorization` request headers, and answers the browser's `OPTIONS` preflight with 204 without auth.
+
 The one exception is the health check, `GET /health`. It skips auth and the role check, so a monitoring tool can call it without signing in (PRD 05).
 
 **Request ID.** Every request gets an ID from pino-http: the `X-Request-Id` request header if one is sent, otherwise a new UUID. It is on every log line for the request and is sent back in the `X-Request-Id` response header (T005).
@@ -124,7 +126,7 @@ When an action saves several things that must succeed or fail together (a pipeli
 
 ## Config
 
-`src/config/` reads `process.env` once at start-up and checks it with Zod. If a value is missing or wrong, the app refuses to start. `NODE_ENV` is `development`, `test` or `production`; it stops the seeder in production. `JWT_SECRET` signs the access tokens and must be at least 32 characters (T009). `.env.example` lists every value and is committed; `.env` is not. Locally, Node 22's `--env-file` loads `.env`.
+`src/config/` reads `process.env` once at start-up and checks it with Zod. If a value is missing or wrong, the app refuses to start. `NODE_ENV` is `development`, `test` or `production`; it stops the seeder in production. `JWT_SECRET` signs the access tokens and must be at least 32 characters (T009). `FRONTEND_ORIGIN` is the one origin CORS allows (`http://localhost:3001` locally). `.env.example` lists every value and is committed; `.env` is not. Locally, Node 22's `--env-file` loads `.env`.
 
 ## Folder layout
 

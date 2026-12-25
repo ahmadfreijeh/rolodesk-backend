@@ -1,6 +1,8 @@
 import { randomUUID } from 'node:crypto';
+import cors from 'cors';
 import express from 'express';
 import { pinoHttp } from 'pino-http';
+import { config } from './config/index.js';
 import { errorHandler, notFoundHandler } from './errors/index.js';
 import { logger } from './lib/logger.js';
 import { authRouter } from './routes/auth.route.js';
@@ -20,6 +22,14 @@ app.use(
     customLogLevel: (_req, res, err) => (err || res.statusCode >= 500 ? 'error' : 'info'),
     customSuccessObject: (req, _res, val) => ({ ...val, body: req.body }),
     customErrorObject: (req, _res, _err, val) => ({ ...val, body: req.body }),
+  }),
+);
+// Lets the frontend call the API. Preflight OPTIONS requests are answered here,
+// before any route, so they never need a token.
+app.use(
+  cors({
+    origin: config.FRONTEND_ORIGIN,
+    allowedHeaders: ['Content-Type', 'Authorization'],
   }),
 );
 app.use(express.json());
