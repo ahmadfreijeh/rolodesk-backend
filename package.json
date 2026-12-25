@@ -11,7 +11,8 @@
     "start": "node dist/server.js",
     "typecheck": "tsc --noEmit",
     "lint": "eslint . && prettier --check .",
-    "format": "prettier --write ."
+    "format": "prettier --write .",
+    "postinstall": "prisma generate"
   },
   "repository": {
     "type": "git",
@@ -32,11 +33,13 @@
     "eslint": "^10.17.0",
     "eslint-config-prettier": "^10.2.0",
     "prettier": "^3.10.3",
+    "prisma": "^6.19.3",
     "tsx": "^4.23.16",
     "typescript": "~6.0",
     "typescript-eslint": "^8.77.0"
   },
   "dependencies": {
+    "@prisma/client": "^6.19.3",
     "zod": "^4.6.7"
   }
 }
