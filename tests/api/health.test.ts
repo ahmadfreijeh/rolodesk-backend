@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { app } from '../../src/app.js';
 
 describe('GET /health', () => {
-  it('returns 200 { status: "ok" } with no cookie', async () => {
+  it('returns 200 { status: "ok" } without a token', async () => {
     const res = await request(app).get('/health');
 
     expect(res.status).toBe(200);

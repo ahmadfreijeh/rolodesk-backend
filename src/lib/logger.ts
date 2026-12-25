@@ -32,7 +32,7 @@ export function redactSecrets(value: unknown, seen = new WeakSet<object>()): unk
 export const logger = pino({
   level: config.LOG_LEVEL,
   redact: {
-    paths: ['req.headers.cookie', 'res.headers["set-cookie"]'],
+    paths: ['req.headers.authorization'],
     censor: CENSOR,
   },
   formatters: {
