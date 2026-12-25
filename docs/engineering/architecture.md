@@ -143,10 +143,13 @@ src/
   services/
   repositories/     the only folder that imports Prisma (client in prisma.ts)
   errors/           named errors and the error handler
+  types/            all types and interfaces, one file per domain
   jobs/             BullMQ job definitions
   lib/              logger.ts, redis.ts, password.ts
-prisma/             schema, migrations and seed.ts (npm run seed)
+prisma/             schema, migrations, seed.ts runner and seeders/ (npm run seed)
 tests/
   api/              Supertest API tests
   services/         service unit tests, repositories mocked
 ```
+
+**Types.** Every `type` and `interface` lives in `src/types/`, in one file per domain named `<domain>.types.ts` (for example `users.types.ts`, `db.types.ts`, `errors.types.ts`). Other files import them with `import type` and declare none of their own. Prisma's generated model types (`User`, `Role`) are used straight from `@prisma/client`.
