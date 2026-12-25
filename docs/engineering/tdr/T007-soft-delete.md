@@ -11,11 +11,10 @@ Calls, fees and logs (including the pipeline audit trail and budget overrides) a
 
 - **Nothing is hard deleted.** Deleting a record sets its `deleted_at`. The row stays.
 - **Reads leave out deleted rows by default.** Repositories add `deleted_at IS NULL` unless a read asks for deleted rows, for example to show who made an old log entry.
-- **Deleting a user** sets `deleted_at` and removes their sessions, so they are locked out on their next request.
+- **Deleting a user** sets `deleted_at`. The auth step rejects deleted users, so they are locked out on their next request (T009).
 - **Cascade only to what belongs to the parent.** The service soft deletes the children in the same transaction, for example a client account's contacts or an expert's employment history.
 - **Never cascade to money or history.** Pipeline entries, calls, fees and logs can't be deleted at all.
-- **Sessions are the only exception.** They are short-lived login state, not history, so they are removed for real.
-- **The database backs this up.** The app's database user has no `DELETE` grant except on `sessions`, and foreign keys use `ON DELETE RESTRICT`.
+- **The database backs this up.** The app's database user has no `DELETE` grant on any table, and foreign keys use `ON DELETE RESTRICT`.
 
 Details are in [database.md](../database.md).
 
@@ -36,3 +35,7 @@ Details are in [database.md](../database.md).
 - Every read must filter out deleted rows. Forgetting the filter shows deleted data. A shared Prisma extension in the repository layer keeps this in one place.
 - Unique rules, such as user email, need partial indexes (`WHERE deleted_at IS NULL`), which Prisma's schema can't express, so they go in hand-written migrations.
 - Deleted rows stay in the tables and keep growing them.
+
+## Changed
+
+- 2026-12-25: Dropped the `sessions` exception, since login moved to a JWT with no sessions table (T009). There is now no `DELETE` grant on any table.

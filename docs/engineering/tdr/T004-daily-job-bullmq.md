@@ -27,7 +27,7 @@ The BullMQ worker runs in its **own process** (`src/worker.ts`, started with `np
 
 ## Trade-offs
 
-- Redis is a new service to run, monitor and back up. For now it is used only for this job, since login sessions live in Postgres (T002).
+- Redis is a new service to run, monitor and back up. For now it is used only for this job. Login stores nothing in Redis (T009).
 - If Redis is down, the job doesn't run.
 - For a single daily job, this is more setup than strictly needed.
 - Two processes to run and deploy: the API and the worker.

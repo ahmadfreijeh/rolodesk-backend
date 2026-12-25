@@ -39,14 +39,17 @@ The one exception is the health check, `GET /health`. It skips auth and the role
 
 ## Auth
 
-Sign-in uses server sessions stored in Postgres.
+Sign-in uses a JWT access token sent in the `Authorization` header (T009). There is no cookie, no session table and no refresh token.
 
-- **Sign in:** the user sends their email and password. The server checks the password against its bcrypt hash, saves a new session in Postgres, and sends the session ID back in an httpOnly cookie.
-- **Every request:** the auth step reads the cookie, loads the session and its user, and puts the user and their role on the request. If there is no valid session, the request is rejected with 401.
-- **Sign out:** the session is deleted.
+- **Endpoints:** `POST /auth/login` (sign in), `POST /auth/logout` (sign out) and `GET /auth/me` (the current user and their role). Changing your own password comes later.
+- **Sign in:** the user sends their email and password. The server checks the password against its bcrypt hash, signs a JWT and returns it in the body as `{ token, user }`. A wrong email, a wrong password and a deleted user all get the same 401 `Unauthorized` with "Invalid email or password", so nobody can tell which emails exist.
+- **Token:** signed with HS256 using `JWT_SECRET`. It holds `sub` (user ID), `ver` (the user's `token_version`), `iat` and `exp`. The role is not in the token.
+- **Token lifetime:** a fixed 7 days from sign-in. It isn't extended by activity.
+- **Every request:** the client sends `Authorization: Bearer <token>`. The auth step checks the signature and expiry, loads the user and role from the database, and puts them on the request. It rejects with 401 if the header is missing, the token is bad or expired, the user is missing or deleted, or `ver` doesn't match `users.token_version`.
+- **Sign out:** the user's `token_version` goes up by 1, so every token they hold stops working, on all devices. The client also drops its token.
 - **Role changes** take effect on the user's next request, because the user is loaded fresh on every request.
-- **Deleted users** are soft deleted (T007). Deleting a user removes their sessions, and the auth step rejects any user with `deleted_at` set.
-- **Passwords** are stored only as bcrypt hashes. This covers the password an Admin sets for a new user and a user changing their own (PRD 01). Passwords never appear in logs (PRD 05).
+- **Deleted users** are soft deleted (T007). The auth step rejects any user with `deleted_at` set, so they are locked out on their next request.
+- **Passwords** are stored only as bcrypt hashes. This covers the password an Admin sets for a new user and a user changing their own (PRD 01). Changing a password will also raise `token_version`. Passwords and tokens never appear in logs (PRD 05, T005).
 
 ## Daily job
 
@@ -121,7 +124,7 @@ When an action saves several things that must succeed or fail together (a pipeli
 
 ## Config
 
-`src/config/` reads `process.env` once at start-up and checks it with Zod. If a value is missing or wrong, the app refuses to start. `.env.example` lists every value and is committed; `.env` is not. Locally, Node 22's `--env-file` loads `.env`.
+`src/config/` reads `process.env` once at start-up and checks it with Zod. If a value is missing or wrong, the app refuses to start. `NODE_ENV` is `development`, `test` or `production`; it stops the seeder in production. `JWT_SECRET` signs the access tokens and must be at least 32 characters (T009). `.env.example` lists every value and is committed; `.env` is not. Locally, Node 22's `--env-file` loads `.env`.
 
 ## Folder layout
 
@@ -134,14 +137,15 @@ src/
   worker.ts         starts the BullMQ worker
   config/           env checked with Zod
   routes/
+  middleware/       auth step (and the role check later)
   schemas/          Zod schemas
   controllers/
   services/
   repositories/     the only folder that imports Prisma (client in prisma.ts)
   errors/           named errors and the error handler
   jobs/             BullMQ job definitions
-  lib/              logger.ts, redis.ts
-prisma/             schema and migrations
+  lib/              logger.ts, redis.ts, password.ts
+prisma/             schema, migrations and seed.ts (npm run seed)
 tests/
   api/              Supertest API tests
   services/         service unit tests, repositories mocked

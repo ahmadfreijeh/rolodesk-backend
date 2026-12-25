@@ -13,6 +13,10 @@ Internal staff only. Client contacts and experts do not sign in.
 ## Sign-in
 
 - People sign in with their email and a password.
+- A failed sign-in shows one plain message ("Invalid email or password"), whether the email, the password or a deleted account was the reason.
+- A sign-in lasts 7 days. After that the user signs in again.
+- Signing out ends the user's sign-in on every device at once.
+- A role change or a deleted account takes effect on the user's next request. Nobody has to sign out first.
 - There is no self sign-up. Only an Admin creates accounts.
 - When an Admin creates a user, the Admin sets that user's password and gives it to them outside the app.
 - A signed-in user can change their own password.
@@ -79,6 +83,6 @@ Each user has exactly one role.
 3. **Project owner.** Settled in PRD 03: the PM who creates a project owns it, can hand it to another PM, and is the only one who can edit it.
 4. **Admin and the audit trail.** Admins see only user management, but the audit trail is open to "all roles". Should Admins see it?
 5. **Forgotten passwords.** With no reset option, what does a user do if they forget their password? Can an Admin set a new one?
-6. **Leavers.** Settled: an Admin deletes the account. Deleting is a soft delete: the user is locked out and their sessions end, but their history and calls stay (see T007).
+6. **Leavers.** Settled: an Admin deletes the account. Deleting is a soft delete: the user is locked out on their next request, but their history and calls stay (see T007).
 7. **Time zone.** Settled in PRD 04: each user picks their time zone in their profile.
 8. **Sign-in records.** Should sign-ins, role changes and blocked requests be recorded?

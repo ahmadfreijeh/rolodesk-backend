@@ -18,7 +18,6 @@ To keep the diagrams readable:
 erDiagram
     roles ||--o{ users : ""
     roles ||--o{ role_permissions : ""
-    users ||--o{ sessions : ""
     users ||--o{ projects : "owns"
 
     experts ||--o{ employments : ""
@@ -45,7 +44,6 @@ erDiagram
 erDiagram
     roles ||--o{ users : "has"
     roles ||--o{ role_permissions : "grants"
-    users ||--o{ sessions : "signs in with"
     users |o--o{ logs : "did (null for daily job)"
 
     roles {
@@ -66,13 +64,9 @@ erDiagram
         text password_hash "bcrypt"
         text name
         int role_id FK
-        text time_zone "IANA, e.g. Europe/Paris"
+        text time_zone "IANA, e.g. Europe/Paris, default UTC"
+        int token_version "in the JWT, default 0"
         timestamptz deleted_at
-    }
-    sessions {
-        text id PK "sent in httpOnly cookie"
-        uuid user_id FK
-        timestamptz expires_at
     }
     logs {
         bigint id PK
@@ -234,7 +228,7 @@ erDiagram
 
 ## Relationships
 
-### Login and access (PRD 01, T002)
+### Login and access (PRD 01, T009)
 
 - **roles → users (one to many).** Each user has exactly one role, so the role sits on the user as `role_id`. One role is shared by many users.
 - **roles → role_permissions (one to many).** PRD 01 asks for a table listing what each role can use. There is no `permissions` table: the list of URLs is defined in the code. Each `role_permissions` row is one role and one URL, with four flags:
@@ -252,8 +246,11 @@ erDiagram
   - **Budget override:** `POST /pipeline-entries/:id/budget-override`. Only PMs have `can_add` on it, and the service also checks that the PM owns the project.
   - **Paid and charged:** `PUT /calls/:id/payment` sets `expert_paid` and `client_charged`. Only PMs have `can_edit` on it, and the service also checks that the PM owns the project. RAs edit calls to complete them, but have no row for this URL.
 - **Roles and their permissions are set by a seeder.** In version 1 nobody changes them in the app. The seeder creates the four roles and their URL rows, and is run again when the list changes. Seeding upserts, so it can run more than once safely.
-- **users → sessions (one to many).** A user can be signed in on several devices. Sessions live in Postgres, not Redis (T002), so loading "session + user + role" on each request is one query.
-- **Deleting a user** sets `deleted_at` and removes their sessions in one transaction. They are locked out right away, but every log row and call that points to them stays (T007).
+- **Seeded local accounts.** The seeder also creates one user per role (`ra@`, `pm@`, `co@`, `admin@rolodesk.local`). On every run it gives each a new random password and prints the emails and passwords at the end. It refuses to run when `NODE_ENV` is `production`.
+- **Time zone.** `users.time_zone` defaults to `UTC` until the user picks their own (PRD 04).
+- **No sessions table.** Sign-in returns a JWT that lasts 7 days and is not stored (T009). The auth step loads "user + role" by the token's user ID on each request, in one query.
+- **`users.token_version`** starts at 0 and is copied into each token. Sign-out (and later a password change) adds 1, so every older token is rejected. It signs the user out on all devices.
+- **Deleting a user** sets `deleted_at`. The auth step rejects deleted users, so they are locked out on their next request, but every log row and call that points to them stays (T007).
 
 ### Companies and sectors (PRD 03)
 
@@ -306,12 +303,11 @@ erDiagram
 ## Deleting records (T007)
 
 - **No hard deletes.** Deleting a record sets its `deleted_at`. Reads leave out deleted rows unless they ask for them, for example to show who made an old log entry.
-- **The one exception is `sessions`.** They are short-lived login state, not history, so signing out or deleting a user removes them.
 - **Cascades only to what belongs to the parent.** The service soft deletes the children in the same transaction:
 
 | Deleting | Also soft deletes | Left as is |
 |---|---|---|
-| User | (sessions are removed) | Projects they own, pipeline entries, calls, logs |
+| User | Nothing | Projects they own, pipeline entries, calls, logs |
 | Expert | Employments, expert sectors | Pipeline entries, calls, logs |
 | Client account | Contacts | Projects and their calls |
 | Project | Restricted companies | Pipeline entries, calls, logs |
@@ -328,7 +324,7 @@ The services hold the business rules (T001), but the database backs up the ones 
 | Expert added to a project once | Unique `(project_id, expert_id)` on `pipeline_entries` |
 | One call per expert per project | Unique `pipeline_entry_id` on `calls` |
 | Main contact is from the project's account | Composite foreign key on `projects` |
-| No hard deletes | The app's database user has no `DELETE` grant on any table except `sessions`. Foreign keys use `ON DELETE RESTRICT` |
+| No hard deletes | The app's database user has no `DELETE` grant on any table. Foreign keys use `ON DELETE RESTRICT` |
 | Logs can't be changed | No `UPDATE` grant on `logs` |
 | Valid stages and statuses | Postgres enums |
 | No negative budget, rate or length | `CHECK` constraints |
@@ -343,7 +339,7 @@ The services hold the business rules (T001), but the database backs up the ones 
 - **Strong constraints.** Unique keys, partial unique indexes, composite foreign keys, `CHECK`s, enums and per-table grants let the database guard the rules that matter most, even if a bug slips into a service.
 - **Exact money and time.** `numeric` stores fees in any currency, credits and budgets (such as 0.75 or 2.5) without rounding errors. `timestamptz` stores call times in UTC, and each user's time zone is applied when showing them (PRD 04).
 - **Search without a new service.** `ILIKE` and the `pg_trgm` extension cover partial name matching, such as "Joh" finding "John Smith" (PRD 03, open question 4), without adding Elasticsearch.
-- **One store for app data and sessions.** Sessions also live in Postgres (T002), so there is one database to run and back up. Redis is used only for the daily job (T004).
+- **One store for app data.** Login needs no store of its own (T009), so there is one database to run and back up. Redis is used only for the daily job (T004).
 - **Works well with Prisma and the team knows it** (T003).
 
 **Trade-offs**
