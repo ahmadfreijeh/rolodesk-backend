@@ -1,0 +1,111 @@
+# AI Log
+
+An honest, dated diary of how this project is being built with AI.
+
+## 2026-12-25: Architecture doc and AI log skill
+
+**Time spent:** 30–60 min
+
+**How we split the work**
+- I chose the stack, the layers and where the main rules go, then answered the AI's questions.
+- The AI read the PRDs, asked about the gaps before writing, and wrote `docs/engineering/architecture.md` and the `ai-log` skill.
+- The AI first put the engineering folder in the project root and drew the diagram as plain text. I changed both.
+- The `/ai-log` command didn't load the first time I ran it, so the AI followed the skill's steps by hand for this entry.
+
+**Main prompts**
+- "Make an engineering folder with an architecture.md in it. We're going with Node.js, Express, Postgres, Prisma and Zod... layered: route, validation, controller, service and repo." I asked it to read `docs/prd` first, assume nothing, ask before writing, and keep it short.
+- "The daily job calls the service layer directly, add that."
+- "Move the engineering folder to docs."
+- "Let's have a small diagram in the arch md explaining things." Then: "use mermaid for the diagram instead."
+- "Add the auth mechanism to the doc."
+- "Create a Claude Code skill that adds an entry to AI_LOG.md..."
+
+**What I decided**
+- Stack: Node.js, Express, Postgres, Prisma, Zod.
+- Layers: route, validation, controller, service, repo. Zod does validation. Only the repo layer talks to Prisma.
+- Business rules (compliance, restricted companies, budget, audit) go in the service layer.
+- Role checks happen on the server before the controller, in this order: auth, role check, then Zod.
+- Checks for "only the owning PM" go in the service layer.
+- The service starts DB transactions and passes them to the repos.
+- Errors: services throw named errors, and one Express error handler sends the status, message and request ID.
+- The daily compliance job calls the service layer directly.
+- Auth: sessions stored in Postgres, with the session ID in an httpOnly cookie. Passwords hashed with bcrypt.
+
+**Suggestions I turned down**
+- Putting the engineering folder in the project root: I wanted all docs together under `docs`.
+- A plain-text diagram: Mermaid is easier to edit and renders on GitHub.
+- Adding session length and how the session store reaches Postgres (through the repo layer or without Prisma): to be decided when auth is built.
+
+## 2026-12-25: Technical decision records and doc indexes
+
+**Time spent:** Under 30 min
+
+**How we split the work**
+- I listed the stack and asked for short decision records, without the AI making up my reasons.
+- The AI read the PRDs and the architecture doc, proposed which records to write, and asked for my reasons and the alternatives I looked at. At first it asked in plain text. I asked for select mode, and it switched to multiple-choice questions.
+- The AI wrote T001 to T006, index READMEs for `docs/`, `docs/prd/`, `docs/engineering/` and `docs/engineering/tdr/`, and a short root `README.md`. It also updated the stack line in `architecture.md`.
+- The trade-offs in each record were written by the AI from general knowledge of the tools, not from me. I didn't change them.
+- The AI named the folder `decisions/` at first, and I renamed it.
+- The AI added `docs/README.md` without being asked. I kept it.
+- My answer about Jest mentioned TypeScript, which wasn't in any doc. The AI spotted this and asked before adding it.
+
+**Main prompts**
+- "Let's write short decision records in the engineering folder, one file per decision, numbered T001, T002 and so on." Read `docs/prd` and `architecture.md` first, 3 to 6 records, don't make up my reasons, and ask before writing.
+- "Select mode please."
+- "Name the folder tdr."
+- "Now add T006 for testing."
+- "Add an index README to the tdr folder and other folders like engineering and prd."
+- "Link the docs README from the main project README." Then: "add setup steps to the README."
+
+**What I decided**
+- 5 records to start (layers, sessions, core stack, BullMQ, Pino), then T006 for testing.
+- Layers: easy to test later, Prisma kept in repos, clear for the team. No alternatives considered.
+- Sessions in Postgres: instant sign-out and a fresh role on each request. Looked at JWT and sessions in Redis.
+- Core stack: familiar, relational data fits, typed end to end. No alternatives considered. TypeScript added to the stack.
+- BullMQ + Redis: retries and visibility, room for more jobs, familiar. Looked at node-cron.
+- Pino: structured JSON, request IDs built in, redaction, fast. No alternatives considered.
+- Testing: Vitest with service unit tests and Supertest API tests for now. Looked at Jest, but TypeScript and ES modules need extra config.
+- Add BullMQ, Redis, Pino, TypeScript, Vitest and Supertest to the stack line in `architecture.md`.
+- Setup steps in the README are postponed until the code exists.
+- The reason for choosing Postgres over Redis for sessions is skipped for now.
+
+**Suggestions I turned down**
+- Asking questions in plain text: I wanted select mode.
+- Naming the folder `decisions/`: we use `tdr` by team convention.
+- Merging the BullMQ and Pino records into one: I kept them separate.
+
+## 2026-12-25: Task workflow skills
+
+**Time spent:** 30–60 min
+
+**How we split the work**
+- I described each skill in one or two lines and answered the AI's multiple-choice questions.
+- The AI read the existing docs and the `ai-log` skill, asked about the gaps, and wrote six project skills (`task-plan`, `groom-task`, `implement-task`, `task-tests`, `review-branch`, `finalize`) and one agent (`task-tester`).
+- The AI spotted two clashes and asked about them: task IDs `TXXX` would clash with the TDR numbers (T001…), and the name `code-review` would clash with Claude Code's built-in `/code-review`.
+- The first `task-plan` draft had the AI never edit docs and plan an "Update database.md…" task instead. I changed it so docs are updated directly.
+- None of the skills have been tested: there's no code, git repo or tasks yet.
+
+**Main prompts**
+- "task-planning skill: architecture and database first, What / Why / How, zero assumptions, Open Questions asked to me, one problem per task, TXXX index + README."
+- "Update the plan-task skill so it updates any TDR or PRD whose decision changes. No stale TDRs or PRDs."
+- "A groom-task skill for stale tasks: analyse the current logic and impact on the codebase, flag every drift from the code, PRDs, TDRs and prerequisites, ask questions, then rewrite the task."
+- "An implement-task skill: only start when Open Questions = 0 and dependencies are Done; mark In Progress; build bottom-up; run lint, typecheck and tests; mark QA so we test manually."
+- "code-review: review line by line for Node.js and Express standards, the documented architecture and patterns, no abstraction leakage, naming, isolated modules… finalize: verify tests pass, open a PR with the GitHub CLI, and wait for CI/CD to pass. Don't auto-merge…" The branch may hold several tasks, so rely on the actual branch changes.
+
+**What I decided**
+- Task planning reads the PRDs, architecture, database and TDRs first; it doesn't force architecture tasks to the front.
+- Tasks live in `docs/tasks/`, one file each, with `docs/tasks/README.md` as the index.
+- Task IDs are `TASK-001`, not `TXXX`, so they don't clash with TDRs.
+- Skills that change a decision update every affected doc (PRDs, TDRs, `architecture.md`, `database.md`). TDRs are edited in place with a dated "Changed" note, not superseded.
+- `groom-task`: one task per run, asks then fixes wrong docs, adds a "Groomed" note, proposes a split if a task covers two problems.
+- `implement-task`: stops and suggests `/groom-task` on drift; reports lint/typecheck/test failures without fixing them; adds manual test steps when marking QA.
+- Tests get their own skill (`task-tests`) and a `task-tester` agent that runs only if I say yes after implementing.
+- The review skill is called `review-branch`. It fixes only the findings I approve.
+- `finalize` reports CI failures and asks before fixing. It never merges or turns on auto-merge; it stops when CI passes and sends me the PR link.
+- Skills are tested by me reviewing them, not with the AI's test runs.
+
+**Suggestions I turned down**
+- Planning a separate "Update docs" task instead of editing docs: docs must always match the decisions, and a separate task leaves them stale.
+- Writing tests inside `implement-task`: a separate skill can be reused for any task, and I decide per task whether to spend time on tests.
+- Fixing lint, typecheck and test failures until green in `implement-task`: I chose report only. Reason not recorded.
+- Merging the PR (with or without marking tasks Done) after my approval: I merge PRs myself.
