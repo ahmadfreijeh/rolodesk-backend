@@ -1,8 +1,8 @@
 # TASK-004: Tests and CI
 
-- **Status:** QA
+- **Status:** Done
 - **Depends on:** TASK-002, TASK-003
-- **Sources:** [T006](../engineering/tdr/T006-testing-vitest.md), [architecture.md](../engineering/architecture.md#folder-layout), [T008](../engineering/tdr/T008-runtime-tooling.md)
+- **Sources:** [T006](../../engineering/tdr/T006-testing-vitest.md), [architecture.md](../../engineering/architecture.md#folder-layout), [T008](../../engineering/tdr/T008-runtime-tooling.md)
 
 ## What
 
