@@ -56,6 +56,12 @@ The input is an optional task ID, such as `TASK-004`. The task is always confirm
 
    **If you find drift** (a table, column, file or rule that isn't what the task or docs say, or a step the task doesn't cover), stop building. Keep the status **In Progress**, add the drift to the task's **Open questions**, tell the user what you found with file and line, and suggest `/groom-task <ID>`. Don't work around it.
 
+   **Update the API file.** When the build is done, always check whether `docs/api/openapi.json` needs a change. It is the frontend's reference for the **whole** API, not just this task:
+   - Add or change every endpoint the task adds, changes or removes: path, method, auth, roles, request body, query and path params, each response with an example, and every error case (reuse `components.responses`).
+   - Then compare the file against all routes in `src/routes/` and the Zod schemas. Fix any endpoint that is missing, stale or wrong, even if another task made it.
+   - Make sure the file is still valid JSON (`node -e "JSON.parse(require('fs').readFileSync('docs/api/openapi.json','utf8'))"`).
+   - If nothing changed, say so in the QA section.
+
 6. **Run the checks.** Run the project's lint, typecheck and test scripts from `package.json` (for example `npm run lint`, `npm run typecheck`, `npm test`). If a script doesn't exist, say so; don't invent a command. Report each result: pass, or the failures with file and line. Don't fix failures on your own.
 
 7. **Offer tests.** Ask the user with AskUserQuestion: "Write and run tests for <ID> now?" (options: yes, launch the task-tester agent; no, skip). If yes, launch the `task-tester` agent with the task ID and the list of files you changed, and wait for its report.
@@ -70,6 +76,7 @@ The input is an optional task ID, such as `TASK-004`. The task is always confirm
    - **Built:** <files added or changed, one per line>
    - **Checks:** lint <pass/fail>, typecheck <pass/fail>, tests <pass/fail/not run>
    - **Tests written:** <test files from task-tester, or "None">
+   - **API file:** <endpoints added/changed in `docs/api/openapi.json`, or "No change">
 
    **Manual test steps**
 

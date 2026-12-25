@@ -1,0 +1,176 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Rolodesk API",
+    "version": "1.0.0",
+    "description": "The full HTTP API of the Rolodesk backend. The frontend builds against this file. Every error response uses the Error schema. Every response carries an X-Request-Id header (sent back as-is if the client sent one)."
+  },
+  "servers": [{ "url": "http://localhost:3000", "description": "Local" }],
+  "tags": [{ "name": "Health", "description": "Liveness check" }],
+  "paths": {
+    "/health": {
+      "get": {
+        "tags": ["Health"],
+        "summary": "Check the server is up",
+        "operationId": "getHealth",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Server is up",
+            "headers": { "X-Request-Id": { "$ref": "#/components/headers/XRequestId" } },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["status"],
+                  "properties": { "status": { "type": "string", "const": "ok" } }
+                },
+                "example": { "status": "ok" }
+              }
+            }
+          },
+          "500": { "$ref": "#/components/responses/InternalError" }
+        }
+      }
+    }
+  },
+  "components": {
+    "headers": {
+      "XRequestId": {
+        "description": "Request id, also in the error body and the server logs",
+        "schema": { "type": "string" }
+      }
+    },
+    "schemas": {
+      "Issue": {
+        "type": "object",
+        "required": ["path", "message"],
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "Dot path of the bad field, e.g. \"email\" or \"items.0.name\"",
+            "example": "email"
+          },
+          "message": { "type": "string", "example": "Invalid email" }
+        }
+      },
+      "Error": {
+        "type": "object",
+        "required": ["error"],
+        "properties": {
+          "error": {
+            "type": "object",
+            "required": ["code", "message", "requestId"],
+            "properties": {
+              "code": {
+                "type": "string",
+                "enum": [
+                  "ValidationError",
+                  "Unauthorized",
+                  "Forbidden",
+                  "NotFound",
+                  "Conflict",
+                  "RuleBroken",
+                  "InternalError"
+                ]
+              },
+              "message": { "type": "string" },
+              "requestId": { "type": "string" },
+              "issues": {
+                "type": "array",
+                "description": "Only on ValidationError",
+                "items": { "$ref": "#/components/schemas/Issue" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "responses": {
+      "ValidationError": {
+        "description": "400: bad input, bad JSON or body too large",
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "#/components/schemas/Error" },
+            "example": {
+              "error": {
+                "code": "ValidationError",
+                "message": "Invalid input",
+                "requestId": "9b1c…",
+                "issues": [{ "path": "email", "message": "Invalid email" }]
+              }
+            }
+          }
+        }
+      },
+      "Unauthorized": {
+        "description": "401: not signed in",
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "#/components/schemas/Error" },
+            "example": {
+              "error": { "code": "Unauthorized", "message": "Not signed in", "requestId": "9b1c…" }
+            }
+          }
+        }
+      },
+      "Forbidden": {
+        "description": "403: signed in but not allowed",
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "#/components/schemas/Error" },
+            "example": {
+              "error": { "code": "Forbidden", "message": "Not allowed", "requestId": "9b1c…" }
+            }
+          }
+        }
+      },
+      "NotFound": {
+        "description": "404: no such resource or route",
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "#/components/schemas/Error" },
+            "example": {
+              "error": { "code": "NotFound", "message": "Not found", "requestId": "9b1c…" }
+            }
+          }
+        }
+      },
+      "Conflict": {
+        "description": "409: clashes with existing data",
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "#/components/schemas/Error" },
+            "example": {
+              "error": { "code": "Conflict", "message": "Conflict", "requestId": "9b1c…" }
+            }
+          }
+        }
+      },
+      "RuleBroken": {
+        "description": "422: breaks a business rule",
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "#/components/schemas/Error" },
+            "example": { "error": { "code": "RuleBroken", "message": "…", "requestId": "9b1c…" } }
+          }
+        }
+      },
+      "InternalError": {
+        "description": "500: unexpected server error",
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "#/components/schemas/Error" },
+            "example": {
+              "error": {
+                "code": "InternalError",
+                "message": "Something went wrong",
+                "requestId": "9b1c…"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
