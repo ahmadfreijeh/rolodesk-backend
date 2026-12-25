@@ -39,7 +39,7 @@ Each user has exactly one role.
 - RAs, PMs and COs can see all experts, clients, projects, pipelines and calls.
 - Every one of those roles can see money: expert rates, expert fees and client credits.
 - Admins see only the user and role management screens.
-- The pipeline audit trail can be viewed by all roles. Nobody can edit or delete it.
+- The pipeline audit trail can be viewed by RAs, PMs and COs. Admins can't see it. Nobody can edit or delete it.
 
 ## What each role can do
 
@@ -54,7 +54,7 @@ Each user has exactly one role.
 | Schedule calls and mark them complete | Yes | No | No | No |
 | Override the call budget | No | Owning PM only | No | No |
 | Mark expert paid and client charged | No | Owning PM only | No | No |
-| View the audit trail | Yes | Yes | Yes | See open question 4 |
+| View the audit trail | Yes | Yes | Yes | No |
 | Create and delete users, set passwords, assign roles | No | No | No | Yes |
 | Change own password | Yes | Yes | Yes | Yes |
 
@@ -81,7 +81,7 @@ Each user has exactly one role.
 1. **Visibility.** Everyone sees all records for now. Should RAs later see only the projects they're assigned to, and PMs only the projects they own?
 2. **Pipeline moves.** Only RAs move experts for now. Should PMs later be allowed some moves, such as recording the client's pick?
 3. **Project owner.** Settled in PRD 03: the PM who creates a project owns it, can hand it to another PM, and is the only one who can edit it.
-4. **Admin and the audit trail.** Admins see only user management, but the audit trail is open to "all roles". Should Admins see it?
+4. **Admin and the audit trail.** Settled: Admins can't see the audit trail. They see only user management.
 5. **Forgotten passwords.** With no reset option, what does a user do if they forget their password? Can an Admin set a new one?
 6. **Leavers.** Settled: an Admin deletes the account. Deleting is a soft delete: the user is locked out on their next request, but their history and calls stay (see T007).
 7. **Time zone.** Settled in PRD 04: each user picks their time zone in their profile.

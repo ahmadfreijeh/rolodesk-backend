@@ -55,7 +55,7 @@ Every status change of an expert on a project is recorded with:
 
 Changes made through calls are recorded the same way, under the RA who did the call action.
 
-RAs, PMs and COs can view the audit trail. Whether Admins can see it is still open (PRD 01, question 4). Nobody can edit or delete it.
+RAs, PMs and COs can view the audit trail. Admins can't (PRD 01, question 4). Nobody can edit or delete it.
 
 ## Not in version 1
 

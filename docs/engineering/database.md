@@ -111,7 +111,8 @@ erDiagram
         uuid expert_id FK
         int company_id FK
         text job_title
-        bool is_current
+        date start_date
+        date end_date "null while current"
         timestamptz deleted_at
     }
     companies {
@@ -261,7 +262,7 @@ erDiagram
 ### Experts (PRD 03)
 
 - **experts ↔ sectors (many to many, through `expert_sectors`).** An expert has one or more sectors, and a sector has many experts. Needed for "search by sector". Removing a sector from an expert soft deletes the row.
-- **experts → employments (one to many), employments → companies (many to one).** An expert has a list of roles, each at a company from the list, marked current or past. This is what the restricted company check reads (only current, non-deleted rows) and what "search by current or past employer" reads.
+- **experts → employments (one to many), employments → companies (many to one).** An expert has a list of roles, each at a company from the list, with a `start_date` and an `end_date`. A role with no `end_date` is current, so there is no separate current flag. This is what the restricted company check reads (only current, non-deleted rows) and what "search by current or past employer" reads. Removing a role soft deletes the row.
 - **Compliance is stored on the expert, not in its own table.** Each expert has one current compliance state: a terms date and a conflict check result. Only a CO records it, and recording it is the approval (PRD 01), so there is no separate approval step. `compliance_recorded_by_id` and `compliance_recorded_at` say which CO set it and when. "Complete" is worked out from the two fields (terms in the last 12 months and check passed), so it is never stored and can't go stale.
 - **`expiring_soon`** is set by the daily job (PRD 05). It is stored, not computed, because the PRD says the job raises the badge and search must filter by it. When a CO records a new terms date, the same write sets it back to false, so the badge clears right away.
 
@@ -349,5 +350,4 @@ The services hold the business rules (T001), but the database backs up the ones 
 
 ## Open points
 
-- **Client details** (PRD 03, open question 2) follow the suggested fields until confirmed.
-- **Who can delete what** (PRD 03, open question 7). The data model supports soft deleting experts, clients, contacts and projects, but the PRDs don't yet say which roles can.
+- **Who can delete what** (PRD 03, open question 7). The data model supports soft deleting experts, clients, contacts and projects, but the PRDs don't yet say which roles can. Until they do, there are no delete actions for these records.

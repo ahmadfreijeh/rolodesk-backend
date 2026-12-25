@@ -25,6 +25,8 @@ flowchart TD
 
 1. **Auth** works out who the user is. No signed-in user means the request is rejected.
 2. **Role check** looks up the row in `role_permissions` for the user's role and the route's URL (PRD 01). The HTTP method picks the flag: `GET` needs `can_view`, `POST` needs `can_add`, `PUT` and `PATCH` need `can_edit`, `DELETE` needs `can_delete`. No row, or the flag is off, means the request is rejected. Roles and their rows are loaded by a seeder (see [database.md](database.md)). Actions that need a different role from the rest of the record, such as recording compliance, overriding the budget or marking a call paid and charged, have their own routes.
+
+   **For now:** until `role_permissions` is built, the role check is `requireRole(...roles)` on each route. It lets the request through only if the user's role is in the list, and otherwise rejects it with `Forbidden`. The `role_permissions` design above stays the target.
 3. **Zod** checks the input. Bad input is rejected.
 4. The **controller** passes the clean input and the current user to a service.
 5. The **service** applies the business rules and calls repositories.
@@ -99,6 +101,10 @@ When an action saves several things that must succeed or fail together (a pipeli
 
 **Doesn't touch:** business rules or HTTP. It doesn't decide whether a write is allowed, only how to do it.
 
+## Lists
+
+List endpoints are paged with `?page` (from 1, default 1) and `?pageSize` (default 20, max 100). The response is `{ "items": [...], "page": 1, "pageSize": 20, "total": 57 }`.
+
 ## Errors
 
 - Services throw named errors, such as `Forbidden` or `RuleBroken`, with a plain message saying why (PRD 02: "the RA sees a plain message saying why").
@@ -139,7 +145,7 @@ src/
   worker.ts         starts the BullMQ worker
   config/           env checked with Zod
   routes/
-  middleware/       auth step, Zod body validation (validate.ts), and the role check later
+  middleware/       auth step, Zod body validation (validate.ts), role check (require-role.ts)
   schemas/          Zod schemas
   controllers/
   services/
