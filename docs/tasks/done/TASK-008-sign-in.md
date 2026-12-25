@@ -1,8 +1,8 @@
 # TASK-008: Sign-in
 
-- **Status:** QA
+- **Status:** Done
 - **Depends on:** TASK-007
-- **Sources:** [PRD 01](../prd/01-login-roles-access.md#sign-in), [T009](../engineering/tdr/T009-jwt-access-token.md), [architecture.md](../engineering/architecture.md#auth), [T005](../engineering/tdr/T005-logging-pino.md)
+- **Sources:** [PRD 01](../../prd/01-login-roles-access.md#sign-in), [T009](../../engineering/tdr/T009-jwt-access-token.md), [architecture.md](../../engineering/architecture.md#auth), [T005](../../engineering/tdr/T005-logging-pino.md)
 
 ## What
 

@@ -1,8 +1,8 @@
 # TASK-009: Auth step and current user
 
-- **Status:** QA
+- **Status:** Done
 - **Depends on:** TASK-008
-- **Sources:** [architecture.md](../engineering/architecture.md#auth), [T009](../engineering/tdr/T009-jwt-access-token.md), [T007](../engineering/tdr/T007-soft-delete.md)
+- **Sources:** [architecture.md](../../engineering/architecture.md#auth), [T009](../../engineering/tdr/T009-jwt-access-token.md), [T007](../../engineering/tdr/T007-soft-delete.md)
 
 ## What
 

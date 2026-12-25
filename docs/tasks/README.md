@@ -11,6 +11,6 @@ Implementation tasks, in build order. Each one solves one problem and says what,
 | [TASK-005](TASK-005-bullmq-worker.md) | BullMQ worker process | To do | TASK-002, TASK-003 |
 | [TASK-006](done/TASK-006-auth-tables.md) | Roles and users tables | Done | TASK-002 |
 | [TASK-007](done/TASK-007-seeder.md) | Seeder for roles and one account per role | Done | TASK-006 |
-| [TASK-008](TASK-008-sign-in.md) | Sign-in | QA | TASK-007 |
-| [TASK-009](TASK-009-auth-step-me.md) | Auth step and current user | QA | TASK-008 |
+| [TASK-008](done/TASK-008-sign-in.md) | Sign-in | Done | TASK-007 |
+| [TASK-009](done/TASK-009-auth-step-me.md) | Auth step and current user | Done | TASK-008 |
 | [TASK-010](TASK-010-sign-out.md) | Sign-out | To do | TASK-009 |
