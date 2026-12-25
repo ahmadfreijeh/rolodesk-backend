@@ -11,7 +11,8 @@ Backend for the Rolodesk CRM.
 1. `npm install`
 2. Copy `.env.example` to `.env` and fill in your local values.
 3. Run the migrations: `npx prisma migrate dev`
-4. `npm run dev`
+4. Seed the roles and one local account per role: `npm run seed`. It prints the emails and passwords. To run only some seeders, name them: `npm run seed -- roles` or `npm run seed -- users`.
+5. `npm run dev`
 
 ## Docs
 

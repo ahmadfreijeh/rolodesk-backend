@@ -1,4 +1,5 @@
 // Tests run without a .env: give src/config the values it needs.
+process.env.NODE_ENV ??= 'test';
 process.env.PORT ??= '3000';
 process.env.LOG_LEVEL ??= 'silent';
 process.env.DATABASE_URL ??= 'postgresql://postgres:postgres@localhost:5432/rolodesk_test';
