@@ -1,4 +1,12 @@
-// The four fixed roles (PRD 01). Routes and the roles seeder both use this list.
-export const ROLE_NAMES = ['RA', 'PM', 'CO', 'Admin'] as const;
+// The four fixed roles (PRD 01). Routes use ROLES (e.g. requireRole(ROLES.RA)),
+// and the roles seeder uses ROLE_NAMES.
+export const ROLES = {
+  RA: 'RA',
+  PM: 'PM',
+  CO: 'CO',
+  Admin: 'Admin',
+} as const;
 
-export type RoleName = (typeof ROLE_NAMES)[number];
+export const ROLE_NAMES = Object.values(ROLES);
+
+export type RoleName = (typeof ROLES)[keyof typeof ROLES];
