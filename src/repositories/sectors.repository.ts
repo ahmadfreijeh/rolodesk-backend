@@ -1,6 +1,6 @@
 import type { Sector } from '@prisma/client';
 import type { Db } from '../types/db.types.js';
-import type { UpsertSectorInput } from '../types/sectors.types.js';
+import type { SectorView, UpsertSectorInput } from '../types/sectors.types.js';
 import { prisma } from './prisma.js';
 
 export function upsertSectorBySlug(input: UpsertSectorInput, db: Db = prisma): Promise<Sector> {
@@ -8,5 +8,13 @@ export function upsertSectorBySlug(input: UpsertSectorInput, db: Db = prisma): P
     where: { slug: input.slug },
     create: { name: input.name, slug: input.slug },
     update: { name: input.name },
+  });
+}
+
+// Every sector, by name A to Z.
+export function findAllSectors(db: Db = prisma): Promise<SectorView[]> {
+  return db.sector.findMany({
+    select: { id: true, name: true, slug: true },
+    orderBy: [{ name: 'asc' }, { id: 'asc' }],
   });
 }

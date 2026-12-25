@@ -6,7 +6,9 @@ import { config } from './config/index.js';
 import { errorHandler, notFoundHandler } from './errors/index.js';
 import { logger } from './lib/logger.js';
 import { authRouter } from './routes/auth.route.js';
+import { companiesRouter } from './routes/companies.route.js';
 import { healthRouter } from './routes/health.route.js';
+import { sectorsRouter } from './routes/sectors.route.js';
 
 export const app = express();
 
@@ -36,6 +38,8 @@ app.use(express.json());
 
 app.use(healthRouter);
 app.use(authRouter);
+app.use(sectorsRouter);
+app.use(companiesRouter);
 
 app.use(notFoundHandler);
 app.use(errorHandler);

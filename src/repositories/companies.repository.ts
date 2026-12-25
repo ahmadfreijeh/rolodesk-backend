@@ -1,7 +1,14 @@
+import { Prisma } from '@prisma/client';
 import type { Company } from '@prisma/client';
 import type { Db } from '../types/db.types.js';
-import type { UpsertCompanyInput } from '../types/companies.types.js';
+import type {
+  CompanyView,
+  FindCompaniesInput,
+  UpsertCompanyInput,
+} from '../types/companies.types.js';
 import { prisma } from './prisma.js';
+
+const VIEW = { id: true, name: true, slug: true } as const;
 
 export function upsertCompanyBySlug(input: UpsertCompanyInput, db: Db = prisma): Promise<Company> {
   return db.company.upsert({
@@ -9,4 +16,43 @@ export function upsertCompanyBySlug(input: UpsertCompanyInput, db: Db = prisma):
     create: { name: input.name, slug: input.slug },
     update: { name: input.name },
   });
+}
+
+// One page of companies, by name A to Z, and the total. `q` matches the name
+// partially and in any case (ILIKE '%q%').
+export async function findCompanies(
+  { q, skip, take }: FindCompaniesInput,
+  db: Db = prisma,
+): Promise<{ items: CompanyView[]; total: number }> {
+  const where: Prisma.CompanyWhereInput = q ? { name: { contains: q, mode: 'insensitive' } } : {};
+  const [items, total] = await Promise.all([
+    db.company.findMany({
+      where,
+      select: VIEW,
+      orderBy: [{ name: 'asc' }, { id: 'asc' }],
+      skip,
+      take,
+    }),
+    db.company.count({ where }),
+  ]);
+  return { items, total };
+}
+
+export async function isCompanySlugTaken(slug: string, db: Db = prisma): Promise<boolean> {
+  return (await db.company.count({ where: { slug } })) > 0;
+}
+
+// Creates the company, or returns null if another write took the slug first.
+export async function createCompany(
+  input: UpsertCompanyInput,
+  db: Db = prisma,
+): Promise<CompanyView | null> {
+  try {
+    return await db.company.create({ data: input, select: VIEW });
+  } catch (err) {
+    if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === 'P2002') {
+      return null;
+    }
+    throw err;
+  }
 }
