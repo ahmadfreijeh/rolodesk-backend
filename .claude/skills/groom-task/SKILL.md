@@ -22,7 +22,7 @@ The input is one task ID, such as `TASK-004`. If none is given, or it doesn't ex
 
 1. **Read the task and its context.**
    - the task file, and `docs/tasks/README.md`
-   - every task it depends on, and every task that depends on it
+   - every task it depends on, and every task that depends on it (Done tasks are in `docs/tasks/done/`)
    - the PRD(s) and TDR(s) in its Sources, plus any others that cover the same area
    - `docs/engineering/architecture.md` and `docs/engineering/database.md`
 
@@ -79,5 +79,7 @@ The input is one task ID, such as `TASK-004`. If none is given, or it doesn't ex
 8. **Split, if the user agreed.** This task keeps one problem. Each other problem gets a new task with the next free ID (never reuse an ID), in the same template, with a Groomed bullet saying it was split from this task. Update **Depends on** in every task affected.
 
 9. **Update the index.** In `docs/tasks/README.md`, update this task's title, status and dependencies, and add rows for any new tasks. Never remove or renumber rows.
+
+   If the user chose to mark it Done: set **Status: Done** in the task file and its README row, then `git mv` the file to `docs/tasks/done/`. In the moved file, add one `../` to every relative link (`../engineering/` becomes `../../engineering/`). In `docs/tasks/README.md`, point the row's link at `done/TASK-XXX-short-name.md`. Never remove the row.
 
 10. **Tell the user** in two or three lines: how many drifts were found, what changed in the task, which docs were updated, any new tasks, and whether the task is blocked. Don't repeat the task.

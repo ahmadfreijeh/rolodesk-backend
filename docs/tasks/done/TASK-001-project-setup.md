@@ -1,8 +1,8 @@
 # TASK-001: Project setup, lint and format, and config
 
-- **Status:** QA
+- **Status:** Done
 - **Depends on:** None
-- **Sources:** [T003](../engineering/tdr/T003-core-stack.md), [T008](../engineering/tdr/T008-runtime-tooling.md), [architecture.md](../engineering/architecture.md#folder-layout), [architecture.md](../engineering/architecture.md#config)
+- **Sources:** [T003](../../engineering/tdr/T003-core-stack.md), [T008](../../engineering/tdr/T008-runtime-tooling.md), [architecture.md](../../engineering/architecture.md#folder-layout), [architecture.md](../../engineering/architecture.md#config)
 
 ## What
 
@@ -20,7 +20,7 @@ Every other task needs a project to add code to, a shared style that `npm run li
 - Install TypeScript, `tsx` and `@types/node` as dev dependencies.
 - `tsconfig.json`: strict mode, ES module output for Node 22, `src/` in, `dist/` out.
 - Scripts: `dev` (tsx watch `src/server.ts`), `build` (tsc), `start` (node `dist/server.js`), `typecheck` (tsc with no output).
-- Create the folders from [architecture.md](../engineering/architecture.md#folder-layout): `src/config`, `src/routes`, `src/schemas`, `src/controllers`, `src/services`, `src/repositories`, `src/errors`, `src/jobs`, `src/lib`, `tests/api`, `tests/services`.
+- Create the folders from [architecture.md](../../engineering/architecture.md#folder-layout): `src/config`, `src/routes`, `src/schemas`, `src/controllers`, `src/services`, `src/repositories`, `src/errors`, `src/jobs`, `src/lib`, `tests/api`, `tests/services`.
 - `src/server.ts` that only logs that it started (replaced in TASK-003), so `dev`, `build` and `start` have something to run.
 - `.gitignore`: `node_modules`, `dist`, `.env`.
 

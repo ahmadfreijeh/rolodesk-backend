@@ -23,7 +23,7 @@ Turn what the user wants built into tasks in `docs/tasks/`, plus an index in `do
    - `docs/engineering/architecture.md`
    - `docs/engineering/database.md`
    - every TDR in `docs/engineering/tdr/`
-   - `docs/tasks/README.md` and any task it lists, if they exist, to find the next ID and avoid planning work that already has a task
+   - `docs/tasks/README.md` and any task it lists (Done tasks are in `docs/tasks/done/`), if they exist, to find the next ID and avoid planning work that already has a task
 
    If the user's request is vague ("plan the pipeline"), find the matching PRD. If none matches, ask which one.
 
@@ -101,6 +101,6 @@ Turn what the user wants built into tasks in `docs/tasks/`, plus an index in `do
    | [TASK-001](TASK-001-short-name.md) | <title> | To do | None |
    ```
 
-   Add new rows; never remove or renumber existing ones. If `docs/README.md` has no row for `tasks/`, add one: `| [tasks/](tasks/) | Implementation tasks: what to build, why, and how |`.
+   Add new rows; never remove or renumber existing ones. Rows for Done tasks link to `done/TASK-XXX-short-name.md`. If `docs/README.md` has no row for `tasks/`, add one: `| [tasks/](tasks/) | Implementation tasks: what to build, why, and how |`.
 
 8. **Tell the user** what was written in two or three lines: how many tasks, which are blocked and why, and which docs were updated. Don't repeat the tasks.

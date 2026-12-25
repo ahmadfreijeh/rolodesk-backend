@@ -16,6 +16,7 @@ The input is an optional task ID, such as `TASK-004`. The task is always confirm
 - **Zero assumptions.** If the task doesn't match the code or the docs, or the How leaves something open, stop. Don't guess in code: a wrong guess is harder to find later than a gap is now.
 - **Report, don't force.** Lint, typecheck and test failures are reported to the user, not fixed in a loop.
 - **Keep the status true.** The task file and `docs/tasks/README.md` always show the same status.
+- **Done tasks live in `docs/tasks/done/`.** When checking dependencies or reading a task, look there too.
 
 ## Steps
 
@@ -80,3 +81,5 @@ The input is an optional task ID, such as `TASK-004`. The task is always confirm
    Write one manual check for every **Done when** item, plus the error and role cases the task describes.
 
 10. **Tell the user** in two or three lines: what was built, the check results, and that the task is in QA for manual testing. Moving it to **Done** after manual testing is up to them.
+
+11. **Mark it Done, only when the user says so.** Set **Status: Done** in the task file and its README row, then `git mv` the file to `docs/tasks/done/`. In the moved file, add one `../` to every relative link (`../engineering/` becomes `../../engineering/`). In `docs/tasks/README.md`, point the row's link at `done/TASK-XXX-short-name.md`. Never remove the row.
