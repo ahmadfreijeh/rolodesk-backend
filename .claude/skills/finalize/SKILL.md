@@ -14,6 +14,7 @@ Take the current branch from "done locally" to "PR open and CI green", then hand
 - **The branch is the scope.** The PR describes what the branch actually changes compared with its base. It may cover several tasks, or tasks that depend on each other.
 - **Ask, don't assume.** Uncommitted changes, a missing remote, failing checks: ask the user what to do.
 - **Report failures, then ask.** Don't fix anything before the user says yes.
+- **The user is the only author.** Commits and the PR carry no Claude attribution: no `Co-Authored-By` trailer, no "Generated with" line.
 
 ## Steps
 
@@ -44,8 +45,6 @@ Take the current branch from "done locally" to "PR open and CI green", then hand
 
      ## Manual testing
      <Link each task's QA section, or "See each task's QA section".>
-
-     🤖 Generated with [Claude Code](https://claude.com/claude-code)
      ```
 
 5. **Wait for CI/CD.** Run `gh pr checks <number> --watch` (run it in the background if it may take long, and wait for it to finish). If the repo has no checks, say so.
