@@ -14,7 +14,7 @@ Implementation tasks, in build order. Each one solves one problem and says what,
 | [TASK-008](done/TASK-008-sign-in.md) | Sign-in | Done | TASK-007 |
 | [TASK-009](done/TASK-009-auth-step-me.md) | Auth step and current user | Done | TASK-008 |
 | [TASK-010](TASK-010-sign-out.md) | Sign-out | To do | TASK-009 |
-| [TASK-011](TASK-011-require-role.md) | Role check on routes | QA | TASK-009 |
+| [TASK-011](done/TASK-011-require-role.md) | Role check on routes | Done | TASK-009 |
 | [TASK-012](TASK-012-lookup-tables.md) | Companies, aliases and sectors tables with a starter list | To do | TASK-007 |
 | [TASK-013](TASK-013-companies-api.md) | Sectors and companies API | To do | TASK-011, TASK-012 |
 | [TASK-014](TASK-014-experts.md) | Expert profile and employment history | To do | TASK-011, TASK-012 |
