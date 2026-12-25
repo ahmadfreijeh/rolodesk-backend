@@ -139,7 +139,7 @@ src/
   worker.ts         starts the BullMQ worker
   config/           env checked with Zod
   routes/
-  middleware/       auth step (and the role check later)
+  middleware/       auth step, Zod body validation (validate.ts), and the role check later
   schemas/          Zod schemas
   controllers/
   services/
@@ -147,7 +147,7 @@ src/
   errors/           named errors and the error handler
   types/            all types and interfaces, one file per domain
   jobs/             BullMQ job definitions
-  lib/              logger.ts, redis.ts, password.ts
+  lib/              logger.ts, redis.ts, password.ts, jwt.ts
 prisma/             schema, migrations, seed.ts runner and seeders/ (npm run seed)
 tests/
   api/              Supertest API tests
