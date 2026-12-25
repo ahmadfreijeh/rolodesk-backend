@@ -47,7 +47,7 @@ Each user has exactly one role.
 |---|---|---|---|---|
 | Create and edit experts | Yes | Yes | No | No |
 | Record compliance (terms signed, conflict check). Recording it is the approval. | No | No | Yes | No |
-| Add companies, with their other names | Yes | Yes | No | No |
+| Add companies | Yes | Yes | No | No |
 | Create and edit clients and contacts | No | Yes | No | No |
 | Create and edit projects (brief, restricted companies, budget, status) | No | Yes | No | No |
 | Move experts through the pipeline (including Rejected and Withdrawn) | Yes | No | No | No |

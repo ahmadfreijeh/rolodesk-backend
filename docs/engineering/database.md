@@ -23,7 +23,6 @@ erDiagram
     experts ||--o{ employments : ""
     experts ||--o{ expert_sectors : ""
     companies ||--o{ employments : ""
-    companies ||--o{ company_aliases : ""
     sectors ||--o{ expert_sectors : ""
 
     client_accounts ||--o{ contacts : ""
@@ -86,7 +85,6 @@ erDiagram
 erDiagram
     experts ||--o{ employments : "has"
     companies ||--o{ employments : "employs"
-    companies ||--o{ company_aliases : "also known as"
     experts ||--o{ expert_sectors : "works in"
     sectors ||--o{ expert_sectors : "covers"
 
@@ -119,11 +117,6 @@ erDiagram
         int id PK
         text name
         text slug UK "e.g. acme-motors"
-    }
-    company_aliases {
-        uuid id PK
-        int company_id FK
-        text name UK "e.g. Acme, Acme Motors GmbH"
     }
     expert_sectors {
         uuid id PK
@@ -256,8 +249,8 @@ erDiagram
 ### Companies and sectors (PRD 03)
 
 - **companies** and **sectors** are lookup tables, first loaded from the old CRM. Users pick from them rather than typing a company into each record. This keeps names consistent, so the restricted company check matches on IDs, not spelling.
-- **RAs and PMs can add a company** when it isn't on the list, together with its other names. Companies can't be edited or removed in version 1, so they have no `deleted_at` yet. Sectors stay fixed.
-- **companies → company_aliases (one to many).** A company's other names, such as "Acme" and "Acme Motors GmbH" for Acme Motors. The import from the old CRM matches a company by its name or any of its other names, so it links to the existing row instead of creating a duplicate. Each other name is unique (compared in lower case), so a name matches only one company.
+- **RAs and PMs can add a company** when it isn't on the list. Companies can't be edited or removed in version 1, so they have no `deleted_at` yet. Sectors stay fixed.
+- **No other names for now.** A `company_aliases` table (other names such as "Acme" for Acme Motors, so the import can match a company) is left out of this phase. It may come back with the import.
 
 ### Experts (PRD 03)
 
@@ -329,7 +322,6 @@ The services hold the business rules (T001), but the database backs up the ones 
 | Logs can't be changed | No `UPDATE` grant on `logs` |
 | Valid stages and statuses | Postgres enums |
 | No negative budget, rate or length | `CHECK` constraints |
-| One company per other name | Unique index on `lower(name)` on `company_aliases` |
 | Unique emails for active users | Unique index on `lower(email) WHERE deleted_at IS NULL` |
 | No duplicate links | Unique `(expert_id, sector_id)` and `(project_id, company_id)` `WHERE deleted_at IS NULL` |
 

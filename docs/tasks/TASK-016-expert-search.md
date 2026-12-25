@@ -17,7 +17,7 @@ RAs need to find experts by name, by current or past employer, and by sector (PR
 - **Route:** `GET /experts` with `requireRole('RA', 'PM', 'CO')` and `validateQuery` (TASK-013).
 - **Filters,** which can be combined:
   - `name`: a partial match on the expert's name, in any case.
-  - `company`: a partial match on the company name or its other names, for any role that isn't deleted, current or past.
+  - `company`: a partial match on the company name, for any role that isn't deleted, current or past.
   - `sector`: a sector slug.
 - Paged as in architecture.md (Lists). Each item shows the name, country, sectors, current roles and compliance status.
 - A `pg_trgm` index on `experts.name`.
