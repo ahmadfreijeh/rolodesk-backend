@@ -154,6 +154,71 @@
           }
         }
       }
+    },
+    "/auth/me": {
+      "get": {
+        "tags": ["Auth"],
+        "summary": "Get the signed-in user and their role",
+        "operationId": "getMe",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "description": "Any signed-in user, any role. The user and role are loaded fresh from the database on every request, so a role change shows on the next call with the same token.",
+        "responses": {
+          "200": {
+            "description": "The current user",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/XRequestId"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["user"],
+                  "properties": {
+                    "user": {
+                      "$ref": "#/components/schemas/AuthUser"
+                    }
+                  }
+                },
+                "example": {
+                  "user": {
+                    "id": "d05ca123-bec7-472b-8d68-fae30d341206",
+                    "email": "ra@rolodesk.local",
+                    "name": "Seed RA",
+                    "role": "RA",
+                    "timeZone": "UTC"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "401: no or malformed `Authorization` header, bad or expired token, deleted user, or a token from before sign-out",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "Unauthorized",
+                    "message": "Not signed in",
+                    "requestId": "9b1c…"
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          }
+        }
+      }
     }
   },
   "components": {

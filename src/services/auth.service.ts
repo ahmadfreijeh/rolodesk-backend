@@ -1,8 +1,8 @@
 import { Unauthorized } from '../errors/index.js';
-import { sign } from '../lib/jwt.js';
+import { sign, verify as verifyToken } from '../lib/jwt.js';
 import { hash, verify } from '../lib/password.js';
-import { findActiveUserByEmail } from '../repositories/users.repository.js';
-import type { AuthUser, SignInInput, SignInResult } from '../types/auth.types.js';
+import { findActiveUserByEmail, findUserByIdWithRole } from '../repositories/users.repository.js';
+import type { AuthUser, SignInInput, SignInResult, TokenClaims } from '../types/auth.types.js';
 import type { UserWithRole } from '../types/users.types.js';
 
 const INVALID = 'Invalid email or password';
@@ -36,4 +36,22 @@ export async function signIn({ email, password }: SignInInput): Promise<SignInRe
 
   const token = sign({ userId: user.id, tokenVersion: user.tokenVersion });
   return { token, user: toAuthUser(user) };
+}
+
+// The auth step: token in, current user and role out, loaded fresh on every
+// request so role changes and deletes apply at once. The role is never read
+// from the token (T009).
+export async function authenticate(token: string): Promise<AuthUser> {
+  let claims: TokenClaims;
+  try {
+    claims = verifyToken(token);
+  } catch {
+    throw new Unauthorized();
+  }
+
+  const user = await findUserByIdWithRole(claims.userId);
+  if (!user || user.deletedAt !== null || user.tokenVersion !== claims.tokenVersion) {
+    throw new Unauthorized();
+  }
+  return toAuthUser(user);
 }

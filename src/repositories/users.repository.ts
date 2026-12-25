@@ -26,3 +26,9 @@ export function findActiveUserByEmail(
     include: { role: true },
   });
 }
+
+// User by ID with their role, deleted users included, so the auth step can
+// reject them (T009).
+export function findUserByIdWithRole(id: string, db: Db = prisma): Promise<UserWithRole | null> {
+  return db.user.findUnique({ where: { id }, include: { role: true } });
+}
