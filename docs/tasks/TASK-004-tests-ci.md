@@ -1,6 +1,6 @@
 # TASK-004: Tests and CI
 
-- **Status:** To do
+- **Status:** QA
 - **Depends on:** TASK-002, TASK-003
 - **Sources:** [T006](../engineering/tdr/T006-testing-vitest.md), [architecture.md](../engineering/architecture.md#folder-layout), [T008](../engineering/tdr/T008-runtime-tooling.md)
 
@@ -51,3 +51,27 @@ Vitest and Supertest running with `npm test`, API tests for the app from TASK-00
 ## Groomed
 
 - 2026-12-25: Added error handler and log redaction tests, from grooming TASK-003 (its Done when could only be checked with temporary routes).
+
+## QA
+
+- **Built:**
+  - `vitest.config.ts`
+  - `tests/setup.ts`
+  - `tests/api/request-id.test.ts`
+  - `tests/api/health.test.ts`
+  - `tests/api/errors.test.ts`
+  - `tests/api/log-redaction.test.ts`
+  - `.github/workflows/ci.yml`
+  - `package.json`, `package-lock.json` (`test` script; dev deps vitest, supertest, @types/supertest, and vite, a required peer of Vitest 5)
+- **Checks:** lint pass, typecheck pass, tests pass (12 in 4 files), build pass
+- **Tests written:** The task's own tests above; task-tester not run
+
+**Manual test steps**
+
+1. Setup: with no `.env` loaded (for example `mv .env .env.bak`), run `npm ci`.
+2. Run `npm test`. Expected: 4 files, 12 tests pass. Put `.env` back afterwards.
+3. Break a test, e.g. change `{ status: 'ok' }` to `{ status: 'x' }` in `tests/api/health.test.ts`, and run `npm test`. Expected: the test fails and the command exits non-zero. Revert it.
+4. Push a branch and open a PR to `main`. Expected: the CI workflow runs and shows the Install, Lint, Typecheck, Test and Build steps, all green.
+5. On that PR, push a lint error (e.g. an unused variable in `src/`). Expected: the Lint step fails and the check is red. Revert it.
+6. On that PR, push a failing test (as in step 3). Expected: the Test step fails and the check is red. Revert it.
+7. Merge, or push to `main`. Expected: the workflow runs on the push too.
