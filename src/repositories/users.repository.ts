@@ -1,6 +1,6 @@
 import type { User } from '@prisma/client';
 import type { Db } from '../types/db.types.js';
-import type { UpsertUserInput } from '../types/users.types.js';
+import type { UpsertUserInput, UserWithRole } from '../types/users.types.js';
 import { prisma } from './prisma.js';
 
 // Emails are unique only among active users, ignoring case (a partial index
@@ -14,4 +14,15 @@ export async function upsertUserByEmail(input: UpsertUserInput, db: Db = prisma)
     return db.user.update({ where: { id: existing.id }, data });
   }
   return db.user.create({ data: { ...data, email: input.email } });
+}
+
+// Active (non-deleted) user by email, ignoring case, with their role (T007).
+export function findActiveUserByEmail(
+  email: string,
+  db: Db = prisma,
+): Promise<UserWithRole | null> {
+  return db.user.findFirst({
+    where: { email: { equals: email, mode: 'insensitive' }, deletedAt: null },
+    include: { role: true },
+  });
 }

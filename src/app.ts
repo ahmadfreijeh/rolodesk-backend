@@ -3,6 +3,7 @@ import express from 'express';
 import { pinoHttp } from 'pino-http';
 import { errorHandler, notFoundHandler } from './errors/index.js';
 import { logger } from './lib/logger.js';
+import { authRouter } from './routes/auth.route.js';
 import { healthRouter } from './routes/health.route.js';
 
 export const app = express();
@@ -24,6 +25,7 @@ app.use(
 app.use(express.json());
 
 app.use(healthRouter);
+app.use(authRouter);
 
 app.use(notFoundHandler);
 app.use(errorHandler);

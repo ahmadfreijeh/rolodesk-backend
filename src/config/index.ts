@@ -6,6 +6,7 @@ const schema = z.object({
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']),
   DATABASE_URL: z.url(),
   REDIS_URL: z.url(),
+  JWT_SECRET: z.string().min(32),
 });
 
 const result = schema.safeParse(process.env);

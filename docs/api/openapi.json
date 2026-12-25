@@ -5,8 +5,22 @@
     "version": "1.0.0",
     "description": "The full HTTP API of the Rolodesk backend. The frontend builds against this file. Every error response uses the Error schema. Every response carries an X-Request-Id header (sent back as-is if the client sent one)."
   },
-  "servers": [{ "url": "http://localhost:3000", "description": "Local" }],
-  "tags": [{ "name": "Health", "description": "Liveness check" }],
+  "servers": [
+    {
+      "url": "http://localhost:3000",
+      "description": "Local"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Health",
+      "description": "Liveness check"
+    },
+    {
+      "name": "Auth",
+      "description": "Sign-in with a JWT access token (T009)"
+    }
+  ],
   "paths": {
     "/health": {
       "get": {
@@ -17,19 +31,127 @@
         "responses": {
           "200": {
             "description": "Server is up",
-            "headers": { "X-Request-Id": { "$ref": "#/components/headers/XRequestId" } },
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/XRequestId"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
                   "type": "object",
                   "required": ["status"],
-                  "properties": { "status": { "type": "string", "const": "ok" } }
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "const": "ok"
+                    }
+                  }
                 },
-                "example": { "status": "ok" }
+                "example": {
+                  "status": "ok"
+                }
               }
             }
           },
-          "500": { "$ref": "#/components/responses/InternalError" }
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          }
+        }
+      }
+    },
+    "/auth/login": {
+      "post": {
+        "tags": ["Auth"],
+        "summary": "Sign in with email and password",
+        "operationId": "postLogin",
+        "security": [],
+        "description": "Returns a JWT access token and the user. Send the token as `Authorization: Bearer <token>` on later requests. A wrong email, a wrong password and a deleted user all get the same 401.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["email", "password"],
+                "properties": {
+                  "email": {
+                    "type": "string",
+                    "format": "email",
+                    "description": "Matched ignoring case"
+                  },
+                  "password": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              },
+              "example": {
+                "email": "ra@rolodesk.local",
+                "password": "secret"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Signed in",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/XRequestId"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["token", "user"],
+                  "properties": {
+                    "token": {
+                      "type": "string",
+                      "description": "JWT (HS256), valid for 7 days"
+                    },
+                    "user": {
+                      "$ref": "#/components/schemas/AuthUser"
+                    }
+                  }
+                },
+                "example": {
+                  "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9…",
+                  "user": {
+                    "id": "d05ca123-bec7-472b-8d68-fae30d341206",
+                    "email": "ra@rolodesk.local",
+                    "name": "Seed RA",
+                    "role": "RA",
+                    "timeZone": "UTC"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "401": {
+            "description": "401: wrong email, wrong password or deleted user",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "Unauthorized",
+                    "message": "Invalid email or password",
+                    "requestId": "9b1c…"
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          }
         }
       }
     }
@@ -38,7 +160,9 @@
     "headers": {
       "XRequestId": {
         "description": "Request id, also in the error body and the server logs",
-        "schema": { "type": "string" }
+        "schema": {
+          "type": "string"
+        }
       }
     },
     "schemas": {
@@ -51,7 +175,10 @@
             "description": "Dot path of the bad field, e.g. \"email\" or \"items.0.name\"",
             "example": "email"
           },
-          "message": { "type": "string", "example": "Invalid email" }
+          "message": {
+            "type": "string",
+            "example": "Invalid email"
+          }
         }
       },
       "Error": {
@@ -74,14 +201,46 @@
                   "InternalError"
                 ]
               },
-              "message": { "type": "string" },
-              "requestId": { "type": "string" },
+              "message": {
+                "type": "string"
+              },
+              "requestId": {
+                "type": "string"
+              },
               "issues": {
                 "type": "array",
                 "description": "Only on ValidationError",
-                "items": { "$ref": "#/components/schemas/Issue" }
+                "items": {
+                  "$ref": "#/components/schemas/Issue"
+                }
               }
             }
+          }
+        }
+      },
+      "AuthUser": {
+        "type": "object",
+        "required": ["id", "email", "name", "role", "timeZone"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "email": {
+            "type": "string",
+            "format": "email"
+          },
+          "name": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string",
+            "enum": ["RA", "PM", "CO", "Admin"]
+          },
+          "timeZone": {
+            "type": "string",
+            "description": "IANA time zone",
+            "example": "UTC"
           }
         }
       }
@@ -91,13 +250,20 @@
         "description": "400: bad input, bad JSON or body too large",
         "content": {
           "application/json": {
-            "schema": { "$ref": "#/components/schemas/Error" },
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            },
             "example": {
               "error": {
                 "code": "ValidationError",
                 "message": "Invalid input",
                 "requestId": "9b1c…",
-                "issues": [{ "path": "email", "message": "Invalid email" }]
+                "issues": [
+                  {
+                    "path": "email",
+                    "message": "Invalid email"
+                  }
+                ]
               }
             }
           }
@@ -107,9 +273,15 @@
         "description": "401: not signed in",
         "content": {
           "application/json": {
-            "schema": { "$ref": "#/components/schemas/Error" },
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            },
             "example": {
-              "error": { "code": "Unauthorized", "message": "Not signed in", "requestId": "9b1c…" }
+              "error": {
+                "code": "Unauthorized",
+                "message": "Not signed in",
+                "requestId": "9b1c…"
+              }
             }
           }
         }
@@ -118,9 +290,15 @@
         "description": "403: signed in but not allowed",
         "content": {
           "application/json": {
-            "schema": { "$ref": "#/components/schemas/Error" },
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            },
             "example": {
-              "error": { "code": "Forbidden", "message": "Not allowed", "requestId": "9b1c…" }
+              "error": {
+                "code": "Forbidden",
+                "message": "Not allowed",
+                "requestId": "9b1c…"
+              }
             }
           }
         }
@@ -129,9 +307,15 @@
         "description": "404: no such resource or route",
         "content": {
           "application/json": {
-            "schema": { "$ref": "#/components/schemas/Error" },
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            },
             "example": {
-              "error": { "code": "NotFound", "message": "Not found", "requestId": "9b1c…" }
+              "error": {
+                "code": "NotFound",
+                "message": "Not found",
+                "requestId": "9b1c…"
+              }
             }
           }
         }
@@ -140,9 +324,15 @@
         "description": "409: clashes with existing data",
         "content": {
           "application/json": {
-            "schema": { "$ref": "#/components/schemas/Error" },
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            },
             "example": {
-              "error": { "code": "Conflict", "message": "Conflict", "requestId": "9b1c…" }
+              "error": {
+                "code": "Conflict",
+                "message": "Conflict",
+                "requestId": "9b1c…"
+              }
             }
           }
         }
@@ -151,8 +341,16 @@
         "description": "422: breaks a business rule",
         "content": {
           "application/json": {
-            "schema": { "$ref": "#/components/schemas/Error" },
-            "example": { "error": { "code": "RuleBroken", "message": "…", "requestId": "9b1c…" } }
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "error": {
+                "code": "RuleBroken",
+                "message": "…",
+                "requestId": "9b1c…"
+              }
+            }
           }
         }
       },
@@ -160,7 +358,9 @@
         "description": "500: unexpected server error",
         "content": {
           "application/json": {
-            "schema": { "$ref": "#/components/schemas/Error" },
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            },
             "example": {
               "error": {
                 "code": "InternalError",
@@ -170,6 +370,14 @@
             }
           }
         }
+      }
+    },
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "description": "Access token from POST /auth/login, sent as `Authorization: Bearer <token>`. Lasts 7 days."
       }
     }
   }

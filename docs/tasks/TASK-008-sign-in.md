@@ -1,6 +1,6 @@
 # TASK-008: Sign-in
 
-- **Status:** To do
+- **Status:** QA
 - **Depends on:** TASK-007
 - **Sources:** [PRD 01](../prd/01-login-roles-access.md#sign-in), [T009](../engineering/tdr/T009-jwt-access-token.md), [architecture.md](../engineering/architecture.md#auth), [T005](../engineering/tdr/T005-logging-pino.md)
 
@@ -45,3 +45,40 @@ Staff sign in with email and password (PRD 01). Every other auth step needs a to
 ## Open questions
 
 - None
+
+## QA
+
+- **Built:**
+  - `src/config/index.ts` (`JWT_SECRET`, at least 32 characters), `.env.example`, `tests/setup.ts`
+  - `src/lib/jwt.ts` (`sign`, `verify`: HS256, 7 days, claims `sub` and `ver`)
+  - `src/repositories/users.repository.ts` (`findActiveUserByEmail`, with role)
+  - `src/services/auth.service.ts` (`signIn`, `toAuthUser`)
+  - `src/schemas/auth.schema.ts` (`signInBody`)
+  - `src/middleware/validate.ts` (`validateBody`: runs a Zod schema on the body, 400 on failure)
+  - `src/controllers/auth.controller.ts` (`postLogin`)
+  - `src/routes/auth.route.ts`, `src/app.ts` (router registered)
+  - `src/types/auth.types.ts`, `src/types/users.types.ts` (`UserWithRole`)
+  - `package.json`, `package-lock.json` (`jsonwebtoken`, `@types/jsonwebtoken`)
+  - `docs/api/openapi.json`
+- **Checks:** lint pass, typecheck pass, tests pass (25: 12 existing, 13 new)
+- **Tests written:** `tests/services/auth.service.test.ts` (7), `tests/api/auth-login.test.ts` (6)
+- **API file:** added `POST /auth/login` (request, 200, 400, 401, 500), the `AuthUser` schema, the `Auth` tag and the `bearerAuth` security scheme
+
+**Notes**
+
+- `JWT_SECRET` is now required, so the app won't start until your `.env` has one of at least 32 characters (`openssl rand -base64 48`).
+- `validateBody` is a new middleware for the Zod step in the route (architecture.md, Request flow). There was none yet; later routes reuse it.
+- `verify` in `src/lib/jwt.ts` is not used yet. It throws the `jsonwebtoken` error on a bad token; TASK-009 turns that into a 401.
+
+**Manual test steps**
+
+1. Setup: `.env` has `NODE_ENV=development` and a `JWT_SECRET` of 32+ characters. Run `npm run seed` and note the RA password. Start the app with `npm run dev`.
+2. `curl -s -X POST localhost:3000/auth/login -H 'Content-Type: application/json' -d '{"email":"ra@rolodesk.local","password":"<RA password>"}'`. Expect 200 with `token` and `user: { id, email, name: "Seed RA", role: "RA", timeZone: "UTC" }`. No `Set-Cookie` header.
+3. Paste the token into jwt.io (or decode the middle part with `base64`). Expect `alg` HS256, `sub` the user's ID, `ver` 0, and `exp` exactly 7 days (604800 s) after `iat`.
+4. Same request with `"email":"RA@rolodesk.local"`. Expect 200.
+5. Wrong password for `ra@rolodesk.local`. Expect 401 `{"error":{"code":"Unauthorized","message":"Invalid email or password",…}}`.
+6. Unknown email `x@rolodesk.local`. Expect the same 401 body, taking about as long as step 5.
+7. In psql: `UPDATE users SET deleted_at = now() WHERE email = 'pm@rolodesk.local';`, then sign in as PM with the right password. Expect the same 401. Set `deleted_at` back to `NULL` and expect 200.
+8. Body `{"email":"bad","password":""}`. Expect 400 `ValidationError` with issues for `email` and `password`. Body `{}`. Expect 400 with both fields missing.
+9. In the app's log, find the line for `/auth/login`. Expect `body.password` to be `"[Redacted]"` and the plain password nowhere in the log.
+10. Remove `JWT_SECRET` from `.env`, or set it to `short`, and run `npm run dev`. Expect "Invalid config" naming `JWT_SECRET`. Put it back.

@@ -1,0 +1,8 @@
+import type { Request, Response } from 'express';
+import { signIn } from '../services/auth.service.js';
+import type { SignInInput } from '../types/auth.types.js';
+
+export async function postLogin(req: Request, res: Response): Promise<void> {
+  const result = await signIn(req.body as SignInInput);
+  res.status(200).json(result);
+}
