@@ -1,6 +1,6 @@
 import { Unauthorized } from '../errors/index.js';
 import { sign, verify as verifyToken } from '../lib/jwt.js';
-import { hash, verify } from '../lib/password.js';
+import { verify } from '../lib/password.js';
 import { findActiveUserByEmail, findUserByIdWithRole } from '../repositories/users.repository.js';
 import type { AuthUser, SignInInput, SignInResult, TokenClaims } from '../types/auth.types.js';
 import type { UserWithRole } from '../types/users.types.js';
@@ -8,8 +8,9 @@ import type { UserWithRole } from '../types/users.types.js';
 const INVALID = 'Invalid email or password';
 
 // Compared against when no user is found, so a missing email takes as long
-// as a wrong password. Made once, on first use.
-let dummyHash: Promise<string> | undefined;
+// as a wrong password. A fixed cost-12 bcrypt hash of a random string that
+// nobody knows, so no request pays to build it.
+const DUMMY_HASH = '$2b$12$mRRz8DJdvRz.GPYDuW0VNuS9bkeo1OsMbBZRQ3fr7sNGvFW5L20w6';
 
 export function toAuthUser(user: UserWithRole): AuthUser {
   return {
@@ -25,8 +26,7 @@ export async function signIn({ email, password }: SignInInput): Promise<SignInRe
   const user = await findActiveUserByEmail(email);
 
   if (!user) {
-    dummyHash ??= hash('no-such-user');
-    await verify(password, await dummyHash);
+    await verify(password, DUMMY_HASH);
     throw new Unauthorized(INVALID);
   }
 
