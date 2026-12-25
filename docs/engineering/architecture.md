@@ -151,7 +151,7 @@ src/
   services/
   repositories/     the only folder that imports Prisma (client in prisma.ts)
   errors/           named errors and the error handler
-  types/            all types and interfaces, one file per domain
+  types/            all types and interfaces, one file per domain (plus the constant a type is built from, e.g. ROLE_NAMES)
   jobs/             BullMQ job definitions
   lib/              logger.ts, redis.ts, password.ts, jwt.ts
 prisma/             schema, migrations, seed.ts runner and seeders/ (npm run seed)
@@ -160,4 +160,4 @@ tests/
   services/         service unit tests, repositories mocked
 ```
 
-**Types.** Every `type` and `interface` lives in `src/types/`, in one file per domain named `<domain>.types.ts` (for example `users.types.ts`, `db.types.ts`, `errors.types.ts`). Other files import them with `import type` and declare none of their own. Prisma's generated model types (`User`, `Role`) are used straight from `@prisma/client`.
+**Types.** Every `type` and `interface` lives in `src/types/`, in one file per domain named `<domain>.types.ts` (for example `users.types.ts`, `db.types.ts`, `errors.types.ts`). Other files import them with `import type` and declare none of their own. Prisma's generated model types (`User`, `Role`) are used straight from `@prisma/client`. A type built from a constant keeps that constant in the same file (for example `ROLE_NAMES` and `RoleName` in `roles.types.ts`), and code that needs the value imports it normally.

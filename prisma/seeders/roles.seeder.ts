@@ -1,6 +1,5 @@
+import { ROLE_NAMES } from '../../src/types/roles.types.js';
 import { upsertRoleByName } from '../../src/repositories/roles.repository.js';
-
-export const ROLE_NAMES = ['RA', 'PM', 'CO', 'Admin'] as const;
 
 // Upserts the four fixed roles (PRD 01).
 export async function seedRoles(): Promise<void> {
