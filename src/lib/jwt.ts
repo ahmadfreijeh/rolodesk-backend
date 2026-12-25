@@ -5,6 +5,8 @@ import type { TokenClaims } from '../types/auth.types.js';
 // HS256 only, fixed 7 days, claims sub and ver (T009).
 const ALGORITHM = 'HS256';
 const EXPIRES_IN = '7d';
+// users.id is a UUID; anything else would make Prisma throw instead of a 401.
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export function sign({ userId, tokenVersion }: TokenClaims): string {
   return jwt.sign({ ver: tokenVersion }, config.JWT_SECRET, {
@@ -20,9 +22,10 @@ export function verify(token: string): TokenClaims {
   if (
     typeof payload === 'string' ||
     typeof payload.sub !== 'string' ||
+    !UUID.test(payload.sub) ||
     typeof payload.ver !== 'number'
   ) {
-    throw new jwt.JsonWebTokenError('Token is missing sub or ver');
+    throw new jwt.JsonWebTokenError('Token has no valid sub or ver');
   }
   return { userId: payload.sub, tokenVersion: payload.ver };
 }
