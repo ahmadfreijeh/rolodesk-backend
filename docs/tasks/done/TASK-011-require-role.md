@@ -1,8 +1,8 @@
 # TASK-011: Role check on routes
 
-- **Status:** QA
+- **Status:** Done
 - **Depends on:** TASK-009
-- **Sources:** [PRD 01](../prd/01-login-roles-access.md), [architecture.md](../engineering/architecture.md), [T001](../engineering/tdr/T001-layered-architecture.md)
+- **Sources:** [PRD 01](../../prd/01-login-roles-access.md), [architecture.md](../../engineering/architecture.md), [T001](../../engineering/tdr/T001-layered-architecture.md)
 
 ## What
 
