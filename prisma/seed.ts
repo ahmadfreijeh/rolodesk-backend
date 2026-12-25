@@ -1,12 +1,16 @@
 import { config } from '../src/config/index.js';
 import { prisma } from '../src/repositories/prisma.js';
+import { seedCompanies } from './seeders/companies.seeder.js';
 import { seedRoles } from './seeders/roles.seeder.js';
+import { seedSectors } from './seeders/sectors.seeder.js';
 import { seedUsers } from './seeders/users.seeder.js';
 
 // Seeders by name, in the order they must run.
 const SEEDERS: Record<string, () => Promise<void>> = {
   roles: seedRoles,
   users: seedUsers,
+  sectors: seedSectors,
+  companies: seedCompanies,
 };
 const ALL = Object.keys(SEEDERS);
 
