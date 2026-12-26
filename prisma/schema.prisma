@@ -34,7 +34,10 @@ model User {
 
   role Role @relation(fields: [roleId], references: [id], onDelete: Restrict)
 
-  complianceRecords Expert[]
+  complianceRecords      Expert[]
+  ownedProjects          Project[]
+  createdPipelineEntries PipelineEntry[] @relation("PipelineEntryCreatedBy")
+  updatedPipelineEntries PipelineEntry[] @relation("PipelineEntryUpdatedBy")
 
   @@map("users")
 }
@@ -48,7 +51,8 @@ model Company {
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
 
-  employments Employment[]
+  employments         Employment[]
+  projectRestrictions ProjectRestrictedCompany[]
 
   // Created by hand with the pg_trgm extension in the companies_name_trgm
   // migration. Declared here only so Prisma doesn't drop it.
@@ -89,9 +93,10 @@ model Expert {
   createdAt              DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt              DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
 
-  complianceRecordedBy User?          @relation(fields: [complianceRecordedById], references: [id], onDelete: Restrict)
+  complianceRecordedBy User?           @relation(fields: [complianceRecordedById], references: [id], onDelete: Restrict)
   sectors              ExpertSector[]
   employments          Employment[]
+  pipelineEntries      PipelineEntry[]
 
   // Created by hand in the experts_name_trgm migration (TASK-016), for partial,
   // any-case name search. Declared here only so Prisma doesn't drop it.
@@ -153,6 +158,7 @@ model ClientAccount {
   updatedAt DateTime          @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
 
   contacts Contact[]
+  projects Project[]
 
   @@map("client_accounts")
 }
@@ -172,6 +178,94 @@ model Contact {
 
   account ClientAccount @relation(fields: [accountId], references: [id], onDelete: Restrict)
 
+  projects Project[]
+
   @@unique([accountId, id])
   @@map("contacts")
+}
+
+enum ProjectStatus {
+  Open
+  Closed
+
+  @@map("project_status")
+}
+
+// Projects come from the seeder for now (TASK-020) and from an import later:
+// there are no create or delete routes (TASK-019). The main contact is tied to
+// the project's account by a composite foreign key, so it can't be another
+// client's contact. A CHECK on call_budget_credits >= 0 is added by hand in the
+// projects migration.
+model Project {
+  id                String        @id @default(uuid()) @db.Uuid
+  accountId         String        @map("account_id") @db.Uuid
+  mainContactId     String        @map("main_contact_id") @db.Uuid
+  ownerId           String        @map("owner_id") @db.Uuid
+  brief             String
+  callBudgetCredits Decimal       @map("call_budget_credits") @db.Decimal(10, 2)
+  status            ProjectStatus @default(Open)
+  deletedAt         DateTime?     @map("deleted_at") @db.Timestamptz(6)
+  createdAt         DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt         DateTime      @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  account             ClientAccount              @relation(fields: [accountId], references: [id], onDelete: Restrict)
+  mainContact         Contact                    @relation(fields: [accountId, mainContactId], references: [accountId, id], onDelete: Restrict)
+  owner               User                       @relation(fields: [ownerId], references: [id], onDelete: Restrict)
+  restrictedCompanies ProjectRestrictedCompany[]
+  pipelineEntries     PipelineEntry[]
+
+  @@map("projects")
+}
+
+// Unique (project_id, company_id) among non-deleted links: a partial index added
+// by hand in the projects migration, since Prisma can't express it.
+model ProjectRestrictedCompany {
+  id        String    @id @default(uuid()) @db.Uuid
+  projectId String    @map("project_id") @db.Uuid
+  companyId Int       @map("company_id")
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  project Project @relation(fields: [projectId], references: [id], onDelete: Restrict)
+  company Company @relation(fields: [companyId], references: [id], onDelete: Restrict)
+
+  @@map("project_restricted_companies")
+}
+
+enum PipelineStage {
+  Sourced
+  Screened
+  Proposed
+  Selected
+  Scheduled
+  Completed
+  Rejected
+  Withdrawn
+
+  @@map("pipeline_stage")
+}
+
+// An expert on a project, at their current stage (PRD 02). The unique key backs
+// up "an expert can be added to a project only once". Entries are never deleted:
+// an expert leaves a project by moving to Rejected or Withdrawn, so there is no
+// deleted_at (database.md, Pipeline).
+model PipelineEntry {
+  id          String        @id @default(uuid()) @db.Uuid
+  projectId   String        @map("project_id") @db.Uuid
+  expertId    String        @map("expert_id") @db.Uuid
+  stage       PipelineStage
+  reason      String?
+  createdById String        @map("created_by_id") @db.Uuid
+  updatedById String        @map("updated_by_id") @db.Uuid
+  createdAt   DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime      @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  project   Project @relation(fields: [projectId], references: [id], onDelete: Restrict)
+  expert    Expert  @relation(fields: [expertId], references: [id], onDelete: Restrict)
+  createdBy User    @relation("PipelineEntryCreatedBy", fields: [createdById], references: [id], onDelete: Restrict)
+  updatedBy User    @relation("PipelineEntryUpdatedBy", fields: [updatedById], references: [id], onDelete: Restrict)
+
+  @@unique([projectId, expertId])
+  @@map("pipeline_entries")
 }
