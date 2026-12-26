@@ -5,6 +5,7 @@ import type {
   createExpertBody,
   employmentParams,
   expertParams,
+  recordComplianceBody,
   updateEmploymentBody,
   updateExpertBody,
 } from '../schemas/experts.schema.js';
@@ -58,6 +59,7 @@ export interface ExpertView {
   currency: string;
   sectors: SectorView[];
   employments: EmploymentView[];
+  compliance: ComplianceView;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -78,3 +80,33 @@ export type ExpertRecord = Prisma.ExpertGetPayload<{
 export type EmploymentRecord = Prisma.EmploymentGetPayload<{
   include: { company: { select: { id: true; name: true; slug: true } } };
 }>;
+
+// Compliance (TASK-015): stored on the expert (database.md, Experts).
+export const COMPLIANCE_STATUSES = {
+  complete: 'complete',
+  notComplete: 'not_complete',
+} as const;
+
+export type ComplianceStatus = (typeof COMPLIANCE_STATUSES)[keyof typeof COMPLIANCE_STATUSES];
+
+export type RecordComplianceInput = z.infer<typeof recordComplianceBody>;
+
+// The two fields a CO records, as stored on the expert.
+export interface ComplianceFields {
+  termsSignedAt: Date | null;
+  conflictCheckPassed: boolean | null;
+}
+
+export interface ComplianceData {
+  termsSignedAt: Date;
+  conflictCheckPassed: boolean;
+  complianceRecordedById: string;
+  complianceRecordedAt: Date;
+}
+
+// Compliance as every expert read returns it. termsSignedAt is 'YYYY-MM-DD'.
+export interface ComplianceView {
+  termsSignedAt: string | null;
+  conflictCheckPassed: boolean | null;
+  status: ComplianceStatus;
+}

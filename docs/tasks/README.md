@@ -18,7 +18,7 @@ Implementation tasks, in build order. Each one solves one problem and says what,
 | [TASK-012](TASK-012-lookup-tables.md) | Companies and sectors tables with a starter list | QA | TASK-007 |
 | [TASK-013](TASK-013-companies-api.md) | Sectors and companies API | QA | TASK-011, TASK-012 |
 | [TASK-014](TASK-014-experts.md) | Expert profile and employment history | QA | TASK-011, TASK-012 |
-| [TASK-015](TASK-015-compliance.md) | Record compliance | To do | TASK-014 |
+| [TASK-015](TASK-015-compliance.md) | Record compliance | QA | TASK-014 |
 | [TASK-016](TASK-016-expert-search.md) | Expert list and search | To do | TASK-014, TASK-015 |
 | [TASK-017](TASK-017-clients.md) | Client accounts and contacts | To do | TASK-011 |
 | [TASK-018](TASK-018-logs-table.md) | Logs table and audit row helper | To do | TASK-002 |

@@ -6,6 +6,7 @@ import {
   patchExpert,
   postEmployment,
   postExpert,
+  putCompliance,
 } from '../controllers/experts.controller.js';
 import { requireAuth } from '../middleware/auth.js';
 import { requireRole } from '../middleware/require-role.js';
@@ -15,6 +16,7 @@ import {
   createExpertBody,
   employmentParams,
   expertParams,
+  recordComplianceBody,
   updateEmploymentBody,
   updateExpertBody,
 } from '../schemas/experts.schema.js';
@@ -41,6 +43,16 @@ expertsRouter.patch(
   validateParams(expertParams),
   validateBody(updateExpertBody),
   patchExpert,
+);
+
+// Only a CO records compliance (PRD 01).
+expertsRouter.put(
+  '/experts/:id/compliance',
+  requireAuth,
+  requireRole(ROLES.CO),
+  validateParams(expertParams),
+  validateBody(recordComplianceBody),
+  putCompliance,
 );
 
 expertsRouter.post(

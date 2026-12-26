@@ -26,7 +26,7 @@
     },
     {
       "name": "Experts",
-      "description": "Expert profiles and employment history (PRD 03)"
+      "description": "Expert profiles, employment history and compliance (PRD 03)"
     }
   ],
   "paths": {
@@ -670,6 +670,11 @@
                     }
                   ],
                   "employments": [],
+                  "compliance": {
+                    "termsSignedAt": null,
+                    "conflictCheckPassed": null,
+                    "status": "not_complete"
+                  },
                   "createdAt": "2026-12-26T10:00:00.000Z",
                   "updatedAt": "2026-12-26T10:00:00.000Z"
                 }
@@ -763,7 +768,7 @@
             "bearerAuth": []
           }
         ],
-        "description": "Roles: RA, PM, CO. Returns the profile, sectors, roles that are not deleted.",
+        "description": "Roles: RA, PM, CO. Returns the profile, sectors, roles that are not deleted and compliance.",
         "responses": {
           "200": {
             "description": "The expert",
@@ -807,6 +812,11 @@
                       "current": true
                     }
                   ],
+                  "compliance": {
+                    "termsSignedAt": "2026-01-15",
+                    "conflictCheckPassed": true,
+                    "status": "complete"
+                  },
                   "createdAt": "2026-12-26T10:00:00.000Z",
                   "updatedAt": "2026-12-26T10:00:00.000Z"
                 }
@@ -983,6 +993,11 @@
                       "current": true
                     }
                   ],
+                  "compliance": {
+                    "termsSignedAt": "2026-01-15",
+                    "conflictCheckPassed": true,
+                    "status": "complete"
+                  },
                   "createdAt": "2026-12-26T10:00:00.000Z",
                   "updatedAt": "2026-12-26T10:00:00.000Z"
                 }
@@ -1060,6 +1075,173 @@
                   "error": {
                     "code": "RuleBroken",
                     "message": "One or more sectors are not on the list",
+                    "requestId": "9b1c…"
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          }
+        }
+      }
+    },
+    "/experts/{id}/compliance": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "put": {
+        "tags": ["Experts"],
+        "summary": "Record compliance",
+        "operationId": "recordCompliance",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "description": "Roles: CO only. Recording is the approval. Saves who recorded it and when, and clears expiringSoon.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["termsSignedAt", "conflictCheckPassed"],
+                "properties": {
+                  "termsSignedAt": {
+                    "type": "string",
+                    "format": "date",
+                    "description": "Today or earlier, in UTC."
+                  },
+                  "conflictCheckPassed": {
+                    "type": "boolean"
+                  }
+                }
+              },
+              "example": {
+                "termsSignedAt": "2026-12-26",
+                "conflictCheckPassed": true
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The expert with the new compliance",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/XRequestId"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Expert"
+                },
+                "example": {
+                  "id": "af2c3588-5347-4829-b967-9d0cb654253b",
+                  "name": "John Smith",
+                  "email": "john@example.com",
+                  "phone": "+44 20 7946 0000",
+                  "country": "United Kingdom",
+                  "bio": "20 years in automotive engineering.",
+                  "hourlyRate": 300,
+                  "currency": "EUR",
+                  "sectors": [
+                    {
+                      "id": 1,
+                      "name": "Automotive",
+                      "slug": "automotive"
+                    }
+                  ],
+                  "employments": [
+                    {
+                      "id": "3031ef12-f267-4fdc-b594-693aeb46efb1",
+                      "company": {
+                        "id": 37,
+                        "name": "Acme Motors",
+                        "slug": "acme-motors"
+                      },
+                      "jobTitle": "Head of Powertrain",
+                      "startDate": "2020-01-01",
+                      "endDate": null,
+                      "current": true
+                    }
+                  ],
+                  "compliance": {
+                    "termsSignedAt": "2026-01-15",
+                    "conflictCheckPassed": true,
+                    "status": "complete"
+                  },
+                  "createdAt": "2026-12-26T10:00:00.000Z",
+                  "updatedAt": "2026-12-26T10:00:00.000Z"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "400: termsSignedAt missing, not a date or in the future, or conflictCheckPassed missing",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "ValidationError",
+                    "message": "Invalid input",
+                    "requestId": "9b1c…",
+                    "issues": [
+                      {
+                        "path": "termsSignedAt",
+                        "message": "Can't be in the future"
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "401: no or bad token, or deleted user",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "Unauthorized",
+                    "message": "Not signed in",
+                    "requestId": "9b1c…"
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "description": "404: no such expert, or it is deleted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "NotFound",
+                    "message": "Expert not found",
                     "requestId": "9b1c…"
                   }
                 }
@@ -1619,6 +1801,28 @@
           }
         }
       },
+      "Compliance": {
+        "type": "object",
+        "required": ["termsSignedAt", "conflictCheckPassed", "status"],
+        "properties": {
+          "termsSignedAt": {
+            "type": "string",
+            "format": "date",
+            "nullable": true,
+            "description": "Set by a CO. Null until recorded."
+          },
+          "conflictCheckPassed": {
+            "type": "boolean",
+            "nullable": true,
+            "description": "Set by a CO. Null until recorded."
+          },
+          "status": {
+            "type": "string",
+            "enum": ["complete", "not_complete"],
+            "description": "complete when the check passed and today (UTC) is before the anniversary of termsSignedAt. Worked out on every read, never stored."
+          }
+        }
+      },
       "Employment": {
         "type": "object",
         "required": ["id", "company", "jobTitle", "startDate", "endDate", "current"],
@@ -1661,6 +1865,7 @@
           "currency",
           "sectors",
           "employments",
+          "compliance",
           "createdAt",
           "updatedAt"
         ],
@@ -1705,6 +1910,9 @@
               "$ref": "#/components/schemas/Employment"
             },
             "description": "Roles that are not deleted, newest start date first."
+          },
+          "compliance": {
+            "$ref": "#/components/schemas/Compliance"
           },
           "createdAt": {
             "type": "string",

@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { CURRENCY_DECIMALS, fitsCurrency, isCurrency } from '../lib/currency.js';
+import { todayUtc } from '../lib/dates.js';
 
 const text = z.string().trim().min(1);
 
@@ -101,3 +102,9 @@ export const updateEmploymentBody = z
   })
   .partial()
   .refine(endNotBeforeStart, END_BEFORE_START);
+
+export const recordComplianceBody = z.object({
+  // Today or earlier, in UTC (PRD 03).
+  termsSignedAt: z.iso.date().refine((date) => date <= todayUtc(), "Can't be in the future"),
+  conflictCheckPassed: z.boolean(),
+});

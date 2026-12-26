@@ -5,6 +5,7 @@ import {
   editEmployment,
   editExpert,
   getExpert,
+  recordCompliance,
   removeEmployment,
 } from '../services/experts.service.js';
 import type {
@@ -12,6 +13,7 @@ import type {
   CreateExpertInput,
   EmploymentParams,
   ExpertParams,
+  RecordComplianceInput,
   UpdateEmploymentInput,
   UpdateExpertInput,
 } from '../types/experts.types.js';
@@ -45,4 +47,11 @@ export async function deleteEmployment(req: Request, res: Response): Promise<voi
   const { id, employmentId } = req.params as EmploymentParams;
   await removeEmployment(id, employmentId);
   res.status(204).end();
+}
+
+// requireAuth runs first, so req.user is always set here.
+export async function putCompliance(req: Request, res: Response): Promise<void> {
+  const { id } = req.params as ExpertParams;
+  await recordCompliance(id, req.body as RecordComplianceInput, req.user!.id);
+  res.status(200).json(await getExpert(id));
 }

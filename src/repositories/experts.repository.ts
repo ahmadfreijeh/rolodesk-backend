@@ -1,6 +1,6 @@
 import type { Expert, Prisma } from '@prisma/client';
 import type { Db } from '../types/db.types.js';
-import type { ExpertProfileData, ExpertRecord } from '../types/experts.types.js';
+import type { ComplianceData, ExpertProfileData, ExpertRecord } from '../types/experts.types.js';
 import { prisma } from './prisma.js';
 
 const VIEW = { id: true, name: true, slug: true } as const;
@@ -80,4 +80,16 @@ export async function softDeleteExpertSectors(
       data: { deletedAt: new Date() },
     });
   }
+}
+
+// Sets the compliance a CO recorded, and clears expiring_soon in the same write.
+export async function setExpertCompliance(
+  id: string,
+  data: ComplianceData,
+  db: Db = prisma,
+): Promise<void> {
+  await db.expert.update({
+    where: { id },
+    data: { ...data, expiringSoon: false },
+  });
 }

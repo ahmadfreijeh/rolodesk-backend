@@ -1,5 +1,5 @@
 import { NotFound, RuleBroken, ValidationError } from '../errors/index.js';
-import { fromDateOnly, toDateOnly } from '../lib/dates.js';
+import { addOneYear, fromDateOnly, toDateOnly, todayUtc } from '../lib/dates.js';
 import { companyExists } from '../repositories/companies.repository.js';
 import {
   createEmployment,
@@ -13,19 +13,25 @@ import {
   findActiveExpert,
   findActiveSectorIds,
   isExpertActive,
+  setExpertCompliance,
   softDeleteExpertSectors,
   updateExpert,
 } from '../repositories/experts.repository.js';
 import { inTransaction } from '../repositories/prisma.js';
 import { countSectors } from '../repositories/sectors.repository.js';
 import type { Db } from '../types/db.types.js';
+import { COMPLIANCE_STATUSES } from '../types/experts.types.js';
 import type {
+  ComplianceFields,
+  ComplianceStatus,
+  ComplianceView,
   CreateEmploymentInput,
   CreateExpertInput,
   EmploymentRecord,
   EmploymentView,
   ExpertRecord,
   ExpertView,
+  RecordComplianceInput,
   UpdateEmploymentInput,
   UpdateExpertInput,
 } from '../types/experts.types.js';
@@ -53,6 +59,7 @@ export function toExpertView(expert: ExpertRecord): ExpertView {
     currency: expert.currency,
     sectors: expert.sectors.map((link) => link.sector),
     employments: expert.employments.map(toEmploymentView),
+    compliance: complianceView(expert),
     createdAt: expert.createdAt,
     updatedAt: expert.updatedAt,
   };
@@ -184,4 +191,45 @@ export async function removeEmployment(expertId: string, employmentId: string): 
   await assertExpertActive(expertId);
   await loadEmployment(employmentId, expertId);
   await softDeleteEmployment(employmentId);
+}
+
+// Compliance is complete when the conflict check passed and today (UTC) is
+// before the anniversary of the terms date (PRD 03). Never stored, so it can't
+// go stale. TASK-022 reuses it for the Proposed rule.
+export function complianceStatus(
+  { termsSignedAt, conflictCheckPassed }: ComplianceFields,
+  now: Date = new Date(),
+): ComplianceStatus {
+  if (conflictCheckPassed !== true || termsSignedAt === null) {
+    return COMPLIANCE_STATUSES.notComplete;
+  }
+  return todayUtc(now) < addOneYear(toDateOnly(termsSignedAt))
+    ? COMPLIANCE_STATUSES.complete
+    : COMPLIANCE_STATUSES.notComplete;
+}
+
+export function complianceView(fields: ComplianceFields, now: Date = new Date()): ComplianceView {
+  return {
+    termsSignedAt: fields.termsSignedAt ? toDateOnly(fields.termsSignedAt) : null,
+    conflictCheckPassed: fields.conflictCheckPassed,
+    status: complianceStatus(fields, now),
+  };
+}
+
+// Only a CO calls this, and recording is the approval (PRD 01). The same write
+// clears expiring_soon so the badge goes away at once (database.md, Experts).
+export async function recordCompliance(
+  expertId: string,
+  { termsSignedAt, conflictCheckPassed }: RecordComplianceInput,
+  recordedById: string,
+): Promise<void> {
+  if (!(await isExpertActive(expertId))) {
+    throw new NotFound('Expert not found');
+  }
+  await setExpertCompliance(expertId, {
+    termsSignedAt: fromDateOnly(termsSignedAt),
+    conflictCheckPassed,
+    complianceRecordedById: recordedById,
+    complianceRecordedAt: new Date(),
+  });
 }
