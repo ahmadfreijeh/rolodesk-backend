@@ -23,7 +23,6 @@ erDiagram
     experts ||--o{ employments : ""
     experts ||--o{ expert_sectors : ""
     companies ||--o{ employments : ""
-    companies ||--o{ company_aliases : ""
     sectors ||--o{ expert_sectors : ""
 
     client_accounts ||--o{ contacts : ""
@@ -86,7 +85,6 @@ erDiagram
 erDiagram
     experts ||--o{ employments : "has"
     companies ||--o{ employments : "employs"
-    companies ||--o{ company_aliases : "also known as"
     experts ||--o{ expert_sectors : "works in"
     sectors ||--o{ expert_sectors : "covers"
 
@@ -111,18 +109,14 @@ erDiagram
         uuid expert_id FK
         int company_id FK
         text job_title
-        bool is_current
+        date start_date
+        date end_date "null while current"
         timestamptz deleted_at
     }
     companies {
         int id PK
         text name
         text slug UK "e.g. acme-motors"
-    }
-    company_aliases {
-        uuid id PK
-        int company_id FK
-        text name UK "e.g. Acme, Acme Motors GmbH"
     }
     expert_sectors {
         uuid id PK
@@ -204,7 +198,7 @@ erDiagram
         int planned_minutes
         int actual_minutes
         int billable_minutes
-        text status "Scheduled, Completed, Void"
+        text status "Pending override, Scheduled, Completed, Void"
         numeric rate_snapshot "numeric(15,3), rate at completion"
         char3 currency_snapshot
         numeric fee_amount "numeric(15,3), rounded to currency"
@@ -214,7 +208,7 @@ erDiagram
         uuid booked_by_id FK "→ users"
         uuid completed_by_id FK "→ users"
         timestamptz completed_at
-        uuid override_by_id FK "→ users, owning PM"
+        uuid override_by_id FK "→ users, owning PM who decided"
         text override_reason
         timestamptz override_at
     }
@@ -242,9 +236,10 @@ erDiagram
 
   So a new row gives view-only access unless the seeder turns on more. A role with no row for a URL can't use it at all. `(role_id, url)` is the primary key, so each role has one row per URL.
 - **Actions with their own routes.** The flags work per URL, so an action that needs a different role from the rest of the record gets its own URL. Otherwise anyone who can edit the record could do it too:
-  - **Compliance:** `PUT /experts/:id/compliance`. Only COs have `can_edit` on it. RAs and PMs edit the rest of the expert on `/experts/:id` but have no row for this URL.
-  - **Budget override:** `POST /pipeline-entries/:id/budget-override`. Only PMs have `can_add` on it, and the service also checks that the PM owns the project.
-  - **Paid and charged:** `PUT /calls/:id/payment` sets `expert_paid` and `client_charged`. Only PMs have `can_edit` on it, and the service also checks that the PM owns the project. RAs edit calls to complete them, but have no row for this URL.
+  - **Compliance:** `PUT /experts/:id/compliance`. Only COs have `can_edit` on it. RAs edit the rest of the expert on `/experts/:id` but have no row for this URL.
+  - **Calls** live under their pipeline entry: `POST /projects/:id/pipeline-entries/:entryId/call` books it and `PATCH .../call/complete` completes it. Only RAs use them.
+  - **Budget override** (not built yet): `PATCH /projects/:id/pipeline-entries/:entryId/call/override`, where the owning PM approves or rejects a Pending override call. Only PMs can use it, and the service also checks that the PM owns the project.
+  - **Paid and charged** (not built yet): `PUT /projects/:id/pipeline-entries/:entryId/call/payment` sets `expert_paid` and `client_charged`. Only PMs can use it, and the service also checks that the PM owns the project. RAs complete calls, but can't use this URL.
 - **Roles and their permissions are set by a seeder.** In version 1 nobody changes them in the app. The seeder creates the four roles and their URL rows, and is run again when the list changes. Seeding upserts, so it can run more than once safely.
 - **Seeded local accounts.** The seeder also creates one user per role (`ra@`, `pm@`, `co@`, `admin@rolodesk.local`). On every run it gives each a new random password and prints the emails and passwords at the end. It refuses to run when `NODE_ENV` is `production`.
 - **Time zone.** `users.time_zone` defaults to `UTC` until the user picks their own (PRD 04).
@@ -255,15 +250,15 @@ erDiagram
 ### Companies and sectors (PRD 03)
 
 - **companies** and **sectors** are lookup tables, first loaded from the old CRM. Users pick from them rather than typing a company into each record. This keeps names consistent, so the restricted company check matches on IDs, not spelling.
-- **RAs and PMs can add a company** when it isn't on the list, together with its other names. Companies can't be edited or removed in version 1, so they have no `deleted_at` yet. Sectors stay fixed.
-- **companies → company_aliases (one to many).** A company's other names, such as "Acme" and "Acme Motors GmbH" for Acme Motors. The import from the old CRM matches a company by its name or any of its other names, so it links to the existing row instead of creating a duplicate. Each other name is unique (compared in lower case), so a name matches only one company.
+- **Only RAs can add a company** when it isn't on the list. Companies can't be edited or removed in version 1, so they have no `deleted_at` yet. Sectors stay fixed.
+- **No other names for now.** A `company_aliases` table (other names such as "Acme" for Acme Motors, so the import can match a company) is left out of this phase. It may come back with the import.
 
 ### Experts (PRD 03)
 
 - **experts ↔ sectors (many to many, through `expert_sectors`).** An expert has one or more sectors, and a sector has many experts. Needed for "search by sector". Removing a sector from an expert soft deletes the row.
-- **experts → employments (one to many), employments → companies (many to one).** An expert has a list of roles, each at a company from the list, marked current or past. This is what the restricted company check reads (only current, non-deleted rows) and what "search by current or past employer" reads.
+- **experts → employments (one to many), employments → companies (many to one).** An expert has a list of roles, each at a company from the list, with a `start_date` and an `end_date`. A role with no `end_date` is current, so there is no separate current flag. This is what the restricted company check reads (only current, non-deleted rows) and what "search by current or past employer" reads. Removing a role soft deletes the row.
 - **Compliance is stored on the expert, not in its own table.** Each expert has one current compliance state: a terms date and a conflict check result. Only a CO records it, and recording it is the approval (PRD 01), so there is no separate approval step. `compliance_recorded_by_id` and `compliance_recorded_at` say which CO set it and when. "Complete" is worked out from the two fields (terms in the last 12 months and check passed), so it is never stored and can't go stale.
-- **`expiring_soon`** is set by the daily job (PRD 05). It is stored, not computed, because the PRD says the job raises the badge and search must filter by it. When a CO records a new terms date, the same write sets it back to false, so the badge clears right away.
+- **`expiring_soon`** is set by the daily job (PRD 05). It is stored, not computed, because the PRD says the job raises the badge and search must filter by it. When a CO records a new terms date, the same write sets it back to false, so the badge clears right away. The job also clears it from experts who are no longer in the 30-day window, such as those whose compliance has expired.
 
 ### Clients and projects (PRD 03)
 
@@ -285,17 +280,17 @@ erDiagram
 
 ### Logs
 
-- **users → logs (one to many).** A general audit log for database transactions. For now it holds the pipeline audit trail, budget changes and budget overrides. When another transaction needs an audit record later, the service adds a log row in the same transaction, so the change and its log succeed or fail together.
+- **users → logs (one to many).** A general audit log for database transactions. For now it holds the pipeline audit trail and budget changes. When another transaction needs an audit record later, the service adds a log row in the same transaction, so the change and its log succeed or fail together.
 - **What a row holds:** who did it (`user_id`, null when the daily job did it), what (`action`), which record (`entity` and `entity_id`), the record before and after as `jsonb`, and the request ID (T005), so a log row can be matched to the request's log lines.
 - **No foreign key to the record.** `entity` and `entity_id` are plain text, so one table can point at any table.
 - **Append-only.** Rows are never changed or deleted. Passwords and hashes are never written into `before` or `after` (PRD 05).
 - **Fast lookups.** An index on `(entity, entity_id, created_at)` makes "the history of this record, in order" a quick read.
-- **Viewing.** RAs, PMs and COs see an entry's pipeline log rows as its audit trail (PRD 02). Other log rows are for the team.
+- **Viewing.** RAs and PMs see an entry's pipeline log rows as its audit trail (PRD 02). Other log rows are for the team.
 
 ### Calls and billing (PRD 04)
 
 - **pipeline_entries → calls (one to zero or one).** A call is always for one expert on one project, so it hangs off the pipeline entry rather than off the expert and project separately. A unique key on `pipeline_entry_id` enforces "one call per project in version 1". Removing that unique key is all it takes to allow follow-up calls later.
-- **Budget overrides.** The owning PM records an override "for that expert on the project" before the call exists, so it is first saved as a log row: `action = 'pipeline.budget_override'`, `entity = 'pipeline_entries'`, the entry's ID, and `after = { reason }`. When an RA books a call that goes over budget, the service looks for that log row inside the booking transaction and copies who, why and when onto the call as `override_by_id`, `override_reason` and `override_at`. So the call itself shows that it was booked over budget and on whose say-so. These fields are empty for calls booked within budget.
+- **Budget overrides live on the call** (not built yet). When an RA books a call that goes over budget, the call is saved with `status = 'Pending override'` and the expert stays Selected. The owning PM approves it with a reason, and the call becomes Scheduled and the expert moves to Scheduled, or rejects it, and the call becomes Void. Who decided, why and when are saved on the call as `override_by_id`, `override_reason` and `override_at`. These fields are empty for calls booked within budget. Until the override is built, a booking over budget is simply blocked.
 - **Money in any currency.** Rates and fees are `numeric(15,3)`, enough for currencies with 0, 2 or 3 decimals. The service rounds each fee to its currency's decimals, taken from ISO 4217 data in the code: JPY 1500, EUR 225.00, KWD 12.345. Zod rejects a rate with more decimals than its currency allows.
 - **Snapshots on the call.** `rate_snapshot` and `currency_snapshot` copy the expert's rate when the call is completed, so a later rate change doesn't change past fees. `billable_minutes`, `fee_amount` and `credits` are saved too, because a completed call is final.
 - **Budget check.** The service sums `credits` of Completed calls plus planned credits of Scheduled calls for the project. Void calls are left out. This sum runs inside the booking transaction so two RAs can't both book past the budget at the same time.
@@ -328,7 +323,6 @@ The services hold the business rules (T001), but the database backs up the ones 
 | Logs can't be changed | No `UPDATE` grant on `logs` |
 | Valid stages and statuses | Postgres enums |
 | No negative budget, rate or length | `CHECK` constraints |
-| One company per other name | Unique index on `lower(name)` on `company_aliases` |
 | Unique emails for active users | Unique index on `lower(email) WHERE deleted_at IS NULL` |
 | No duplicate links | Unique `(expert_id, sector_id)` and `(project_id, company_id)` `WHERE deleted_at IS NULL` |
 
@@ -349,5 +343,4 @@ The services hold the business rules (T001), but the database backs up the ones 
 
 ## Open points
 
-- **Client details** (PRD 03, open question 2) follow the suggested fields until confirmed.
-- **Who can delete what** (PRD 03, open question 7). The data model supports soft deleting experts, clients, contacts and projects, but the PRDs don't yet say which roles can.
+- **Who can delete what** (PRD 03, open question 7). The data model supports soft deleting experts, clients, contacts and projects, but the PRDs don't yet say which roles can. Until they do, there are no delete actions for these records.

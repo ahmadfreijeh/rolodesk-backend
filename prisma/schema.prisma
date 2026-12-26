@@ -6,3 +6,317 @@ datasource db {
   provider = "postgresql"
   url      = env("DATABASE_URL")
 }
+
+model Role {
+  id        Int      @id @default(autoincrement())
+  name      String   @unique
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  users User[]
+
+  @@map("roles")
+}
+
+model User {
+  id           String    @id @default(uuid()) @db.Uuid
+  // Unique among non-deleted users only: a partial index on lower(email)
+  // is added by hand in the migration, since Prisma can't express it.
+  email        String
+  passwordHash String    @map("password_hash")
+  name         String
+  roleId       Int       @map("role_id")
+  timeZone     String    @default("UTC") @map("time_zone")
+  tokenVersion Int       @default(0) @map("token_version")
+  deletedAt    DateTime? @map("deleted_at") @db.Timestamptz(6)
+  createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt    DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  role Role @relation(fields: [roleId], references: [id], onDelete: Restrict)
+
+  complianceRecords      Expert[]
+  ownedProjects          Project[]
+  createdPipelineEntries PipelineEntry[] @relation("PipelineEntryCreatedBy")
+  updatedPipelineEntries PipelineEntry[] @relation("PipelineEntryUpdatedBy")
+  bookedCalls            Call[]          @relation("CallBookedBy")
+  completedCalls         Call[]          @relation("CallCompletedBy")
+  overriddenCalls        Call[]          @relation("CallOverrideBy")
+
+  @@map("users")
+}
+
+// Companies can't be edited or removed in version 1, so there is no
+// deleted_at yet (database.md, Companies and sectors).
+model Company {
+  id        Int      @id @default(autoincrement())
+  name      String
+  slug      String   @unique
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  employments         Employment[]
+  projectRestrictions ProjectRestrictedCompany[]
+
+  // Created by hand with the pg_trgm extension in the companies_name_trgm
+  // migration. Declared here only so Prisma doesn't drop it.
+  @@index([name(ops: raw("gin_trgm_ops"))], type: Gin, map: "companies_name_trgm_idx")
+  @@map("companies")
+}
+
+model Sector {
+  id        Int      @id @default(autoincrement())
+  name      String   @unique
+  slug      String   @unique
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  experts ExpertSector[]
+
+  @@map("sectors")
+}
+
+// The compliance columns are set only by PUT /experts/:id/compliance (TASK-015),
+// and expiring_soon only by the daily job. A CHECK on hourly_rate >= 0 is added
+// by hand in the experts migration.
+model Expert {
+  id                     String    @id @default(uuid()) @db.Uuid
+  name                   String
+  email                  String
+  phone                  String
+  country                String
+  bio                    String
+  hourlyRate             Decimal   @map("hourly_rate") @db.Decimal(15, 3)
+  currency               String    @db.Char(3)
+  termsSignedAt          DateTime? @map("terms_signed_at") @db.Date
+  conflictCheckPassed    Boolean?  @map("conflict_check_passed")
+  complianceRecordedById String?   @map("compliance_recorded_by_id") @db.Uuid
+  complianceRecordedAt   DateTime? @map("compliance_recorded_at") @db.Timestamptz(6)
+  expiringSoon           Boolean   @default(false) @map("expiring_soon")
+  deletedAt              DateTime? @map("deleted_at") @db.Timestamptz(6)
+  createdAt              DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt              DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  complianceRecordedBy User?           @relation(fields: [complianceRecordedById], references: [id], onDelete: Restrict)
+  sectors              ExpertSector[]
+  employments          Employment[]
+  pipelineEntries      PipelineEntry[]
+
+  // Created by hand in the experts_name_trgm migration (TASK-016), for partial,
+  // any-case name search. Declared here only so Prisma doesn't drop it.
+  @@index([name(ops: raw("gin_trgm_ops"))], type: Gin, map: "experts_name_trgm_idx")
+  @@map("experts")
+}
+
+// Unique (expert_id, sector_id) among non-deleted links: a partial index added
+// by hand in the experts migration, since Prisma can't express it.
+model ExpertSector {
+  id        String    @id @default(uuid()) @db.Uuid
+  expertId  String    @map("expert_id") @db.Uuid
+  sectorId  Int       @map("sector_id")
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  expert Expert @relation(fields: [expertId], references: [id], onDelete: Restrict)
+  sector Sector @relation(fields: [sectorId], references: [id], onDelete: Restrict)
+
+  @@map("expert_sectors")
+}
+
+// A role with no end_date is current. A CHECK on end_date >= start_date is
+// added by hand in the experts migration.
+model Employment {
+  id        String    @id @default(uuid()) @db.Uuid
+  expertId  String    @map("expert_id") @db.Uuid
+  companyId Int       @map("company_id")
+  jobTitle  String    @map("job_title")
+  startDate DateTime  @map("start_date") @db.Date
+  endDate   DateTime? @map("end_date") @db.Date
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  expert  Expert  @relation(fields: [expertId], references: [id], onDelete: Restrict)
+  company Company @relation(fields: [companyId], references: [id], onDelete: Restrict)
+
+  @@map("employments")
+}
+
+enum ClientAccountType {
+  consulting
+  fund
+  corporate
+
+  @@map("client_account_type")
+}
+
+// Clients come from the seeder for now (TASK-020): there are no create, edit or
+// delete routes yet (TASK-017).
+model ClientAccount {
+  id        String            @id @default(uuid()) @db.Uuid
+  name      String
+  type      ClientAccountType
+  deletedAt DateTime?         @map("deleted_at") @db.Timestamptz(6)
+  createdAt DateTime          @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime          @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  contacts Contact[]
+  projects Project[]
+
+  @@map("client_accounts")
+}
+
+// Unique (account_id, id) so projects can point at it with a composite foreign
+// key: the main contact must be from the project's account (database.md, Rules
+// the database enforces).
+model Contact {
+  id        String    @id @default(uuid()) @db.Uuid
+  accountId String    @map("account_id") @db.Uuid
+  name      String
+  email     String
+  phone     String
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  account ClientAccount @relation(fields: [accountId], references: [id], onDelete: Restrict)
+
+  projects Project[]
+
+  @@unique([accountId, id])
+  @@map("contacts")
+}
+
+enum ProjectStatus {
+  Open
+  Closed
+
+  @@map("project_status")
+}
+
+// Projects come from the seeder for now (TASK-020) and from an import later:
+// there are no create or delete routes (TASK-019). The main contact is tied to
+// the project's account by a composite foreign key, so it can't be another
+// client's contact. A CHECK on call_budget_credits >= 0 is added by hand in the
+// projects migration.
+model Project {
+  id                String        @id @default(uuid()) @db.Uuid
+  accountId         String        @map("account_id") @db.Uuid
+  mainContactId     String        @map("main_contact_id") @db.Uuid
+  ownerId           String        @map("owner_id") @db.Uuid
+  brief             String
+  callBudgetCredits Decimal       @map("call_budget_credits") @db.Decimal(10, 2)
+  status            ProjectStatus @default(Open)
+  deletedAt         DateTime?     @map("deleted_at") @db.Timestamptz(6)
+  createdAt         DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt         DateTime      @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  account             ClientAccount              @relation(fields: [accountId], references: [id], onDelete: Restrict)
+  mainContact         Contact                    @relation(fields: [accountId, mainContactId], references: [accountId, id], onDelete: Restrict)
+  owner               User                       @relation(fields: [ownerId], references: [id], onDelete: Restrict)
+  restrictedCompanies ProjectRestrictedCompany[]
+  pipelineEntries     PipelineEntry[]
+
+  @@map("projects")
+}
+
+// Unique (project_id, company_id) among non-deleted links: a partial index added
+// by hand in the projects migration, since Prisma can't express it.
+model ProjectRestrictedCompany {
+  id        String    @id @default(uuid()) @db.Uuid
+  projectId String    @map("project_id") @db.Uuid
+  companyId Int       @map("company_id")
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  project Project @relation(fields: [projectId], references: [id], onDelete: Restrict)
+  company Company @relation(fields: [companyId], references: [id], onDelete: Restrict)
+
+  @@map("project_restricted_companies")
+}
+
+enum PipelineStage {
+  Sourced
+  Screened
+  Proposed
+  Selected
+  Scheduled
+  Completed
+  Rejected
+  Withdrawn
+
+  @@map("pipeline_stage")
+}
+
+// An expert on a project, at their current stage (PRD 02). The unique key backs
+// up "an expert can be added to a project only once". Entries are never deleted:
+// an expert leaves a project by moving to Rejected or Withdrawn, so there is no
+// deleted_at (database.md, Pipeline).
+model PipelineEntry {
+  id          String        @id @default(uuid()) @db.Uuid
+  projectId   String        @map("project_id") @db.Uuid
+  expertId    String        @map("expert_id") @db.Uuid
+  stage       PipelineStage
+  reason      String?
+  createdById String        @map("created_by_id") @db.Uuid
+  updatedById String        @map("updated_by_id") @db.Uuid
+  createdAt   DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime      @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  project   Project @relation(fields: [projectId], references: [id], onDelete: Restrict)
+  expert    Expert  @relation(fields: [expertId], references: [id], onDelete: Restrict)
+  createdBy User    @relation("PipelineEntryCreatedBy", fields: [createdById], references: [id], onDelete: Restrict)
+  updatedBy User    @relation("PipelineEntryUpdatedBy", fields: [updatedById], references: [id], onDelete: Restrict)
+  call      Call?
+
+  @@unique([projectId, expertId])
+  @@map("pipeline_entries")
+}
+
+enum CallStatus {
+  PendingOverride @map("Pending override")
+  Scheduled
+  Completed
+  Void
+
+  @@map("call_status")
+}
+
+// A call between an expert and the client, for one pipeline entry (PRD 04). The
+// unique key on pipeline_entry_id backs up "one call per expert per project".
+// Calls are never deleted, so there is no deleted_at (T007). The amounts are
+// set when the call is completed (TASK-024). Pending override, the override
+// columns and the paid / charged markers aren't used yet (database.md). CHECKs
+// on planned_minutes > 0 and actual_minutes > 0 are added by hand in the calls
+// migration.
+model Call {
+  id               String     @id @default(uuid()) @db.Uuid
+  pipelineEntryId  String     @unique @map("pipeline_entry_id") @db.Uuid
+  startsAt         DateTime   @map("starts_at") @db.Timestamptz(6)
+  plannedMinutes   Int        @map("planned_minutes")
+  actualMinutes    Int?       @map("actual_minutes")
+  billableMinutes  Int?       @map("billable_minutes")
+  status           CallStatus
+  rateSnapshot     Decimal?   @map("rate_snapshot") @db.Decimal(15, 3)
+  currencySnapshot String?    @map("currency_snapshot") @db.Char(3)
+  feeAmount        Decimal?   @map("fee_amount") @db.Decimal(15, 3)
+  credits          Decimal?   @db.Decimal(10, 2)
+  expertPaid       Boolean    @default(false) @map("expert_paid")
+  clientCharged    Boolean    @default(false) @map("client_charged")
+  bookedById       String     @map("booked_by_id") @db.Uuid
+  completedById    String?    @map("completed_by_id") @db.Uuid
+  completedAt      DateTime?  @map("completed_at") @db.Timestamptz(6)
+  overrideById     String?    @map("override_by_id") @db.Uuid
+  overrideReason   String?    @map("override_reason")
+  overrideAt       DateTime?  @map("override_at") @db.Timestamptz(6)
+  createdAt        DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt        DateTime   @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  pipelineEntry PipelineEntry @relation(fields: [pipelineEntryId], references: [id], onDelete: Restrict)
+  bookedBy      User          @relation("CallBookedBy", fields: [bookedById], references: [id], onDelete: Restrict)
+  completedBy   User?         @relation("CallCompletedBy", fields: [completedById], references: [id], onDelete: Restrict)
+  overrideBy    User?         @relation("CallOverrideBy", fields: [overrideById], references: [id], onDelete: Restrict)
+
+  @@map("calls")
+}

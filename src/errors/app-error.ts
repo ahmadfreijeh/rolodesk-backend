@@ -1,3 +1,5 @@
+import type { Issue } from '../types/errors.types.js';
+
 export class AppError extends Error {
   constructor(
     readonly code: string,
@@ -38,8 +40,6 @@ export class RuleBroken extends AppError {
     super('RuleBroken', 422, message);
   }
 }
-
-export type Issue = { path: string; message: string };
 
 export class ValidationError extends AppError {
   constructor(

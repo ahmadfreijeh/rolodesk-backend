@@ -33,9 +33,9 @@ The input is an optional task ID, such as `TASK-004`. The task is always confirm
 1. **Check the task is ready.** Read the task and `docs/tasks/README.md`. Only start if all of these are true:
    - the status is **To do** (or **In Progress**, if the user says to resume)
    - **Open questions** is "None"
-   - every task in **Depends on** has status **Done**
+   - every task in **Depends on** has status **QA** or **Done** (a dependency in QA is built and waiting on manual testing, which is enough to build on)
 
-   If any check fails, stop and tell the user which one and why. Suggest `/groom-task <ID>` for open questions, and name the dependencies that aren't Done. Change nothing.
+   If any check fails, stop and tell the user which one and why. Suggest `/groom-task <ID>` for open questions, and name the dependencies that aren't in QA or Done. Change nothing.
 
 2. **Read the context.** The task's Sources (PRDs, TDRs), `docs/engineering/architecture.md`, `docs/engineering/database.md`, and the existing code the How names. Follow the patterns the code already uses (naming, error classes, logging, folder layout).
 

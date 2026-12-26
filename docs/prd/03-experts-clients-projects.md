@@ -8,24 +8,26 @@ Who can do what follows PRD 01. Records are never removed for good. Deleting one
 
 ## Companies and sectors
 
-- Companies and sectors come from a list loaded from the old CRM.
+- Companies and sectors come from a list loaded from the old CRM. Until the import is built, a seeder loads a starter list.
 - Users pick from that list.
-- RAs and PMs can add a company that isn't on the list. Each company can have other names, such as "Acme" for Acme Motors, so the import can match it.
+- Only RAs can add a company that isn't on the list.
+- Other names for a company (such as "Acme" for Acme Motors) are left out for now. They may come back with the import.
 - Nobody can edit or remove companies, or add, edit or remove sectors, in version 1.
 - Importing from the old CRM gets its own PRD later.
 
 ## Experts
 
-**Who:** RAs and PMs create and edit experts. COs handle compliance. RAs, PMs and COs can view experts.
+**Who:** RAs create and edit experts. COs handle compliance. RAs, PMs and COs can view experts.
 
 **Profile**
 - Name, email, phone, country, short bio.
 - Hourly rate and currency. The currency can be any standard currency.
-- Sectors: one or more, picked from the list.
+- Sectors: one or more, picked from the list. Sectors can be removed from an expert, but at least one must remain.
 
 **Employment history**
-- A list of roles. Each role has a company (picked from the list) and a job title.
-- Each role is marked as current or past.
+- A list of roles. Each role has a company (picked from the list), a job title, a start date and an end date.
+- A role with no end date is current. A role with an end date is past.
+- Only RAs can add, edit and remove roles.
 - The current roles are used for the restricted company check in PRD 02.
 
 **Compliance**
@@ -33,27 +35,31 @@ Who can do what follows PRD 01. Records are never removed for good. Deleting one
   - the date the expert signed the terms
   - the conflict check result (passed or not passed)
 - Compliance is **complete** when the terms were signed within the last 12 months and the conflict check passed. Otherwise it is **not complete**.
+- The terms date can't be in the future.
+- Compliance stops being complete on the anniversary of the terms date (UTC). Terms signed on 2026-01-15 are complete through 2027-01-14.
 - Everyone who can see the expert can see the compliance status.
 
 **Search**
 - Search experts by name, by current or past employer, and by sector.
+- Name and company searches find partial matches in any case: "joh" finds "John Smith".
 
 ## Clients
 
-**Who:** PMs create and edit client accounts and contacts. RAs, PMs and COs can view them.
+**Who:** PMs create and edit client accounts and contacts. RAs and PMs can view them.
 
-- **Account:** the client firm, such as a consulting firm, an investment fund or a corporate.
-- **Contacts:** the people at that account. Contacts don't sign in.
+- **Account:** the client firm: a name and a type (consulting, fund or corporate).
+- **Contacts:** the people at that account: name, email and phone. Contacts don't sign in.
 
 ## Projects
 
-**Who:** a PM creates the project and becomes its owner. Only the owning PM can edit it. RAs, PMs and COs can view all projects.
+**Who:** a PM creates the project and becomes its owner. Only the owning PM can edit it. RAs and PMs can view all projects.
 
 **Details**
 - Client account and one main contact from that account.
 - Brief: what the client is asking for, such as "10 calls with former procurement heads at European car makers".
-- Restricted companies, picked from the list.
+- Restricted companies, picked from the list. The owning PM can change them while the project is Open. Experts already on the pipeline stay where they are, and the check runs again when they are proposed (PRD 02).
 - Call budget in credits. It can include parts of a credit, such as 2.5.
+- The owning PM can change the budget only while the project is Open.
 - Every change to the budget is logged with who made it, when, the old value and the new value.
 - Status: Open or Closed.
 
@@ -72,10 +78,10 @@ Who can do what follows PRD 01. Records are never removed for good. Deleting one
 
 ## Open questions
 
-1. **Before the import.** Users can only pick companies and sectors from the loaded list. How does that list get filled for the first version, before the import PRD is built?
-2. **Client details.** What should a client account and a contact hold? I suggest: account name and type (consulting, fund or corporate), and for a contact their name, email and phone. Please confirm.
-3. **Employment dates.** Should each role also have start and end dates, or is marking it current or past enough?
-4. **Search matching.** Should searching by name find partial matches? For example, should "Joh" find "John Smith"?
+1. **Before the import.** Settled: a seeder loads a starter list of companies and sectors.
+2. **Client details.** Settled: an account has a name and a type (consulting, fund or corporate). A contact has a name, email and phone.
+3. **Employment dates.** Settled: each role has a start date and an end date. No end date means current.
+4. **Search matching.** Settled: partial matches in any case, so "Joh" finds "John Smith".
 5. **Budget.** Settled: the budget can include parts of a credit, such as 2.5.
-6. **Changing the budget.** Settled that every change is recorded. Still open: can the owning PM change the budget at any time?
-7. **Deleting.** Which roles can delete experts, clients, contacts and projects?
+6. **Changing the budget.** Settled: every change is recorded, and the owning PM can change it only while the project is Open.
+7. **Deleting.** Which roles can delete experts, clients, contacts and projects? For now nobody can: there are no delete actions for these records until this is decided.

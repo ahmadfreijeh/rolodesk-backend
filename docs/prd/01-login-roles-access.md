@@ -36,25 +36,25 @@ Each user has exactly one role.
 
 ## What each role can see
 
-- RAs, PMs and COs can see all experts, clients, projects, pipelines and calls.
-- Every one of those roles can see money: expert rates, expert fees and client credits.
+- RAs and PMs can see all experts, clients, projects, pipelines and calls, including the money: expert rates, expert fees and client credits.
+- COs see experts only, including their rates, plus the company and sector lists used to search them. They can't see clients, projects, pipelines or calls.
 - Admins see only the user and role management screens.
-- The pipeline audit trail can be viewed by all roles. Nobody can edit or delete it.
+- The pipeline audit trail can be viewed by RAs and PMs. COs and Admins can't see it. Nobody can edit or delete it.
 
 ## What each role can do
 
 | Area | RA | PM | CO | Admin |
 |---|---|---|---|---|
-| Create and edit experts | Yes | Yes | No | No |
+| Create and edit experts | Yes | No | No | No |
 | Record compliance (terms signed, conflict check). Recording it is the approval. | No | No | Yes | No |
-| Add companies, with their other names | Yes | Yes | No | No |
+| Add companies | Yes | No | No | No |
 | Create and edit clients and contacts | No | Yes | No | No |
 | Create and edit projects (brief, restricted companies, budget, status) | No | Yes | No | No |
 | Move experts through the pipeline (including Rejected and Withdrawn) | Yes | No | No | No |
 | Schedule calls and mark them complete | Yes | No | No | No |
 | Override the call budget | No | Owning PM only | No | No |
 | Mark expert paid and client charged | No | Owning PM only | No | No |
-| View the audit trail | Yes | Yes | Yes | See open question 4 |
+| View the audit trail | Yes | Yes | No | No |
 | Create and delete users, set passwords, assign roles | No | No | No | Yes |
 | Change own password | Yes | Yes | Yes | Yes |
 
@@ -78,10 +78,10 @@ Each user has exactly one role.
 
 ## Open questions
 
-1. **Visibility.** Everyone sees all records for now. Should RAs later see only the projects they're assigned to, and PMs only the projects they own?
+1. **Visibility.** RAs and PMs see all records for now, and COs see all experts. Should RAs later see only the projects they're assigned to, and PMs only the projects they own?
 2. **Pipeline moves.** Only RAs move experts for now. Should PMs later be allowed some moves, such as recording the client's pick?
 3. **Project owner.** Settled in PRD 03: the PM who creates a project owns it, can hand it to another PM, and is the only one who can edit it.
-4. **Admin and the audit trail.** Admins see only user management, but the audit trail is open to "all roles". Should Admins see it?
+4. **Admin and the audit trail.** Settled: Admins can't see the audit trail. They see only user management.
 5. **Forgotten passwords.** With no reset option, what does a user do if they forget their password? Can an Admin set a new one?
 6. **Leavers.** Settled: an Admin deletes the account. Deleting is a soft delete: the user is locked out on their next request, but their history and calls stay (see T007).
 7. **Time zone.** Settled in PRD 04: each user picks their time zone in their profile.

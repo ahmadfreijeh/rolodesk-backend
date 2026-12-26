@@ -1,8 +1,8 @@
 # TASK-006: Roles and users tables
 
-- **Status:** To do
+- **Status:** Done
 - **Depends on:** TASK-002
-- **Sources:** [PRD 01](../prd/01-login-roles-access.md), [database.md](../engineering/database.md#login-and-access), [T009](../engineering/tdr/T009-jwt-access-token.md), [T007](../engineering/tdr/T007-soft-delete.md)
+- **Sources:** [PRD 01](../../prd/01-login-roles-access.md), [database.md](../../engineering/database.md#login-and-access), [T009](../../engineering/tdr/T009-jwt-access-token.md), [T007](../../engineering/tdr/T007-soft-delete.md)
 
 ## What
 
@@ -38,3 +38,24 @@ Sign-in needs users with a role, and a `token_version` to sign them out (PRD 01,
 ## Open questions
 
 - None
+
+## QA
+
+- **Built:**
+  - `prisma/schema.prisma` (`Role` → `roles`, `User` → `users`)
+  - `prisma/migrations/20261225214005_auth_tables/migration.sql` (with the hand-written partial unique index on `lower(email)`)
+  - `prisma/migrations/migration_lock.toml`
+- **Checks:** lint pass, typecheck pass, tests pass (12, no new ones)
+- **Tests written:** None
+- **API file:** No change (no endpoints in this task)
+
+**Manual test steps**
+
+1. Setup: Postgres running locally, `DATABASE_URL` in `.env` pointing at a `rolodesk` database.
+2. `npx prisma migrate reset --force`. Expect it to drop the database and apply `auth_tables` cleanly.
+3. `npx prisma studio` (or psql `\dt`). Expect exactly two tables, `roles` and `users` (plus `_prisma_migrations`), and no `sessions`.
+4. psql `\d users`. Expect `time_zone` text not null default `'UTC'`, `token_version` integer not null default 0, `deleted_at` timestamptz null, `created_at` and `updated_at` timestamptz default now, the index `users_email_active_key` on `lower(email) WHERE deleted_at IS NULL`, and the `role_id` foreign key with `ON DELETE RESTRICT`.
+5. Insert a role, then a user with email `A@x.com`, then another active user with `a@x.com`. Expect the second insert to fail with a unique violation on `lower(email)`.
+6. Set `deleted_at = now()` on the first user and insert the `a@x.com` user again. Expect it to work.
+7. Try `DELETE FROM roles` while a user points at the role. Expect a foreign key violation.
+8. `npm run typecheck`. Expect it to pass.

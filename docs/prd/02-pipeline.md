@@ -7,7 +7,7 @@ Each project has a pipeline that shows where every expert stands, from being fou
 ## Who uses it
 
 - Research Associates (RAs) are the only ones who move experts through the pipeline.
-- PMs and COs can see the pipeline but can't move experts. Admins don't see it. (See PRD 01.)
+- PMs can see the pipeline but can't move experts. COs and Admins don't see it. (See PRD 01.)
 
 ## Stages
 
@@ -55,7 +55,7 @@ Every status change of an expert on a project is recorded with:
 
 Changes made through calls are recorded the same way, under the RA who did the call action.
 
-RAs, PMs and COs can view the audit trail. Whether Admins can see it is still open (PRD 01, question 4). Nobody can edit or delete it.
+RAs and PMs can view the audit trail. COs and Admins can't (PRD 01). Nobody can edit or delete it.
 
 ## Not in version 1
 

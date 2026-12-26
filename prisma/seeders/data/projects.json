@@ -1,0 +1,141 @@
+[
+  {
+    "id": "8c398a04-ba8a-4eb4-8681-1f57b3957ee7",
+    "accountId": "56c98cc9-b79b-4421-8d32-57341e2b7812",
+    "mainContactId": "6a5c816a-0182-4f88-8eeb-175bc2d4526b",
+    "ownerEmail": "pm@rolodesk.local",
+    "brief": "Battery supply chain in Europe: 5 calls with former procurement heads at carmakers.",
+    "callBudgetCredits": 12.5,
+    "status": "Open",
+    "restrictedCompanies": [
+      {
+        "id": "87362c45-394f-47d6-b601-b6591062a62b",
+        "companySlug": "volkswagen-group"
+      }
+    ]
+  },
+  {
+    "id": "8c2a6901-0ca7-451d-a20c-f7db31b48372",
+    "accountId": "8702e89c-48b8-4b09-9e4b-e1009cb54d6e",
+    "mainContactId": "ee184b0c-e11b-40ed-951f-84d460897f9c",
+    "ownerEmail": "pm@rolodesk.local",
+    "brief": "Wide-body aircraft demand after 2027: airline fleet planners and OEM sales leads.",
+    "callBudgetCredits": 8,
+    "status": "Open",
+    "restrictedCompanies": [
+      {
+        "id": "5ef3050c-964c-44f2-a402-f9192cd43a5f",
+        "companySlug": "airbus"
+      }
+    ]
+  },
+  {
+    "id": "8d376504-8447-49e4-9538-b8d9a808e1ac",
+    "accountId": "60c7b781-f4e5-4a84-91c4-44683d84af8b",
+    "mainContactId": "c1aaf132-e3d3-446e-9ad2-bb2d1cb831cb",
+    "ownerEmail": "pm@rolodesk.local",
+    "brief": "UK open banking: payment volumes and bank partnership models.",
+    "callBudgetCredits": 6,
+    "status": "Open",
+    "restrictedCompanies": [
+      {
+        "id": "8a981602-13e1-40e2-a269-37f5b9ed4e70",
+        "companySlug": "hsbc-holdings"
+      }
+    ]
+  },
+  {
+    "id": "d26ba5a4-907b-4bee-a650-35f4c76c764b",
+    "accountId": "bc364c60-59d5-48ce-8d47-7604c2e6700a",
+    "mainContactId": "4d2f27ea-0921-4edf-93de-671794dbf6f4",
+    "ownerEmail": "pm@rolodesk.local",
+    "brief": "Coffee category growth in European grocery retail.",
+    "callBudgetCredits": 4.5,
+    "status": "Open",
+    "restrictedCompanies": []
+  },
+  {
+    "id": "47077baa-5e3f-4e51-8390-fa450c920fe3",
+    "accountId": "e90b882a-be9c-4b4e-ac7f-6441f02ef0cb",
+    "mainContactId": "6795e10f-58e0-4189-8ba4-5450e8110e3d",
+    "ownerEmail": "pm@rolodesk.local",
+    "brief": "Oncology pricing and market access in the EU5 for a pre-launch asset.",
+    "callBudgetCredits": 10,
+    "status": "Open",
+    "restrictedCompanies": [
+      {
+        "id": "25fcb3d8-68d1-45bb-aa56-39c288107b57",
+        "companySlug": "pfizer"
+      },
+      {
+        "id": "3770ab61-dfce-4ede-a294-9b9a37c4aa6e",
+        "companySlug": "novartis"
+      }
+    ]
+  },
+  {
+    "id": "dd9ce95d-7863-498c-872a-62376a925487",
+    "accountId": "20ffdd5a-c8fb-476b-86a9-c9fd93850d7f",
+    "mainContactId": "c45489c3-13e4-4f9b-8263-7f6d8f6d0503",
+    "ownerEmail": "pm@rolodesk.local",
+    "brief": "Factory automation software: buyer priorities among mid-size manufacturers.",
+    "callBudgetCredits": 5,
+    "status": "Open",
+    "restrictedCompanies": []
+  },
+  {
+    "id": "3f0d2c80-e7ae-4c96-a494-58a9a5da8fc7",
+    "accountId": "109d70ad-08bd-489b-aa34-272b5b30645e",
+    "mainContactId": "963f7bec-fbec-4c88-90f3-bd6f17dc2f62",
+    "ownerEmail": "pm@rolodesk.local",
+    "brief": "Plant-based dairy: retailer listing decisions in the UK.",
+    "callBudgetCredits": 3,
+    "status": "Open",
+    "restrictedCompanies": [
+      {
+        "id": "b6af1f66-31e6-484d-a593-1a2c4b09bbba",
+        "companySlug": "unilever"
+      }
+    ]
+  },
+  {
+    "id": "4ac7c2f5-c707-4a80-a79d-add23661381c",
+    "accountId": "341659fe-76c8-4eec-85b5-6f212234223e",
+    "mainContactId": "d9c55d28-23ad-4afa-8039-a61eb086f880",
+    "ownerEmail": "pm@rolodesk.local",
+    "brief": "5G enterprise services: pricing benchmarks in the Nordics.",
+    "callBudgetCredits": 2.5,
+    "status": "Closed",
+    "restrictedCompanies": [
+      {
+        "id": "2840f08f-2bff-4065-bedc-11873f6a0ccd",
+        "companySlug": "vodafone-group"
+      }
+    ]
+  },
+  {
+    "id": "6f72cdaf-bd48-426e-9a82-ae379a5d3df6",
+    "accountId": "d250b30f-a291-408a-bb11-0333c92bc9d4",
+    "mainContactId": "72fbcbb9-b856-4a94-bb01-4174f14c0b57",
+    "ownerEmail": "pm@rolodesk.local",
+    "brief": "Container freight rates and port congestion outlook for 2027.",
+    "callBudgetCredits": 7.25,
+    "status": "Closed",
+    "restrictedCompanies": [
+      {
+        "id": "345786f6-fbf3-4e4b-b8f2-014294ae6267",
+        "companySlug": "maersk"
+      }
+    ]
+  },
+  {
+    "id": "4fbfdb3c-ece8-426d-bf29-05f6dfb2fe0e",
+    "accountId": "1222f21d-f20b-4bb4-bab6-ef8215977908",
+    "mainContactId": "de6a3fbd-51da-4593-88b7-7fa10b2b1ac8",
+    "ownerEmail": "pm@rolodesk.local",
+    "brief": "Commercial property insurance: claims trends after severe weather.",
+    "callBudgetCredits": 9,
+    "status": "Closed",
+    "restrictedCompanies": []
+  }
+]

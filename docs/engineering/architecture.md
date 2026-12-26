@@ -25,6 +25,8 @@ flowchart TD
 
 1. **Auth** works out who the user is. No signed-in user means the request is rejected.
 2. **Role check** looks up the row in `role_permissions` for the user's role and the route's URL (PRD 01). The HTTP method picks the flag: `GET` needs `can_view`, `POST` needs `can_add`, `PUT` and `PATCH` need `can_edit`, `DELETE` needs `can_delete`. No row, or the flag is off, means the request is rejected. Roles and their rows are loaded by a seeder (see [database.md](database.md)). Actions that need a different role from the rest of the record, such as recording compliance, overriding the budget or marking a call paid and charged, have their own routes.
+
+   **For now:** until `role_permissions` is built, the role check is `requireRole(...roles)` on each route. It lets the request through only if the user's role is in the list, and otherwise rejects it with `Forbidden`. The `role_permissions` design above stays the target.
 3. **Zod** checks the input. Bad input is rejected.
 4. The **controller** passes the clean input and the current user to a service.
 5. The **service** applies the business rules and calls repositories.
@@ -32,6 +34,8 @@ flowchart TD
 7. The result goes back up, and the controller sends the response.
 
 Steps 1 to 3 run before the controller, in that order. A request the user isn't allowed to make is rejected before its input is looked at.
+
+**CORS** runs before every route. It allows only `FRONTEND_ORIGIN` and the `Content-Type` and `Authorization` request headers, and answers the browser's `OPTIONS` preflight with 204 without auth.
 
 The one exception is the health check, `GET /health`. It skips auth and the role check, so a monitoring tool can call it without signing in (PRD 05).
 
@@ -56,6 +60,9 @@ Sign-in uses a JWT access token sent in the `Authorization` header (T009). There
 The daily compliance job (PRD 05) isn't a request, so it skips the route, validation and controller. It calls the service layer directly, and the service uses repositories as usual. The compliance rules live in the service, so the job and the API always use the same rules.
 
 The BullMQ worker runs in its own process (`src/worker.ts`, `npm run worker`), apart from the API (T004).
+
+- Each run sets `expiring_soon` on experts whose compliance is complete but expires within 30 days, and clears it from everyone else.
+- A failed run is tried 3 times in total, waiting 1 minute, then 2. After that, the next run is the next day.
 
 ## Layers
 
@@ -83,7 +90,7 @@ The BullMQ worker runs in its own process (`src/worker.ts`, `npm run worker`), a
 
 - **Compliance:** an expert can be Proposed only if terms were signed in the last 12 months and the conflict check passed.
 - **Restricted companies:** an expert who currently works at one can't be Sourced or Proposed.
-- **Budget:** a call can't be booked if it takes the project over budget, unless the owning PM recorded an override (saved as a log row, see [database.md](database.md)).
+- **Budget:** a call that takes the project over budget is saved as Pending override until the owning PM approves or rejects it (saved on the call, see [database.md](database.md)). Until the override is built, such a booking is blocked.
 - **Audit:** every pipeline status change writes a row to `logs` (see [database.md](database.md)).
 - **Ownership:** only the owning PM can edit a project, override its budget, or mark paid and charged. The route's role check only knows the role, so the service loads the project and checks the owner.
 
@@ -96,6 +103,10 @@ When an action saves several things that must succeed or fail together (a pipeli
 **For:** reading and writing data. This is the only layer that imports Prisma. Each method accepts an optional transaction from the service.
 
 **Doesn't touch:** business rules or HTTP. It doesn't decide whether a write is allowed, only how to do it.
+
+## Lists
+
+List endpoints are paged with `?page` (from 1, default 1) and `?pageSize` (default 20, max 100). The response is `{ "items": [...], "page": 1, "pageSize": 20, "total": 57 }`.
 
 ## Errors
 
@@ -124,7 +135,7 @@ When an action saves several things that must succeed or fail together (a pipeli
 
 ## Config
 
-`src/config/` reads `process.env` once at start-up and checks it with Zod. If a value is missing or wrong, the app refuses to start. `NODE_ENV` is `development`, `test` or `production`; it stops the seeder in production. `JWT_SECRET` signs the access tokens and must be at least 32 characters (T009). `.env.example` lists every value and is committed; `.env` is not. Locally, Node 22's `--env-file` loads `.env`.
+`src/config/` reads `process.env` once at start-up and checks it with Zod. If a value is missing or wrong, the app refuses to start. `NODE_ENV` is `development`, `test` or `production`; it stops the seeder in production. `JWT_SECRET` signs the access tokens and must be at least 32 characters (T009). `FRONTEND_ORIGIN` is the one origin CORS allows (`http://localhost:3001` locally). `.env.example` lists every value and is committed; `.env` is not. Locally, Node 22's `--env-file` loads `.env`.
 
 ## Folder layout
 
@@ -137,16 +148,19 @@ src/
   worker.ts         starts the BullMQ worker
   config/           env checked with Zod
   routes/
-  middleware/       auth step (and the role check later)
+  middleware/       auth step, Zod body validation (validate.ts), role check (require-role.ts)
   schemas/          Zod schemas
   controllers/
   services/
   repositories/     the only folder that imports Prisma (client in prisma.ts)
   errors/           named errors and the error handler
+  types/            all types and interfaces, one file per domain (plus the constant a type is built from, e.g. ROLE_NAMES)
   jobs/             BullMQ job definitions
-  lib/              logger.ts, redis.ts, password.ts
-prisma/             schema, migrations and seed.ts (npm run seed)
+  lib/              logger.ts, redis.ts, password.ts, jwt.ts
+prisma/             schema, migrations, seed.ts runner and seeders/ (npm run seed)
 tests/
   api/              Supertest API tests
   services/         service unit tests, repositories mocked
 ```
+
+**Types.** Every `type` and `interface` lives in `src/types/`, in one file per domain named `<domain>.types.ts` (for example `users.types.ts`, `db.types.ts`, `errors.types.ts`). Other files import them with `import type` and declare none of their own. Prisma's generated model types (`User`, `Role`) are used straight from `@prisma/client`. A type built from a constant keeps that constant in the same file (for example `ROLE_NAMES` and `RoleName` in `roles.types.ts`), and code that needs the value imports it normally.
