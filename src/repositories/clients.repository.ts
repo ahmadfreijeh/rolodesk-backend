@@ -9,7 +9,7 @@ const VIEW = {
   type: true,
   contacts: {
     where: { deletedAt: null },
-    select: { id: true, name: true, email: true, phone: true },
+    select: { id: true, name: true, email: true, phone: true, timeZone: true },
     orderBy: [{ name: 'asc' }, { id: 'asc' }],
   },
 } as const satisfies Prisma.ClientAccountSelect;

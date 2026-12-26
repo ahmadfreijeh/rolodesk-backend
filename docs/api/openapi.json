@@ -552,6 +552,7 @@
                       "id": "af2c3588-5347-4829-b967-9d0cb654253b",
                       "name": "John Smith",
                       "country": "United Kingdom",
+                      "timeZone": "Europe/London",
                       "sectors": [
                         {
                           "id": 1,
@@ -678,6 +679,7 @@
                   "email": "john@example.com",
                   "phone": "+44 20 7946 0000",
                   "country": "United Kingdom",
+                  "timeZone": "Europe/London",
                   "bio": "20 years in automotive engineering.",
                   "hourlyRate": 300,
                   "currency": "EUR",
@@ -846,6 +848,7 @@
                   "email": "john@example.com",
                   "phone": "+44 20 7946 0000",
                   "country": "United Kingdom",
+                  "timeZone": "Europe/London",
                   "bio": "20 years in automotive engineering.",
                   "hourlyRate": 300,
                   "currency": "EUR",
@@ -1034,7 +1037,8 @@
                           "id": "8a2d4e61-5c3b-4f9a-b7e2-0c1d9f3a5b72",
                           "name": "Jane Doe",
                           "email": "jane.doe@northwind.example",
-                          "phone": "+44 20 7946 0000"
+                          "phone": "+44 20 7946 0000",
+                          "timeZone": "Europe/London"
                         }
                       ]
                     }
@@ -1184,7 +1188,8 @@
                         "id": "8a2d4e61-5c3b-4f9a-b7e2-0c1d9f3a5b72",
                         "name": "Jane Doe",
                         "email": "jane.doe@northwind.example",
-                        "phone": "+44 20 7946 0000"
+                        "phone": "+44 20 7946 0000",
+                        "timeZone": "Europe/London"
                       },
                       "owner": {
                         "id": "c4b7e2a1-9d3f-4e8a-b615-7f2c0a9d3e58",
@@ -1308,7 +1313,8 @@
                     "id": "8a2d4e61-5c3b-4f9a-b7e2-0c1d9f3a5b72",
                     "name": "Jane Doe",
                     "email": "jane.doe@northwind.example",
-                    "phone": "+44 20 7946 0000"
+                    "phone": "+44 20 7946 0000",
+                    "timeZone": "Europe/London"
                   },
                   "owner": {
                     "id": "c4b7e2a1-9d3f-4e8a-b615-7f2c0a9d3e58",
@@ -1334,6 +1340,7 @@
                       "expert": {
                         "id": "e1a4c7b2-3d9f-4a6e-8b15-0c2f7d9e3a41",
                         "name": "Sam Expert",
+                        "timeZone": "Europe/London",
                         "complianceStatus": "complete"
                       },
                       "stage": "Sourced",
@@ -1472,6 +1479,7 @@
                   "expert": {
                     "id": "e1a4c7b2-3d9f-4a6e-8b15-0c2f7d9e3a41",
                     "name": "Sam Expert",
+                    "timeZone": "Europe/London",
                     "complianceStatus": "complete"
                   },
                   "stage": "Sourced",
@@ -1675,6 +1683,7 @@
                   "expert": {
                     "id": "e1a4c7b2-3d9f-4a6e-8b15-0c2f7d9e3a41",
                     "name": "Sam Expert",
+                    "timeZone": "Europe/London",
                     "complianceStatus": "complete"
                   },
                   "stage": "Rejected",
@@ -2315,6 +2324,7 @@
           "email",
           "phone",
           "country",
+          "timeZone",
           "bio",
           "hourlyRate",
           "currency",
@@ -2341,6 +2351,12 @@
           },
           "country": {
             "type": "string"
+          },
+          "timeZone": {
+            "type": "string",
+            "nullable": true,
+            "description": "IANA time zone, or null if not known",
+            "example": "Europe/London"
           },
           "bio": {
             "type": "string"
@@ -2381,7 +2397,7 @@
       },
       "ExpertListItem": {
         "type": "object",
-        "required": ["id", "name", "country", "sectors", "currentRoles", "compliance"],
+        "required": ["id", "name", "country", "timeZone", "sectors", "currentRoles", "compliance"],
         "properties": {
           "id": {
             "type": "string",
@@ -2392,6 +2408,12 @@
           },
           "country": {
             "type": "string"
+          },
+          "timeZone": {
+            "type": "string",
+            "nullable": true,
+            "description": "IANA time zone, or null if not known",
+            "example": "Europe/London"
           },
           "sectors": {
             "type": "array",
@@ -2413,7 +2435,7 @@
       },
       "Contact": {
         "type": "object",
-        "required": ["id", "name", "email", "phone"],
+        "required": ["id", "name", "email", "phone", "timeZone"],
         "properties": {
           "id": {
             "type": "string",
@@ -2427,6 +2449,12 @@
           },
           "phone": {
             "type": "string"
+          },
+          "timeZone": {
+            "type": "string",
+            "nullable": true,
+            "description": "IANA time zone, or null if not known",
+            "example": "Europe/London"
           }
         }
       },
@@ -2557,7 +2585,7 @@
           },
           "expert": {
             "type": "object",
-            "required": ["id", "name", "complianceStatus"],
+            "required": ["id", "name", "timeZone", "complianceStatus"],
             "properties": {
               "id": {
                 "type": "string",
@@ -2565,6 +2593,12 @@
               },
               "name": {
                 "type": "string"
+              },
+              "timeZone": {
+                "type": "string",
+                "nullable": true,
+                "description": "IANA time zone, saved when the expert was added to the project. If none was known then, the expert's current one, or null.",
+                "example": "Europe/London"
               },
               "complianceStatus": {
                 "type": "string",

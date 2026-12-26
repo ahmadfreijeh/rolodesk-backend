@@ -5,6 +5,7 @@ import {
   clearExpiringSoon,
   findActiveExpert,
   findActiveExpertRate,
+  findActiveExpertTimeZone,
   findExperts,
   findExpiryCandidates,
   isExpertActive,
@@ -53,6 +54,7 @@ export function toExpertView(expert: ExpertRecord): ExpertView {
     email: expert.email,
     phone: expert.phone,
     country: expert.country,
+    timeZone: expert.timeZone,
     bio: expert.bio,
     hourlyRate: expert.hourlyRate.toNumber(),
     currency: expert.currency,
@@ -65,11 +67,12 @@ export function toExpertView(expert: ExpertRecord): ExpertView {
 }
 
 export function toExpertListItem(expert: ExpertRecord): ExpertListItem {
-  const { id, name, country, sectors, employments, compliance } = toExpertView(expert);
+  const { id, name, country, timeZone, sectors, employments, compliance } = toExpertView(expert);
   return {
     id,
     name,
     country,
+    timeZone,
     sectors,
     currentRoles: employments.filter((role) => role.current),
     compliance,
@@ -105,10 +108,13 @@ export function getExpert(id: string): Promise<ExpertView> {
   return loadExpert(id);
 }
 
-export async function assertExpertActive(id: string, db?: Db): Promise<void> {
-  if (!(await isExpertActive(id, db))) {
+// Null means the expert exists but their time zone isn't known.
+export async function getExpertTimeZone(id: string, db?: Db): Promise<string | null> {
+  const expert = await findActiveExpertTimeZone(id, db);
+  if (!expert) {
     throw new NotFound('Expert not found');
   }
+  return expert.timeZone;
 }
 
 // A deleted expert has no rate here, so their call can't be completed for now.

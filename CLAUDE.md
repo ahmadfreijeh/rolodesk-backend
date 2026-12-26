@@ -51,7 +51,7 @@ route → Zod (src/schemas) → controller → service → repository → Prisma
 - **Controllers** only translate HTTP: they read the validated input and `req.user`, call one service function, and send the status and JSON. They never catch errors: Express 5 passes async errors to `src/errors/handler.ts`.
 - **Services** hold all business rules, throw the named errors from `src/errors/app-error.ts` (`Unauthorized` 401, `Forbidden` 403, `NotFound` 404, `Conflict` 409, `RuleBroken` 422, `ValidationError` 400), and own transactions via `inTransaction` from `src/repositories/prisma.ts`.
 - **Repositories** are the only files that import Prisma. Every function takes an optional `db: Db = prisma` as its last argument, so a service can pass its transaction client. Prisma errors are turned into plain results here (for example, `createCall` returns `null` on P2002, and the service throws `Conflict`).
-- **Modules are isolated:** a service uses another module only through that module's service, never its repository (for example, `projects.service` calls `assertExpertActive` in `experts.service`). Small features live under their parent: compliance lives in the `experts.*` files.
+- **Modules are isolated:** a service uses another module only through that module's service, never its repository (for example, `projects.service` calls `getExpertRate` in `experts.service`). Small features live under their parent: compliance lives in the `experts.*` files.
 
 ### Conventions that span files
 

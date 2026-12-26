@@ -9,7 +9,15 @@ import { CALL_INCLUDE } from './calls.repository.js';
 import { prisma } from './prisma.js';
 
 const ENTRY_INCLUDE = {
-  expert: { select: { id: true, name: true, termsSignedAt: true, conflictCheckPassed: true } },
+  expert: {
+    select: {
+      id: true,
+      name: true,
+      timeZone: true,
+      termsSignedAt: true,
+      conflictCheckPassed: true,
+    },
+  },
   call: { include: CALL_INCLUDE },
 } satisfies Prisma.PipelineEntryInclude;
 

@@ -5,7 +5,7 @@ import { prisma } from './prisma.js';
 
 const PROJECT_INCLUDE = {
   account: { select: { id: true, name: true, type: true } },
-  mainContact: { select: { id: true, name: true, email: true, phone: true } },
+  mainContact: { select: { id: true, name: true, email: true, phone: true, timeZone: true } },
   owner: { select: { id: true, name: true } },
   restrictedCompanies: {
     where: { deletedAt: null },

@@ -22,7 +22,7 @@ Who can do what follows PRD 01. Records are never removed for good. Deleting one
 **For now:** experts and their roles can't be added, edited or removed in the app, because the UI doesn't have it yet. They only come from the import. The rules below on who can change them apply when it is built.
 
 **Profile**
-- Name, email, phone, country, short bio.
+- Name, email, phone, country, time zone (if known), short bio.
 - Hourly rate and currency. The currency can be any standard currency.
 - Sectors: one or more, picked from the list. Sectors can be removed from an expert, but at least one must remain.
 
@@ -50,7 +50,7 @@ Who can do what follows PRD 01. Records are never removed for good. Deleting one
 **Who:** PMs create and edit client accounts and contacts. RAs and PMs can view them.
 
 - **Account:** the client firm: a name and a type (consulting, fund or corporate).
-- **Contacts:** the people at that account: name, email and phone. Contacts don't sign in.
+- **Contacts:** the people at that account: name, email, phone and time zone (if known). Contacts don't sign in.
 
 ## Projects
 

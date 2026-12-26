@@ -46,10 +46,10 @@ import type {
 } from '../types/projects.types.js';
 import { COMPLIANCE_STATUSES } from '../types/experts.types.js';
 import {
-  assertExpertActive,
   complianceStatus,
   currentCompanyIds,
   getExpertRate,
+  getExpertTimeZone,
 } from './experts.service.js';
 
 export function toProjectView(project: ProjectRecord, creditsUsed: number): ProjectView {
@@ -128,6 +128,8 @@ export function toPipelineEntryView(entry: PipelineEntryRecord): PipelineEntryVi
     expert: {
       id: entry.expert.id,
       name: entry.expert.name,
+      // Falls back to the profile when none was known as the expert was added.
+      timeZone: entry.timeZoneSnapshot ?? entry.expert.timeZone,
       complianceStatus: complianceStatus(entry.expert),
     },
     stage: entry.stage,
@@ -168,7 +170,7 @@ export async function addPipelineEntry(
   return inTransaction(async (db) => {
     const project = await loadProject(projectId, db);
     assertProjectOpen(project);
-    await assertExpertActive(expertId, db);
+    const timeZoneSnapshot = await getExpertTimeZone(expertId, db);
     if (await isExpertOnProject(projectId, expertId, db)) {
       throw new Conflict('The expert is already on this project');
     }
@@ -178,6 +180,7 @@ export async function addPipelineEntry(
         projectId,
         expertId,
         stage: PipelineStage.Sourced,
+        timeZoneSnapshot,
         createdById: userId,
         updatedById: userId,
       },

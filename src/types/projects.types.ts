@@ -36,7 +36,7 @@ export interface FindProjectsInput {
 export type ProjectRecord = Prisma.ProjectGetPayload<{
   include: {
     account: { select: { id: true; name: true; type: true } };
-    mainContact: { select: { id: true; name: true; email: true; phone: true } };
+    mainContact: { select: { id: true; name: true; email: true; phone: true; timeZone: true } };
     owner: { select: { id: true; name: true } };
     restrictedCompanies: {
       include: { company: { select: { id: true; name: true; slug: true } } };
@@ -83,6 +83,7 @@ export interface PipelineEntryData {
   projectId: string;
   expertId: string;
   stage: PipelineStage;
+  timeZoneSnapshot: string | null;
   createdById: string;
   updatedById: string;
 }
@@ -146,7 +147,13 @@ export interface CallView {
 export type PipelineEntryRecord = Prisma.PipelineEntryGetPayload<{
   include: {
     expert: {
-      select: { id: true; name: true; termsSignedAt: true; conflictCheckPassed: true };
+      select: {
+        id: true;
+        name: true;
+        timeZone: true;
+        termsSignedAt: true;
+        conflictCheckPassed: true;
+      };
     };
     call: {
       include: {
@@ -162,7 +169,7 @@ export type PipelineEntryRecord = Prisma.PipelineEntryGetPayload<{
 // left out until TASK-018 is built.
 export interface PipelineEntryView {
   id: string;
-  expert: { id: string; name: string; complianceStatus: ComplianceStatus };
+  expert: { id: string; name: string; timeZone: string | null; complianceStatus: ComplianceStatus };
   stage: PipelineStage;
   reason: string | null;
   movedAt: Date;

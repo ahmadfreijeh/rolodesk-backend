@@ -26,6 +26,7 @@ export interface ExpertView {
   email: string;
   phone: string;
   country: string;
+  timeZone: string | null;
   bio: string;
   hourlyRate: number;
   currency: string;
@@ -64,6 +65,7 @@ export interface ExpertListItem {
   id: string;
   name: string;
   country: string;
+  timeZone: string | null;
   sectors: SectorView[];
   currentRoles: EmploymentView[];
   compliance: ComplianceView;
@@ -131,4 +133,8 @@ export interface ComplianceView {
 export interface ExpertRate {
   hourlyRate: Prisma.Decimal;
   currency: string;
+}
+
+export interface ExpertTimeZone {
+  timeZone: string | null;
 }

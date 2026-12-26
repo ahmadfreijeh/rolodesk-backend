@@ -4,6 +4,7 @@ import type {
   ComplianceData,
   ExpertRate,
   ExpertRecord,
+  ExpertTimeZone,
   ExpiryCandidate,
   FindExpertsInput,
   FindExpiryCandidatesInput,
@@ -106,6 +107,13 @@ export async function findExperts(
     db.expert.count({ where }),
   ]);
   return { items, total };
+}
+
+export function findActiveExpertTimeZone(
+  id: string,
+  db: Db = prisma,
+): Promise<ExpertTimeZone | null> {
+  return db.expert.findFirst({ where: { id, deletedAt: null }, select: { timeZone: true } });
 }
 
 export function findActiveExpertRate(id: string, db: Db = prisma): Promise<ExpertRate | null> {
