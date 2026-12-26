@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { CURRENCY_DECIMALS, fitsCurrency, isCurrency } from '../lib/currency.js';
 import { todayUtc } from '../lib/dates.js';
+import { pagingQuery } from './paging.schema.js';
 
 const text = z.string().trim().min(1);
 
@@ -30,10 +31,7 @@ function rateFitsCurrency(
 
 export const expertParams = z.object({ id: z.uuid() });
 
-export const employmentParams = z.object({
-  id: z.uuid(),
-  employmentId: z.uuid(),
-});
+export const employmentParams = z.object({ id: z.uuid(), employmentId: z.uuid() });
 
 // The compliance fields and expiring_soon can't be set here (TASK-015 and the
 // daily job set them), so they aren't in the schema and are dropped if sent.
@@ -78,10 +76,7 @@ export const updateExpertBody = z
 
 const endNotBeforeStart = (value: { startDate?: string; endDate?: string | null }) =>
   !value.startDate || !value.endDate || value.endDate >= value.startDate;
-const END_BEFORE_START = {
-  path: ['endDate'],
-  message: 'endDate must be on or after startDate',
-};
+const END_BEFORE_START = { path: ['endDate'], message: 'endDate must be on or after startDate' };
 
 export const createEmploymentBody = z
   .object({
@@ -102,6 +97,19 @@ export const updateEmploymentBody = z
   })
   .partial()
   .refine(endNotBeforeStart, END_BEFORE_START);
+
+// An empty filter means no filter.
+const filter = z
+  .string()
+  .trim()
+  .optional()
+  .transform((value) => (value === '' ? undefined : value));
+
+export const listExpertsQuery = pagingQuery.extend({
+  name: filter,
+  company: filter,
+  sector: filter,
+});
 
 export const recordComplianceBody = z.object({
   // Today or earlier, in UTC (PRD 03).

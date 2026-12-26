@@ -12,6 +12,7 @@ import {
   createExpert,
   findActiveExpert,
   findActiveSectorIds,
+  findExperts,
   isExpertActive,
   setExpertCompliance,
   softDeleteExpertSectors,
@@ -29,12 +30,15 @@ import type {
   CreateExpertInput,
   EmploymentRecord,
   EmploymentView,
+  ExpertListItem,
   ExpertRecord,
   ExpertView,
+  ListExpertsQuery,
   RecordComplianceInput,
   UpdateEmploymentInput,
   UpdateExpertInput,
 } from '../types/experts.types.js';
+import type { Page } from '../types/paging.types.js';
 
 export function toEmploymentView(role: EmploymentRecord): EmploymentView {
   return {
@@ -63,6 +67,35 @@ export function toExpertView(expert: ExpertRecord): ExpertView {
     createdAt: expert.createdAt,
     updatedAt: expert.updatedAt,
   };
+}
+
+export function toExpertListItem(expert: ExpertRecord): ExpertListItem {
+  const { id, name, country, sectors, employments, compliance } = toExpertView(expert);
+  return {
+    id,
+    name,
+    country,
+    sectors,
+    currentRoles: employments.filter((role) => role.current),
+    compliance,
+  };
+}
+
+export async function listExperts({
+  name,
+  company,
+  sector,
+  page,
+  pageSize,
+}: ListExpertsQuery): Promise<Page<ExpertListItem>> {
+  const { items, total } = await findExperts({
+    name,
+    company,
+    sector,
+    skip: (page - 1) * pageSize,
+    take: pageSize,
+  });
+  return { items: items.map(toExpertListItem), page, pageSize, total };
 }
 
 async function assertSectorsExist(ids: number[], db: Db): Promise<void> {

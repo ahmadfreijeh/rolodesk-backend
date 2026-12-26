@@ -5,6 +5,7 @@ import {
   editEmployment,
   editExpert,
   getExpert,
+  listExperts,
   recordCompliance,
   removeEmployment,
 } from '../services/experts.service.js';
@@ -13,10 +14,16 @@ import type {
   CreateExpertInput,
   EmploymentParams,
   ExpertParams,
+  ListExpertsQuery,
   RecordComplianceInput,
   UpdateEmploymentInput,
   UpdateExpertInput,
 } from '../types/experts.types.js';
+
+export async function getExperts(req: Request, res: Response): Promise<void> {
+  const page = await listExperts(req.query as unknown as ListExpertsQuery);
+  res.status(200).json(page);
+}
 
 export async function postExpert(req: Request, res: Response): Promise<void> {
   const expert = await addExpert(req.body as CreateExpertInput);

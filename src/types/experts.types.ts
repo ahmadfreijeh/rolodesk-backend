@@ -5,6 +5,7 @@ import type {
   createExpertBody,
   employmentParams,
   expertParams,
+  listExpertsQuery,
   recordComplianceBody,
   updateEmploymentBody,
   updateExpertBody,
@@ -68,18 +69,34 @@ export interface ExpertView {
 // links and roles.
 export type ExpertRecord = Prisma.ExpertGetPayload<{
   include: {
-    sectors: {
-      include: { sector: { select: { id: true; name: true; slug: true } } };
-    };
-    employments: {
-      include: { company: { select: { id: true; name: true; slug: true } } };
-    };
+    sectors: { include: { sector: { select: { id: true; name: true; slug: true } } } };
+    employments: { include: { company: { select: { id: true; name: true; slug: true } } } };
   };
 }>;
 
 export type EmploymentRecord = Prisma.EmploymentGetPayload<{
   include: { company: { select: { id: true; name: true; slug: true } } };
 }>;
+
+export type ListExpertsQuery = z.infer<typeof listExpertsQuery>;
+
+export interface FindExpertsInput {
+  name?: string;
+  company?: string;
+  sector?: string;
+  skip: number;
+  take: number;
+}
+
+// One expert in GET /experts.
+export interface ExpertListItem {
+  id: string;
+  name: string;
+  country: string;
+  sectors: SectorView[];
+  currentRoles: EmploymentView[];
+  compliance: ComplianceView;
+}
 
 // Compliance (TASK-015): stored on the expert (database.md, Experts).
 export const COMPLIANCE_STATUSES = {

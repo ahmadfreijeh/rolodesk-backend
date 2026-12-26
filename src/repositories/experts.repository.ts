@@ -1,6 +1,11 @@
 import type { Expert, Prisma } from '@prisma/client';
 import type { Db } from '../types/db.types.js';
-import type { ComplianceData, ExpertProfileData, ExpertRecord } from '../types/experts.types.js';
+import type {
+  ComplianceData,
+  ExpertProfileData,
+  ExpertRecord,
+  FindExpertsInput,
+} from '../types/experts.types.js';
 import { prisma } from './prisma.js';
 
 const VIEW = { id: true, name: true, slug: true } as const;
@@ -21,18 +26,12 @@ export const EXPERT_INCLUDE = {
 } satisfies Prisma.ExpertInclude;
 
 export function findActiveExpert(id: string, db: Db = prisma): Promise<ExpertRecord | null> {
-  return db.expert.findFirst({
-    where: { id, deletedAt: null },
-    include: EXPERT_INCLUDE,
-  });
+  return db.expert.findFirst({ where: { id, deletedAt: null }, include: EXPERT_INCLUDE });
 }
 
 export async function isExpertActive(id: string, db: Db = prisma): Promise<boolean> {
   return (
-    (await db.expert.findFirst({
-      where: { id, deletedAt: null },
-      select: { id: true },
-    })) !== null
+    (await db.expert.findFirst({ where: { id, deletedAt: null }, select: { id: true } })) !== null
   );
 }
 
@@ -88,8 +87,35 @@ export async function setExpertCompliance(
   data: ComplianceData,
   db: Db = prisma,
 ): Promise<void> {
-  await db.expert.update({
-    where: { id },
-    data: { ...data, expiringSoon: false },
-  });
+  await db.expert.update({ where: { id }, data: { ...data, expiringSoon: false } });
+}
+
+// One page of experts, by name A to Z, and the total. name and company match
+// partially and in any case; company matches any non-deleted role, current or
+// past; sector is a slug. Deleted experts, roles and sector links never match.
+export async function findExperts(
+  { name, company, sector, skip, take }: FindExpertsInput,
+  db: Db = prisma,
+): Promise<{ items: ExpertRecord[]; total: number }> {
+  const where: Prisma.ExpertWhereInput = {
+    deletedAt: null,
+    ...(name && { name: { contains: name, mode: 'insensitive' } }),
+    ...(company && {
+      employments: {
+        some: { deletedAt: null, company: { name: { contains: company, mode: 'insensitive' } } },
+      },
+    }),
+    ...(sector && { sectors: { some: { deletedAt: null, sector: { slug: sector } } } }),
+  };
+  const [items, total] = await Promise.all([
+    db.expert.findMany({
+      where,
+      include: EXPERT_INCLUDE,
+      orderBy: [{ name: 'asc' }, { id: 'asc' }],
+      skip,
+      take,
+    }),
+    db.expert.count({ where }),
+  ]);
+  return { items, total };
 }

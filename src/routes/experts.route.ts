@@ -2,6 +2,7 @@ import { Router } from 'express';
 import {
   deleteEmployment,
   getExpertById,
+  getExperts,
   patchEmployment,
   patchExpert,
   postEmployment,
@@ -10,12 +11,13 @@ import {
 } from '../controllers/experts.controller.js';
 import { requireAuth } from '../middleware/auth.js';
 import { requireRole } from '../middleware/require-role.js';
-import { validateBody, validateParams } from '../middleware/validate.js';
+import { validateBody, validateParams, validateQuery } from '../middleware/validate.js';
 import {
   createEmploymentBody,
   createExpertBody,
   employmentParams,
   expertParams,
+  listExpertsQuery,
   recordComplianceBody,
   updateEmploymentBody,
   updateExpertBody,
@@ -27,6 +29,7 @@ export const expertsRouter = Router();
 const viewers = requireRole(ROLES.RA, ROLES.PM, ROLES.CO);
 const editors = requireRole(ROLES.RA, ROLES.PM);
 
+expertsRouter.get('/experts', requireAuth, viewers, validateQuery(listExpertsQuery), getExperts);
 // No delete route for experts in this phase (PRD 03).
 expertsRouter.post('/experts', requireAuth, editors, validateBody(createExpertBody), postExpert);
 expertsRouter.get(
