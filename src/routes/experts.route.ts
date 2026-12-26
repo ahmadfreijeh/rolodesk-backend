@@ -19,7 +19,6 @@ expertsRouter.get(
   getExpertById,
 );
 
-// Only a CO records compliance (PRD 01).
 expertsRouter.put(
   '/experts/:id/compliance',
   requireAuth,

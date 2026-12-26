@@ -102,15 +102,13 @@ export function getExpert(id: string): Promise<ExpertView> {
   return loadExpert(id);
 }
 
-// Other modules call this to check an expert ID before using it.
 export async function assertExpertActive(id: string, db?: Db): Promise<void> {
   if (!(await isExpertActive(id, db))) {
     throw new NotFound('Expert not found');
   }
 }
 
-// The expert's current rate, which a completed call snapshots (TASK-024). A
-// deleted expert's call can't be completed for now.
+// A deleted expert has no rate here, so their call can't be completed for now.
 export async function getExpertRate(id: string, db?: Db): Promise<ExpertRate> {
   const rate = await findActiveExpertRate(id, db);
   if (!rate) {
@@ -119,15 +117,11 @@ export async function getExpertRate(id: string, db?: Db): Promise<ExpertRate> {
   return rate;
 }
 
-// The companies the expert works at now (roles with no end date). The
-// restricted company check on the pipeline reads this.
 export function currentCompanyIds(expertId: string, db?: Db): Promise<number[]> {
   return findCurrentCompanyIds(expertId, db);
 }
 
-// Compliance is complete when the conflict check passed and today (UTC) is
-// before the anniversary of the terms date (PRD 03). Never stored, so it can't
-// go stale. TASK-022 reuses it for the Proposed rule.
+// Worked out on every read and never stored, so it can't go stale (PRD 03).
 export function complianceStatus(
   { termsSignedAt, conflictCheckPassed }: ComplianceFields,
   now: Date = new Date(),
@@ -149,9 +143,6 @@ export function complianceView(fields: ComplianceRecord, now: Date = new Date())
   };
 }
 
-// Only a CO calls this, and recording is the approval (PRD 01). The same write
-// clears expiring_soon so the badge goes away at once (database.md, Experts).
-// Returns the expert, so the new status shows straight away.
 export async function recordCompliance(
   expertId: string,
   { termsSignedAt, conflictCheckPassed }: RecordComplianceInput,
@@ -169,9 +160,7 @@ export async function recordCompliance(
   return loadExpert(expertId);
 }
 
-// The daily job calls this (PRD 05). Flags every expert whose compliance is
-// complete today and expires within 30 days, and clears the badge from everyone
-// else. Returns all flagged experts, including those who already had the badge.
+// Returns every flagged expert, including those who already had the badge.
 export async function flagExpiringCompliance(now: Date = new Date()): Promise<ExpiringExpert[]> {
   const lastDay = addDays(todayUtc(now), EXPIRING_SOON_DAYS);
   const flagged: ExpiringExpert[] = [];

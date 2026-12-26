@@ -54,7 +54,6 @@ import {
   getExpertRate,
 } from './experts.service.js';
 
-// creditsUsed comes from the calls (TASK-026): see sumCreditsByProject.
 export function toProjectView(project: ProjectRecord, creditsUsed: number): ProjectView {
   const callBudgetCredits = project.callBudgetCredits.toNumber();
   return {
@@ -73,7 +72,6 @@ export function toProjectView(project: ProjectRecord, creditsUsed: number): Proj
   };
 }
 
-// A closed project is read-only (PRD 03). The pipeline tasks reuse this.
 export function assertProjectOpen(project: { status: ProjectStatus }): void {
   if (project.status === PROJECT_STATUSES.closed) {
     throw new RuleBroken('This project is closed');
@@ -141,8 +139,6 @@ export function toPipelineEntryView(entry: PipelineEntryRecord): PipelineEntryVi
   };
 }
 
-// The project with every entry on its pipeline. The history is left out until
-// the logs table exists (TASK-018).
 export async function getProject(id: string): Promise<ProjectDetailsView> {
   const project = await loadProject(id);
   const [entries, creditsUsed] = await Promise.all([
@@ -152,9 +148,6 @@ export async function getProject(id: string): Promise<ProjectDetailsView> {
   return { ...toProjectView(project, creditsUsed), pipeline: entries.map(toPipelineEntryView) };
 }
 
-// An expert who works now (a role with no end date) at one of the project's
-// restricted companies can't be added or proposed (PRD 02). TASK-022 reuses
-// this at Proposed.
 export async function assertNoRestrictedEmployer(
   project: Pick<ProjectRecord, 'restrictedCompanies'>,
   expertId: string,
@@ -169,8 +162,6 @@ export async function assertNoRestrictedEmployer(
   }
 }
 
-// Only RAs add experts, always at Sourced. All checks and the write run in one
-// transaction. The log row is left out until TASK-018 is built.
 export async function addPipelineEntry(
   projectId: string,
   { expertId }: AddPipelineEntryInput,
@@ -201,8 +192,7 @@ export async function addPipelineEntry(
   });
 }
 
-// A move by hand is one stage forward up to Selected, or to Rejected or
-// Withdrawn from any stage. Nothing moves out of Rejected or Withdrawn (PRD 02).
+// One stage forward up to Selected, or out to Rejected or Withdrawn (PRD 02).
 function assertMoveAllowed(from: PipelineStage, to: PipelineStage): void {
   if (FINAL_STAGES.includes(from)) {
     throw new RuleBroken(`The expert is ${from}, which is final`);
@@ -225,12 +215,7 @@ function assertMoveAllowed(from: PipelineStage, to: PipelineStage): void {
   }
 }
 
-// Only RAs move experts. The entry row is locked for the whole transaction, so
-// two moves of the same entry can't both pass the checks. Into Proposed, the
-// expert's compliance must be complete and the restricted company check runs
-// again. Moving to Rejected or Withdrawn while a call is Scheduled makes the
-// call Void in the same transaction (PRD 04). A Completed call is final and
-// isn't touched. The log row is left out until TASK-018 is built.
+// Moving out voids a Scheduled call. A Completed call isn't touched (PRD 04).
 export async function moveStage(
   projectId: string,
   entryId: string,
@@ -265,12 +250,7 @@ export async function moveStage(
   });
 }
 
-// Only RAs book calls, for an expert at Selected on an Open project, one call
-// per entry (PRD 04). The project row is locked, then the entry row, for the
-// whole transaction, so two bookings can't both fit under the budget. A booking
-// over the budget is blocked: the override (Pending override) isn't built yet.
-// Booking moves the expert to Scheduled. The log row is left out until
-// TASK-018 is built.
+// Locks the project, then the entry, so two bookings can't both fit under the budget.
 export async function bookCall(
   projectId: string,
   entryId: string,
@@ -326,12 +306,7 @@ export async function bookCall(
   });
 }
 
-// Only RAs complete calls, on an Open project (PRD 04). The entry row is locked
-// for the whole transaction, so the call can't be completed twice. The expert's
-// rate at this moment is saved on the call, with the billable time, the fee
-// (rounded half up to the currency) and the credits, so later rate changes
-// don't change it. A completed call is final. Completing moves the expert to
-// Completed. The log row is left out until TASK-018 is built.
+// Saves the rate on the call, so later rate changes don't change the fee (PRD 04).
 export async function completeCall(
   projectId: string,
   entryId: string,
