@@ -8,14 +8,20 @@ import type {
 import { CALL_INCLUDE } from './calls.repository.js';
 import { prisma } from './prisma.js';
 
-// The expert's name, the fields compliance is worked out from, and the call.
 const ENTRY_INCLUDE = {
-  expert: { select: { id: true, name: true, termsSignedAt: true, conflictCheckPassed: true } },
+  expert: {
+    select: {
+      id: true,
+      name: true,
+      timeZone: true,
+      termsSignedAt: true,
+      conflictCheckPassed: true,
+    },
+  },
   call: { include: CALL_INCLUDE },
 } satisfies Prisma.PipelineEntryInclude;
 
-// Every entry on the project, in the order they were added. Entries are never
-// deleted, so there is no deleted_at to filter.
+// Entries are never deleted, so there is no deletedAt filter.
 export function findPipelineEntries(
   projectId: string,
   db: Db = prisma,
@@ -40,8 +46,7 @@ export async function isExpertOnProject(
   );
 }
 
-// Creates the entry, or returns null if the expert was added to the project by
-// another write first (the unique key on project_id and expert_id).
+// Returns null if another write already added the expert to the project.
 export async function createPipelineEntry(
   data: PipelineEntryData,
   db: Db = prisma,
@@ -56,9 +61,7 @@ export async function createPipelineEntry(
   }
 }
 
-// Locks the entry row until the transaction ends (SELECT ... FOR UPDATE), so
-// two moves of the same entry run one after the other, then reads it. Returns
-// null if there is no such entry on this project.
+// Locks the row (FOR UPDATE), so two moves of the same entry run one after the other.
 export async function lockPipelineEntry(
   id: string,
   projectId: string,

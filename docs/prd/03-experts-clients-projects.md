@@ -8,9 +8,9 @@ Who can do what follows PRD 01. Records are never removed for good. Deleting one
 
 ## Companies and sectors
 
-- Companies come from the experts' employment history in the old CRM. The import adds each one that isn't on the list yet. Sectors come from a list loaded from the old CRM. Until the import is built, a seeder loads a starter list of both.
+- Companies come from the experts' employment history in the old CRM. The import adds each one that isn't on the list yet. Sectors come from a list loaded from the old CRM. Until the import is built, both lists start empty.
 - Users pick from that list.
-- In the app, only RAs can add a company that isn't on the list.
+- Nobody can add a company in the app for now: companies only come from the import. When adding is built, only RAs can do it.
 - Other names for a company (such as "Acme" for Acme Motors) are left out for now. They may come back with the import.
 - Nobody can edit or remove companies, or add, edit or remove sectors, in version 1.
 - Importing from the old CRM gets its own PRD later.
@@ -19,8 +19,10 @@ Who can do what follows PRD 01. Records are never removed for good. Deleting one
 
 **Who:** RAs create and edit experts. COs handle compliance. RAs, PMs and COs can view experts.
 
+**For now:** experts and their roles can't be added, edited or removed in the app, because the UI doesn't have it yet. They only come from the import. The rules below on who can change them apply when it is built.
+
 **Profile**
-- Name, email, phone, country, short bio.
+- Name, email, phone, country, time zone (if known), short bio.
 - Hourly rate and currency. The currency can be any standard currency.
 - Sectors: one or more, picked from the list. Sectors can be removed from an expert, but at least one must remain.
 
@@ -48,7 +50,7 @@ Who can do what follows PRD 01. Records are never removed for good. Deleting one
 **Who:** PMs create and edit client accounts and contacts. RAs and PMs can view them.
 
 - **Account:** the client firm: a name and a type (consulting, fund or corporate).
-- **Contacts:** the people at that account: name, email and phone. Contacts don't sign in.
+- **Contacts:** the people at that account: name, email, phone and time zone (if known). Contacts don't sign in.
 
 ## Projects
 
@@ -78,7 +80,7 @@ Who can do what follows PRD 01. Records are never removed for good. Deleting one
 
 ## Open questions
 
-1. **Before the import.** Settled: a seeder loads a starter list of companies and sectors.
+1. **Before the import.** Settled: nothing is loaded. The seeder only adds roles and users, and companies and sectors come with the import.
 2. **Client details.** Settled: an account has a name and a type (consulting, fund or corporate). A contact has a name, email and phone.
 3. **Employment dates.** Settled: each role has a start date and an end date. No end date means current.
 4. **Search matching.** Settled: partial matches in any case, so "Joh" finds "John Smith".

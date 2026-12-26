@@ -11,9 +11,19 @@ Backend for the Rolodesk CRM.
 1. `npm install`
 2. Copy `.env.example` to `.env` and fill in your local values.
 3. Run the migrations: `npx prisma migrate dev`
-4. Seed the roles and one local account per role: `npm run seed`. It prints the emails and passwords. To run only some seeders, name them: `npm run seed -- roles` or `npm run seed -- users`.
+4. Seed the roles and one local account per role: `npm run seed`. It prints the emails and passwords. To run only some seeders, name them: `npm run seed -- roles` or `npm run seed -- users`. It adds no other data: companies, sectors, experts, clients and projects will come from the import (not built yet).
 5. `npm run dev`
 6. In a second terminal, `npm run worker` to run the background jobs (the daily compliance check at 06:00 UTC). It needs Redis; the API doesn't.
+
+## Debugging API errors
+
+Every API error (4xx and 5xx) is saved in `logs/errors/YYYY-MM-DD.log`, one file per UTC day and one JSON object per line, with the request, the user ID and the full stack. Passwords are hidden. To find an error, search for the `requestId` from the response:
+
+```bash
+grep "<requestId>" logs/errors/*.log
+```
+
+The folder is ignored by git, and old files are not deleted automatically.
 
 ## Fake old CRM data
 

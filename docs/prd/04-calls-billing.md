@@ -85,6 +85,7 @@ Not built yet: the markers come in a later phase. For now the call shows its fee
 
 - Each user picks their time zone in their profile.
 - Every call time is shown in the local time of the user looking at it.
+- Experts and client contacts can have a time zone too. The expert's is saved on the project when they are added, so a later change to their profile doesn't change it there.
 
 ## Not in version 1
 
@@ -95,6 +96,6 @@ Not built yet: the markers come in a later phase. For now the call shows its fee
 
 ## Open questions
 
-1. **Expert and client time.** Experts and client contacts don't sign in. Should the call also show the time in the expert's and the contact's own time zones? If so, we'd need to store a time zone for them.
+1. **Expert and client time.** Experts and client contacts don't sign in. Should the call also show the time in the expert's and the contact's own time zones? Their time zones are now stored and returned by the API; how to show them is still open.
 2. **Undo paid.** Can the owning PM undo "paid" or "charged" if it was set by mistake?
 3. **Closing with booked calls.** Settled: a closed project is read-only, so a booked call can't be completed until the owning PM reopens the project.

@@ -100,7 +100,7 @@ When an action saves several things that must succeed or fail together (a pipeli
 
 ### Repository
 
-**For:** reading and writing data. This is the only layer that imports Prisma. Each method accepts an optional transaction from the service.
+**For:** reading and writing data. This is the only layer that imports Prisma, apart from the types files, which use its types and re-export its enums, and `src/lib/billing.ts`, which uses its `Decimal`. Each method accepts an optional transaction from the service.
 
 **Doesn't touch:** business rules or HTTP. It doesn't decide whether a write is allowed, only how to do it.
 
@@ -113,6 +113,7 @@ List endpoints are paged with `?page` (from 1, default 1) and `?pageSize` (defau
 - Services throw named errors, such as `Forbidden` or `RuleBroken`, with a plain message saying why (PRD 02: "the RA sees a plain message saying why").
 - One Express error handler turns each error into an HTTP status and a response that holds the message and the request ID (PRD 05).
 - Controllers don't catch errors themselves.
+- The error handler also saves every error to a daily file, `logs/errors/YYYY-MM-DD.log` (T005).
 - Each named error maps to one status:
 
   | Error | Status |
@@ -152,11 +153,11 @@ src/
   schemas/          Zod schemas
   controllers/
   services/
-  repositories/     the only folder that imports Prisma (client in prisma.ts)
+  repositories/     the only folder that queries Prisma (client in prisma.ts)
   errors/           named errors and the error handler
   types/            all types and interfaces, one file per domain (plus the constant a type is built from, e.g. ROLE_NAMES)
   jobs/             BullMQ job definitions
-  lib/              logger.ts, redis.ts, password.ts, jwt.ts
+  lib/              logger.ts, error-log.ts, redis.ts, password.ts, jwt.ts
 prisma/             schema, migrations, seed.ts runner and seeders/ (npm run seed)
 scripts/
   legacy/           fake old CRM export for testing the import (npm run legacy:generate, TASK-027); not in the build

@@ -26,15 +26,15 @@
     },
     {
       "name": "Experts",
-      "description": "Expert profiles, employment history and compliance (PRD 03)"
+      "description": "Expert profiles, employment history and compliance (PRD 03). Read-only except compliance: experts and their roles will come from the import."
     },
     {
       "name": "Clients",
-      "description": "Client accounts and their contacts (PRD 03). Read-only for now: clients come from the seeder."
+      "description": "Client accounts and their contacts (PRD 03). Read-only for now: clients will come from the import."
     },
     {
       "name": "Projects",
-      "description": "Client projects: brief, restricted companies, call budget and status (PRD 03). No create or delete routes: projects come from the seeder for now."
+      "description": "Client projects: brief, restricted companies, call budget and status (PRD 03). No create or delete routes: projects will come from the import."
     }
   ],
   "paths": {
@@ -449,123 +449,6 @@
             "$ref": "#/components/responses/InternalError"
           }
         }
-      },
-      "post": {
-        "tags": ["Lookups"],
-        "summary": "Add a company",
-        "operationId": "addCompany",
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
-        "description": "Roles: RA. The slug is made from the name; if it is taken, \"-2\", \"-3\" and so on is added. Companies cannot be edited or removed in version 1.",
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "required": ["name"],
-                "properties": {
-                  "name": {
-                    "type": "string",
-                    "minLength": 1,
-                    "description": "Trimmed. Must contain at least one letter (a to z) or digit."
-                  }
-                }
-              },
-              "example": {
-                "name": "Acme Motors"
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": "The new company",
-            "headers": {
-              "X-Request-Id": {
-                "$ref": "#/components/headers/XRequestId"
-              }
-            },
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Company"
-                },
-                "example": {
-                  "id": 38,
-                  "name": "Acme Motors",
-                  "slug": "acme-motors-2"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "400: name missing, empty, or with no letter or digit; or bad JSON",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                },
-                "example": {
-                  "error": {
-                    "code": "ValidationError",
-                    "message": "Invalid input",
-                    "requestId": "9b1c…",
-                    "issues": [
-                      {
-                        "path": "name",
-                        "message": "Name must contain at least one letter (a to z) or digit"
-                      }
-                    ]
-                  }
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "401: no or bad token, or deleted user",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                },
-                "example": {
-                  "error": {
-                    "code": "Unauthorized",
-                    "message": "Not signed in",
-                    "requestId": "9b1c…"
-                  }
-                }
-              }
-            }
-          },
-          "403": {
-            "$ref": "#/components/responses/Forbidden"
-          },
-          "409": {
-            "description": "409: another company with the same name was added at the same moment and took the slug. Retry the request.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                },
-                "example": {
-                  "error": {
-                    "code": "Conflict",
-                    "message": "Another company was added with the same name at the same time. Try again.",
-                    "requestId": "9b1c…"
-                  }
-                }
-              }
-            }
-          },
-          "500": {
-            "$ref": "#/components/responses/InternalError"
-          }
-        }
       }
     },
     "/experts": {
@@ -669,6 +552,7 @@
                       "id": "af2c3588-5347-4829-b967-9d0cb654253b",
                       "name": "John Smith",
                       "country": "United Kingdom",
+                      "timeZone": "Europe/London",
                       "sectors": [
                         {
                           "id": 1,
@@ -752,192 +636,6 @@
             "$ref": "#/components/responses/InternalError"
           }
         }
-      },
-      "post": {
-        "tags": ["Experts"],
-        "summary": "Create an expert",
-        "operationId": "createExpert",
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
-        "description": "Roles: RA. Compliance fields and expiringSoon cannot be set here and are ignored if sent.",
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "required": [
-                  "name",
-                  "email",
-                  "phone",
-                  "country",
-                  "bio",
-                  "hourlyRate",
-                  "currency",
-                  "sectorIds"
-                ],
-                "properties": {
-                  "name": {
-                    "type": "string",
-                    "minLength": 1
-                  },
-                  "email": {
-                    "type": "string",
-                    "format": "email"
-                  },
-                  "phone": {
-                    "type": "string",
-                    "minLength": 1
-                  },
-                  "country": {
-                    "type": "string",
-                    "minLength": 1
-                  },
-                  "bio": {
-                    "type": "string",
-                    "description": "Can be empty."
-                  },
-                  "hourlyRate": {
-                    "type": "number",
-                    "minimum": 0,
-                    "description": "No more decimals than the currency allows (JPY 0, EUR 2, KWD 3)."
-                  },
-                  "currency": {
-                    "type": "string",
-                    "description": "ISO 4217 code in capitals."
-                  },
-                  "sectorIds": {
-                    "type": "array",
-                    "minItems": 1,
-                    "items": {
-                      "type": "integer"
-                    },
-                    "description": "Replaces the list. At least one."
-                  }
-                }
-              },
-              "example": {
-                "name": "John Smith",
-                "email": "john@example.com",
-                "phone": "+44 20 7946 0000",
-                "country": "United Kingdom",
-                "bio": "20 years in automotive engineering.",
-                "hourlyRate": 300,
-                "currency": "EUR",
-                "sectorIds": [1, 4]
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": "The new expert",
-            "headers": {
-              "X-Request-Id": {
-                "$ref": "#/components/headers/XRequestId"
-              }
-            },
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Expert"
-                },
-                "example": {
-                  "id": "af2c3588-5347-4829-b967-9d0cb654253b",
-                  "name": "John Smith",
-                  "email": "john@example.com",
-                  "phone": "+44 20 7946 0000",
-                  "country": "United Kingdom",
-                  "bio": "20 years in automotive engineering.",
-                  "hourlyRate": 300,
-                  "currency": "EUR",
-                  "sectors": [
-                    {
-                      "id": 1,
-                      "name": "Automotive",
-                      "slug": "automotive"
-                    }
-                  ],
-                  "employments": [],
-                  "compliance": {
-                    "termsSignedAt": null,
-                    "conflictCheckPassed": null,
-                    "status": "not_complete",
-                    "expiringSoon": false
-                  },
-                  "createdAt": "2026-12-26T10:00:00.000Z",
-                  "updatedAt": "2026-12-26T10:00:00.000Z"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "400: a field is missing or invalid, unknown currency, too many decimals for the currency, or no sectors",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                },
-                "example": {
-                  "error": {
-                    "code": "ValidationError",
-                    "message": "Invalid input",
-                    "requestId": "9b1c…",
-                    "issues": [
-                      {
-                        "path": "hourlyRate",
-                        "message": "KWD allows at most 3 decimals"
-                      }
-                    ]
-                  }
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "401: no or bad token, or deleted user",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                },
-                "example": {
-                  "error": {
-                    "code": "Unauthorized",
-                    "message": "Not signed in",
-                    "requestId": "9b1c…"
-                  }
-                }
-              }
-            }
-          },
-          "403": {
-            "$ref": "#/components/responses/Forbidden"
-          },
-          "422": {
-            "description": "422: one or more sector IDs are not on the list",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                },
-                "example": {
-                  "error": {
-                    "code": "RuleBroken",
-                    "message": "One or more sectors are not on the list",
-                    "requestId": "9b1c…"
-                  }
-                }
-              }
-            }
-          },
-          "500": {
-            "$ref": "#/components/responses/InternalError"
-          }
-        }
       }
     },
     "/experts/{id}": {
@@ -981,6 +679,7 @@
                   "email": "john@example.com",
                   "phone": "+44 20 7946 0000",
                   "country": "United Kingdom",
+                  "timeZone": "Europe/London",
                   "bio": "20 years in automotive engineering.",
                   "hourlyRate": 300,
                   "currency": "EUR",
@@ -1081,205 +780,6 @@
             "$ref": "#/components/responses/InternalError"
           }
         }
-      },
-      "patch": {
-        "tags": ["Experts"],
-        "summary": "Edit an expert",
-        "operationId": "editExpert",
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
-        "description": "Roles: RA. Every field is optional. sectorIds replaces the list: dropped links are soft deleted. hourlyRate and currency must be sent together. No delete route for experts.",
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "name": {
-                    "type": "string",
-                    "minLength": 1
-                  },
-                  "email": {
-                    "type": "string",
-                    "format": "email"
-                  },
-                  "phone": {
-                    "type": "string",
-                    "minLength": 1
-                  },
-                  "country": {
-                    "type": "string",
-                    "minLength": 1
-                  },
-                  "bio": {
-                    "type": "string",
-                    "description": "Can be empty."
-                  },
-                  "hourlyRate": {
-                    "type": "number",
-                    "minimum": 0,
-                    "description": "No more decimals than the currency allows (JPY 0, EUR 2, KWD 3)."
-                  },
-                  "currency": {
-                    "type": "string",
-                    "description": "ISO 4217 code in capitals."
-                  },
-                  "sectorIds": {
-                    "type": "array",
-                    "minItems": 1,
-                    "items": {
-                      "type": "integer"
-                    },
-                    "description": "Replaces the list. At least one."
-                  }
-                }
-              },
-              "example": {
-                "sectorIds": [1]
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "The updated expert",
-            "headers": {
-              "X-Request-Id": {
-                "$ref": "#/components/headers/XRequestId"
-              }
-            },
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Expert"
-                },
-                "example": {
-                  "id": "af2c3588-5347-4829-b967-9d0cb654253b",
-                  "name": "John Smith",
-                  "email": "john@example.com",
-                  "phone": "+44 20 7946 0000",
-                  "country": "United Kingdom",
-                  "bio": "20 years in automotive engineering.",
-                  "hourlyRate": 300,
-                  "currency": "EUR",
-                  "sectors": [
-                    {
-                      "id": 1,
-                      "name": "Automotive",
-                      "slug": "automotive"
-                    }
-                  ],
-                  "employments": [
-                    {
-                      "id": "3031ef12-f267-4fdc-b594-693aeb46efb1",
-                      "company": {
-                        "id": 37,
-                        "name": "Acme Motors",
-                        "slug": "acme-motors"
-                      },
-                      "jobTitle": "Head of Powertrain",
-                      "startDate": "2020-01-01",
-                      "endDate": null,
-                      "current": true
-                    }
-                  ],
-                  "compliance": {
-                    "termsSignedAt": "2026-01-15",
-                    "conflictCheckPassed": true,
-                    "status": "complete",
-                    "expiringSoon": false
-                  },
-                  "createdAt": "2026-12-26T10:00:00.000Z",
-                  "updatedAt": "2026-12-26T10:00:00.000Z"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "400: invalid field, sectorIds empty, or only one of hourlyRate and currency sent",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                },
-                "example": {
-                  "error": {
-                    "code": "ValidationError",
-                    "message": "Invalid input",
-                    "requestId": "9b1c…",
-                    "issues": [
-                      {
-                        "path": "sectorIds",
-                        "message": "Pick at least one sector"
-                      }
-                    ]
-                  }
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "401: no or bad token, or deleted user",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                },
-                "example": {
-                  "error": {
-                    "code": "Unauthorized",
-                    "message": "Not signed in",
-                    "requestId": "9b1c…"
-                  }
-                }
-              }
-            }
-          },
-          "403": {
-            "$ref": "#/components/responses/Forbidden"
-          },
-          "404": {
-            "description": "404: no such expert, or it is deleted",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                },
-                "example": {
-                  "error": {
-                    "code": "NotFound",
-                    "message": "Expert not found",
-                    "requestId": "9b1c…"
-                  }
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "422: one or more sector IDs are not on the list",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                },
-                "example": {
-                  "error": {
-                    "code": "RuleBroken",
-                    "message": "One or more sectors are not on the list",
-                    "requestId": "9b1c…"
-                  }
-                }
-              }
-            }
-          },
-          "500": {
-            "$ref": "#/components/responses/InternalError"
-          }
-        }
       }
     },
     "/experts/{id}/compliance": {
@@ -1348,6 +848,7 @@
                   "email": "john@example.com",
                   "phone": "+44 20 7946 0000",
                   "country": "United Kingdom",
+                  "timeZone": "Europe/London",
                   "bio": "20 years in automotive engineering.",
                   "hourlyRate": 300,
                   "currency": "EUR",
@@ -1450,432 +951,6 @@
         }
       }
     },
-    "/experts/{id}/employments": {
-      "parameters": [
-        {
-          "name": "id",
-          "in": "path",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "format": "uuid"
-          }
-        }
-      ],
-      "post": {
-        "tags": ["Experts"],
-        "summary": "Add a role",
-        "operationId": "addEmployment",
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
-        "description": "Roles: RA.",
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "required": ["companyId", "jobTitle", "startDate"],
-                "properties": {
-                  "companyId": {
-                    "type": "integer"
-                  },
-                  "jobTitle": {
-                    "type": "string",
-                    "minLength": 1
-                  },
-                  "startDate": {
-                    "type": "string",
-                    "format": "date"
-                  },
-                  "endDate": {
-                    "type": "string",
-                    "format": "date",
-                    "nullable": true,
-                    "description": "Null or missing means current. On or after startDate."
-                  }
-                }
-              },
-              "example": {
-                "companyId": 37,
-                "jobTitle": "Head of Powertrain",
-                "startDate": "2020-01-01"
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": "The new role",
-            "headers": {
-              "X-Request-Id": {
-                "$ref": "#/components/headers/XRequestId"
-              }
-            },
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Employment"
-                },
-                "example": {
-                  "id": "3031ef12-f267-4fdc-b594-693aeb46efb1",
-                  "company": {
-                    "id": 37,
-                    "name": "Acme Motors",
-                    "slug": "acme-motors"
-                  },
-                  "jobTitle": "Head of Powertrain",
-                  "startDate": "2020-01-01",
-                  "endDate": null,
-                  "current": true
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "400: a field is missing or invalid, or endDate is before startDate",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                },
-                "example": {
-                  "error": {
-                    "code": "ValidationError",
-                    "message": "Invalid input",
-                    "requestId": "9b1c…",
-                    "issues": [
-                      {
-                        "path": "endDate",
-                        "message": "endDate must be on or after startDate"
-                      }
-                    ]
-                  }
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "401: no or bad token, or deleted user",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                },
-                "example": {
-                  "error": {
-                    "code": "Unauthorized",
-                    "message": "Not signed in",
-                    "requestId": "9b1c…"
-                  }
-                }
-              }
-            }
-          },
-          "403": {
-            "$ref": "#/components/responses/Forbidden"
-          },
-          "404": {
-            "description": "404: no such expert, or it is deleted",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                },
-                "example": {
-                  "error": {
-                    "code": "NotFound",
-                    "message": "Expert not found",
-                    "requestId": "9b1c…"
-                  }
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "422: the company is not on the list",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                },
-                "example": {
-                  "error": {
-                    "code": "RuleBroken",
-                    "message": "The company is not on the list",
-                    "requestId": "9b1c…"
-                  }
-                }
-              }
-            }
-          },
-          "500": {
-            "$ref": "#/components/responses/InternalError"
-          }
-        }
-      }
-    },
-    "/experts/{id}/employments/{employmentId}": {
-      "parameters": [
-        {
-          "name": "id",
-          "in": "path",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "format": "uuid"
-          }
-        },
-        {
-          "name": "employmentId",
-          "in": "path",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "format": "uuid"
-          }
-        }
-      ],
-      "patch": {
-        "tags": ["Experts"],
-        "summary": "Edit a role",
-        "operationId": "editEmployment",
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
-        "description": "Roles: RA. Every field is optional. endDate: null makes the role current again. The dates are checked against the stored ones when only one is sent.",
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "companyId": {
-                    "type": "integer"
-                  },
-                  "jobTitle": {
-                    "type": "string",
-                    "minLength": 1
-                  },
-                  "startDate": {
-                    "type": "string",
-                    "format": "date"
-                  },
-                  "endDate": {
-                    "type": "string",
-                    "format": "date",
-                    "nullable": true,
-                    "description": "Null makes the role current again. Missing leaves it unchanged. On or after startDate."
-                  }
-                }
-              },
-              "example": {
-                "endDate": "2023-06-30"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "The updated role",
-            "headers": {
-              "X-Request-Id": {
-                "$ref": "#/components/headers/XRequestId"
-              }
-            },
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Employment"
-                },
-                "example": {
-                  "id": "3031ef12-f267-4fdc-b594-693aeb46efb1",
-                  "company": {
-                    "id": 37,
-                    "name": "Acme Motors",
-                    "slug": "acme-motors"
-                  },
-                  "jobTitle": "Head of Powertrain",
-                  "startDate": "2020-01-01",
-                  "endDate": "2023-06-30",
-                  "current": false
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "400: invalid field, or endDate before startDate",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                },
-                "example": {
-                  "error": {
-                    "code": "ValidationError",
-                    "message": "Invalid input",
-                    "requestId": "9b1c…",
-                    "issues": [
-                      {
-                        "path": "endDate",
-                        "message": "endDate must be on or after startDate"
-                      }
-                    ]
-                  }
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "401: no or bad token, or deleted user",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                },
-                "example": {
-                  "error": {
-                    "code": "Unauthorized",
-                    "message": "Not signed in",
-                    "requestId": "9b1c…"
-                  }
-                }
-              }
-            }
-          },
-          "403": {
-            "$ref": "#/components/responses/Forbidden"
-          },
-          "404": {
-            "description": "404: no such expert or role, the role is deleted, or it belongs to another expert",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                },
-                "example": {
-                  "error": {
-                    "code": "NotFound",
-                    "message": "Role not found",
-                    "requestId": "9b1c…"
-                  }
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "422: the company is not on the list",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                },
-                "example": {
-                  "error": {
-                    "code": "RuleBroken",
-                    "message": "The company is not on the list",
-                    "requestId": "9b1c…"
-                  }
-                }
-              }
-            }
-          },
-          "500": {
-            "$ref": "#/components/responses/InternalError"
-          }
-        }
-      },
-      "delete": {
-        "tags": ["Experts"],
-        "summary": "Remove a role",
-        "operationId": "removeEmployment",
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
-        "description": "Roles: RA. Soft deletes the role (sets deleted_at). It no longer shows or matches searches.",
-        "responses": {
-          "204": {
-            "description": "Removed",
-            "headers": {
-              "X-Request-Id": {
-                "$ref": "#/components/headers/XRequestId"
-              }
-            }
-          },
-          "400": {
-            "description": "400: id or employmentId is not a UUID",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                },
-                "example": {
-                  "error": {
-                    "code": "ValidationError",
-                    "message": "Invalid input",
-                    "requestId": "9b1c…",
-                    "issues": [
-                      {
-                        "path": "employmentId",
-                        "message": "Invalid UUID"
-                      }
-                    ]
-                  }
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "401: no or bad token, or deleted user",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                },
-                "example": {
-                  "error": {
-                    "code": "Unauthorized",
-                    "message": "Not signed in",
-                    "requestId": "9b1c…"
-                  }
-                }
-              }
-            }
-          },
-          "403": {
-            "$ref": "#/components/responses/Forbidden"
-          },
-          "404": {
-            "description": "404: no such expert or role, the role is deleted, or it belongs to another expert",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                },
-                "example": {
-                  "error": {
-                    "code": "NotFound",
-                    "message": "Role not found",
-                    "requestId": "9b1c…"
-                  }
-                }
-              }
-            }
-          },
-          "500": {
-            "$ref": "#/components/responses/InternalError"
-          }
-        }
-      }
-    },
     "/clients": {
       "get": {
         "tags": ["Clients"],
@@ -1962,7 +1037,8 @@
                           "id": "8a2d4e61-5c3b-4f9a-b7e2-0c1d9f3a5b72",
                           "name": "Jane Doe",
                           "email": "jane.doe@northwind.example",
-                          "phone": "+44 20 7946 0000"
+                          "phone": "+44 20 7946 0000",
+                          "timeZone": "Europe/London"
                         }
                       ]
                     }
@@ -2112,7 +1188,8 @@
                         "id": "8a2d4e61-5c3b-4f9a-b7e2-0c1d9f3a5b72",
                         "name": "Jane Doe",
                         "email": "jane.doe@northwind.example",
-                        "phone": "+44 20 7946 0000"
+                        "phone": "+44 20 7946 0000",
+                        "timeZone": "Europe/London"
                       },
                       "owner": {
                         "id": "c4b7e2a1-9d3f-4e8a-b615-7f2c0a9d3e58",
@@ -2236,7 +1313,8 @@
                     "id": "8a2d4e61-5c3b-4f9a-b7e2-0c1d9f3a5b72",
                     "name": "Jane Doe",
                     "email": "jane.doe@northwind.example",
-                    "phone": "+44 20 7946 0000"
+                    "phone": "+44 20 7946 0000",
+                    "timeZone": "Europe/London"
                   },
                   "owner": {
                     "id": "c4b7e2a1-9d3f-4e8a-b615-7f2c0a9d3e58",
@@ -2262,6 +1340,7 @@
                       "expert": {
                         "id": "e1a4c7b2-3d9f-4a6e-8b15-0c2f7d9e3a41",
                         "name": "Sam Expert",
+                        "timeZone": "Europe/London",
                         "complianceStatus": "complete"
                       },
                       "stage": "Sourced",
@@ -2400,6 +1479,7 @@
                   "expert": {
                     "id": "e1a4c7b2-3d9f-4a6e-8b15-0c2f7d9e3a41",
                     "name": "Sam Expert",
+                    "timeZone": "Europe/London",
                     "complianceStatus": "complete"
                   },
                   "stage": "Sourced",
@@ -2603,6 +1683,7 @@
                   "expert": {
                     "id": "e1a4c7b2-3d9f-4a6e-8b15-0c2f7d9e3a41",
                     "name": "Sam Expert",
+                    "timeZone": "Europe/London",
                     "complianceStatus": "complete"
                   },
                   "stage": "Rejected",
@@ -3243,6 +2324,7 @@
           "email",
           "phone",
           "country",
+          "timeZone",
           "bio",
           "hourlyRate",
           "currency",
@@ -3269,6 +2351,12 @@
           },
           "country": {
             "type": "string"
+          },
+          "timeZone": {
+            "type": "string",
+            "nullable": true,
+            "description": "IANA time zone, or null if not known",
+            "example": "Europe/London"
           },
           "bio": {
             "type": "string"
@@ -3309,7 +2397,7 @@
       },
       "ExpertListItem": {
         "type": "object",
-        "required": ["id", "name", "country", "sectors", "currentRoles", "compliance"],
+        "required": ["id", "name", "country", "timeZone", "sectors", "currentRoles", "compliance"],
         "properties": {
           "id": {
             "type": "string",
@@ -3320,6 +2408,12 @@
           },
           "country": {
             "type": "string"
+          },
+          "timeZone": {
+            "type": "string",
+            "nullable": true,
+            "description": "IANA time zone, or null if not known",
+            "example": "Europe/London"
           },
           "sectors": {
             "type": "array",
@@ -3341,7 +2435,7 @@
       },
       "Contact": {
         "type": "object",
-        "required": ["id", "name", "email", "phone"],
+        "required": ["id", "name", "email", "phone", "timeZone"],
         "properties": {
           "id": {
             "type": "string",
@@ -3355,6 +2449,12 @@
           },
           "phone": {
             "type": "string"
+          },
+          "timeZone": {
+            "type": "string",
+            "nullable": true,
+            "description": "IANA time zone, or null if not known",
+            "example": "Europe/London"
           }
         }
       },
@@ -3456,7 +2556,7 @@
           "status": {
             "type": "string",
             "enum": ["Open", "Closed"],
-            "description": "A closed project is read-only. Projects are seeded for now, so status is set by the seeder."
+            "description": "A closed project is read-only. Projects will come from the import, which sets the status."
           },
           "restrictedCompanies": {
             "type": "array",
@@ -3485,7 +2585,7 @@
           },
           "expert": {
             "type": "object",
-            "required": ["id", "name", "complianceStatus"],
+            "required": ["id", "name", "timeZone", "complianceStatus"],
             "properties": {
               "id": {
                 "type": "string",
@@ -3493,6 +2593,12 @@
               },
               "name": {
                 "type": "string"
+              },
+              "timeZone": {
+                "type": "string",
+                "nullable": true,
+                "description": "IANA time zone, saved when the expert was added to the project. If none was known then, the expert's current one, or null.",
+                "example": "Europe/London"
               },
               "complianceStatus": {
                 "type": "string",

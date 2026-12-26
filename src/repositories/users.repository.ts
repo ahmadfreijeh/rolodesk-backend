@@ -3,8 +3,7 @@ import type { Db } from '../types/db.types.js';
 import type { UpsertUserInput, UserWithRole } from '../types/users.types.js';
 import { prisma } from './prisma.js';
 
-// Emails are unique only among active users, ignoring case (a partial index
-// Prisma can't see), so Prisma's upsert can't key on email: find, then write.
+// Prisma's upsert can't key on email: its unique index is partial (active users only).
 export async function upsertUserByEmail(input: UpsertUserInput, db: Db = prisma): Promise<User> {
   const existing = await db.user.findFirst({
     where: { email: { equals: input.email, mode: 'insensitive' }, deletedAt: null },
@@ -16,7 +15,6 @@ export async function upsertUserByEmail(input: UpsertUserInput, db: Db = prisma)
   return db.user.create({ data: { ...data, email: input.email } });
 }
 
-// Active (non-deleted) user by email, ignoring case, with their role (T007).
 export function findActiveUserByEmail(
   email: string,
   db: Db = prisma,
@@ -27,8 +25,7 @@ export function findActiveUserByEmail(
   });
 }
 
-// User by ID with their role, deleted users included, so the auth step can
-// reject them (T009).
+// Includes deleted users: the auth step rejects them.
 export function findUserByIdWithRole(id: string, db: Db = prisma): Promise<UserWithRole | null> {
   return db.user.findUnique({ where: { id }, include: { role: true } });
 }

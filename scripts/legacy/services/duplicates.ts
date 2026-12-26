@@ -87,7 +87,8 @@ function renameCompanies(
 }
 
 // Adds a second row for some experts. Each kind changes only the name or only
-// the email; the rest is copied, except the ID and the time it was created. Returns the copy's ID by the first row's ID.
+// the email; the rest is copied, except the ID and the time it was created.
+// Returns the copy's ID by the first row's ID.
 function duplicateExperts(
   random: Faker,
   { experts, clients, expertNames }: LegacyCleanData,
@@ -208,8 +209,9 @@ function truthEntities(
   });
 }
 
-// Adds duplicate experts and other names for the same company (TASK-028). Changes the clean data in place. Its random numbers are
-// its own, so the clean data underneath doesn't depend on this step.
+// Adds duplicate experts and other names for the same company (TASK-028).
+// Changes the clean data in place. Its random numbers are its own, so the clean
+// data underneath doesn't depend on this step.
 export function plantDuplicates(seed: number, clean: LegacyCleanData): LegacyMessyData {
   const random = new Faker({ locale: [en, base], randomizer: generateMersenne53Randomizer() });
   random.seed([seed, 28]);

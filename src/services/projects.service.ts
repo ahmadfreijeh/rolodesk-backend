@@ -24,11 +24,11 @@ import {
 import type { Db } from '../types/db.types.js';
 import type { Page } from '../types/paging.types.js';
 import {
-  CALL_STATUSES,
+  CallStatus,
   FINAL_STAGES,
   MANUAL_STAGE_ORDER,
-  PIPELINE_STAGES,
-  PROJECT_STATUSES,
+  PipelineStage,
+  ProjectStatus,
 } from '../types/projects.types.js';
 import type {
   AddPipelineEntryInput,
@@ -39,22 +39,19 @@ import type {
   ListProjectsQuery,
   MoveStageInput,
   PipelineEntryRecord,
-  PipelineStage,
   PipelineEntryView,
   ProjectDetailsView,
   ProjectRecord,
-  ProjectStatus,
   ProjectView,
 } from '../types/projects.types.js';
 import { COMPLIANCE_STATUSES } from '../types/experts.types.js';
 import {
-  assertExpertActive,
   complianceStatus,
   currentCompanyIds,
   getExpertRate,
+  getExpertTimeZone,
 } from './experts.service.js';
 
-// creditsUsed comes from the calls (TASK-026): see sumCreditsByProject.
 export function toProjectView(project: ProjectRecord, creditsUsed: number): ProjectView {
   const callBudgetCredits = project.callBudgetCredits.toNumber();
   return {
@@ -73,9 +70,8 @@ export function toProjectView(project: ProjectRecord, creditsUsed: number): Proj
   };
 }
 
-// A closed project is read-only (PRD 03). The pipeline tasks reuse this.
 export function assertProjectOpen(project: { status: ProjectStatus }): void {
-  if (project.status === PROJECT_STATUSES.closed) {
+  if (project.status === ProjectStatus.Closed) {
     throw new RuleBroken('This project is closed');
   }
 }
@@ -132,6 +128,8 @@ export function toPipelineEntryView(entry: PipelineEntryRecord): PipelineEntryVi
     expert: {
       id: entry.expert.id,
       name: entry.expert.name,
+      // Falls back to the profile when none was known as the expert was added.
+      timeZone: entry.timeZoneSnapshot ?? entry.expert.timeZone,
       complianceStatus: complianceStatus(entry.expert),
     },
     stage: entry.stage,
@@ -141,8 +139,6 @@ export function toPipelineEntryView(entry: PipelineEntryRecord): PipelineEntryVi
   };
 }
 
-// The project with every entry on its pipeline. The history is left out until
-// the logs table exists (TASK-018).
 export async function getProject(id: string): Promise<ProjectDetailsView> {
   const project = await loadProject(id);
   const [entries, creditsUsed] = await Promise.all([
@@ -152,9 +148,6 @@ export async function getProject(id: string): Promise<ProjectDetailsView> {
   return { ...toProjectView(project, creditsUsed), pipeline: entries.map(toPipelineEntryView) };
 }
 
-// An expert who works now (a role with no end date) at one of the project's
-// restricted companies can't be added or proposed (PRD 02). TASK-022 reuses
-// this at Proposed.
 export async function assertNoRestrictedEmployer(
   project: Pick<ProjectRecord, 'restrictedCompanies'>,
   expertId: string,
@@ -169,8 +162,6 @@ export async function assertNoRestrictedEmployer(
   }
 }
 
-// Only RAs add experts, always at Sourced. All checks and the write run in one
-// transaction. The log row is left out until TASK-018 is built.
 export async function addPipelineEntry(
   projectId: string,
   { expertId }: AddPipelineEntryInput,
@@ -179,7 +170,7 @@ export async function addPipelineEntry(
   return inTransaction(async (db) => {
     const project = await loadProject(projectId, db);
     assertProjectOpen(project);
-    await assertExpertActive(expertId, db);
+    const timeZoneSnapshot = await getExpertTimeZone(expertId, db);
     if (await isExpertOnProject(projectId, expertId, db)) {
       throw new Conflict('The expert is already on this project');
     }
@@ -188,7 +179,8 @@ export async function addPipelineEntry(
       {
         projectId,
         expertId,
-        stage: PIPELINE_STAGES.sourced,
+        stage: PipelineStage.Sourced,
+        timeZoneSnapshot,
         createdById: userId,
         updatedById: userId,
       },
@@ -201,8 +193,7 @@ export async function addPipelineEntry(
   });
 }
 
-// A move by hand is one stage forward up to Selected, or to Rejected or
-// Withdrawn from any stage. Nothing moves out of Rejected or Withdrawn (PRD 02).
+// One stage forward up to Selected, or out to Rejected or Withdrawn (PRD 02).
 function assertMoveAllowed(from: PipelineStage, to: PipelineStage): void {
   if (FINAL_STAGES.includes(from)) {
     throw new RuleBroken(`The expert is ${from}, which is final`);
@@ -210,7 +201,7 @@ function assertMoveAllowed(from: PipelineStage, to: PipelineStage): void {
   if (FINAL_STAGES.includes(to)) {
     return;
   }
-  if (to === PIPELINE_STAGES.scheduled || to === PIPELINE_STAGES.completed) {
+  if (to === PipelineStage.Scheduled || to === PipelineStage.Completed) {
     throw new RuleBroken(`${to} is set by calls, not by hand`);
   }
   const index = MANUAL_STAGE_ORDER.indexOf(from);
@@ -225,12 +216,7 @@ function assertMoveAllowed(from: PipelineStage, to: PipelineStage): void {
   }
 }
 
-// Only RAs move experts. The entry row is locked for the whole transaction, so
-// two moves of the same entry can't both pass the checks. Into Proposed, the
-// expert's compliance must be complete and the restricted company check runs
-// again. Moving to Rejected or Withdrawn while a call is Scheduled makes the
-// call Void in the same transaction (PRD 04). A Completed call is final and
-// isn't touched. The log row is left out until TASK-018 is built.
+// Moving out voids a Scheduled call. A Completed call isn't touched (PRD 04).
 export async function moveStage(
   projectId: string,
   entryId: string,
@@ -245,7 +231,7 @@ export async function moveStage(
     }
     assertProjectOpen(project);
     assertMoveAllowed(entry.stage, stage);
-    if (stage === PIPELINE_STAGES.proposed) {
+    if (stage === PipelineStage.Proposed) {
       if (complianceStatus(entry.expert) !== COMPLIANCE_STATUSES.complete) {
         throw new RuleBroken(
           "The expert's compliance isn't complete: terms must be signed within the last 12 months and the conflict check passed",
@@ -253,7 +239,7 @@ export async function moveStage(
       }
       await assertNoRestrictedEmployer(project, entry.expertId, db);
     }
-    if (FINAL_STAGES.includes(stage) && entry.call?.status === CALL_STATUSES.scheduled) {
+    if (FINAL_STAGES.includes(stage) && entry.call?.status === CallStatus.Scheduled) {
       await voidCall(entry.call.id, db);
     }
     const updated = await updatePipelineEntryStage(
@@ -265,12 +251,7 @@ export async function moveStage(
   });
 }
 
-// Only RAs book calls, for an expert at Selected on an Open project, one call
-// per entry (PRD 04). The project row is locked, then the entry row, for the
-// whole transaction, so two bookings can't both fit under the budget. A booking
-// over the budget is blocked: the override (Pending override) isn't built yet.
-// Booking moves the expert to Scheduled. The log row is left out until
-// TASK-018 is built.
+// Locks the project, then the entry, so two bookings can't both fit under the budget.
 export async function bookCall(
   projectId: string,
   entryId: string,
@@ -291,7 +272,7 @@ export async function bookCall(
     if (await hasCall(entryId, db)) {
       throw new Conflict('The expert already has a call on this project');
     }
-    if (entry.stage !== PIPELINE_STAGES.selected) {
+    if (entry.stage !== PipelineStage.Selected) {
       throw new RuleBroken(
         `A call can only be booked for a Selected expert. The expert is ${entry.stage}`,
       );
@@ -309,7 +290,7 @@ export async function bookCall(
         pipelineEntryId: entryId,
         startsAt,
         plannedMinutes,
-        status: CALL_STATUSES.scheduled,
+        status: CallStatus.Scheduled,
         bookedById: userId,
       },
       db,
@@ -319,19 +300,14 @@ export async function bookCall(
     }
     await updatePipelineEntryStage(
       entryId,
-      { stage: PIPELINE_STAGES.scheduled, reason: null, updatedById: userId },
+      { stage: PipelineStage.Scheduled, reason: null, updatedById: userId },
       db,
     );
     return toCallView(call);
   });
 }
 
-// Only RAs complete calls, on an Open project (PRD 04). The entry row is locked
-// for the whole transaction, so the call can't be completed twice. The expert's
-// rate at this moment is saved on the call, with the billable time, the fee
-// (rounded half up to the currency) and the credits, so later rate changes
-// don't change it. A completed call is final. Completing moves the expert to
-// Completed. The log row is left out until TASK-018 is built.
+// Saves the rate on the call, so later rate changes don't change the fee (PRD 04).
 export async function completeCall(
   projectId: string,
   entryId: string,
@@ -349,10 +325,10 @@ export async function completeCall(
     if (!call) {
       throw new NotFound('Call not found');
     }
-    if (call.status === CALL_STATUSES.completed) {
+    if (call.status === CallStatus.Completed) {
       throw new RuleBroken('The call is already completed, which is final');
     }
-    if (call.status !== CALL_STATUSES.scheduled) {
+    if (call.status !== CallStatus.Scheduled) {
       throw new RuleBroken(`Only a Scheduled call can be completed. The call is ${call.status}`);
     }
     const { hourlyRate, currency } = await getExpertRate(entry.expertId, db);
@@ -360,7 +336,7 @@ export async function completeCall(
     const completed = await updateCallCompletion(
       call.id,
       {
-        status: CALL_STATUSES.completed,
+        status: CallStatus.Completed,
         actualMinutes,
         billableMinutes: billable,
         rateSnapshot: hourlyRate,
@@ -374,7 +350,7 @@ export async function completeCall(
     );
     await updatePipelineEntryStage(
       entryId,
-      { stage: PIPELINE_STAGES.completed, reason: null, updatedById: userId },
+      { stage: PipelineStage.Completed, reason: null, updatedById: userId },
       db,
     );
     return toCallView(completed);
