@@ -56,6 +56,7 @@ route → Zod (src/schemas) → controller → service → repository → Prisma
 ### Conventions that span files
 
 - **Types:** every `type` and `interface` lives in `src/types/<domain>.types.ts`. Other files import them with `import type` and declare none of their own. Input types come from the Zod schemas with `z.infer`. A constant a type is built from lives in the same file (`ROLES`, `COMPLIANCE_STATUSES`).
+- **Comments:** not everything needs a comment. If the code is clear, leave it out. Comment only what the code can't show, such as why it's done that way, in one line.
 - **ESM:** relative imports need the `.js` extension.
 - **Soft delete (T007):** nothing is hard deleted. Tables that can be deleted have `deleted_at`, and every read filters `deletedAt: null` unless it means to include deleted rows. Unique rules on such tables are partial indexes (`WHERE deleted_at IS NULL`), written by hand in the migration SQL because Prisma's schema can't express them. The same goes for `CHECK`s and `pg_trgm` GIN indexes, which are also declared in `schema.prisma` with `@@index(..., map:)` so Prisma doesn't drop them.
 - **Exists checks:** use `findUnique` or `findFirst` with `select: { id: true }`, not `count() > 0`.
