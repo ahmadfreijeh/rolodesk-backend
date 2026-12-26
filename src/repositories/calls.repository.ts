@@ -2,7 +2,7 @@ import { Prisma } from '@prisma/client';
 import { billableMinutes, creditsFor } from '../lib/billing.js';
 import type { Db } from '../types/db.types.js';
 import type { CallBookingData, CallCompletionData, CallRecord } from '../types/projects.types.js';
-import { CALL_STATUSES } from '../types/projects.types.js';
+import { CallStatus } from '../types/projects.types.js';
 import { prisma } from './prisma.js';
 
 // Includes deleted users, so past calls keep their names.
@@ -39,7 +39,7 @@ export function updateCallCompletion(
 }
 
 export async function voidCall(id: string, db: Db = prisma): Promise<void> {
-  await db.call.update({ where: { id }, data: { status: CALL_STATUSES.void } });
+  await db.call.update({ where: { id }, data: { status: CallStatus.Void } });
 }
 
 // One query for the whole page of projects. A project with no calls gets 0.
@@ -53,7 +53,7 @@ export async function sumCreditsByProject(
   }
   const calls = await db.call.findMany({
     where: {
-      status: { in: [CALL_STATUSES.completed, CALL_STATUSES.scheduled] },
+      status: { in: [CallStatus.Completed, CallStatus.Scheduled] },
       pipelineEntry: { projectId: { in: projectIds } },
     },
     select: {
@@ -65,7 +65,7 @@ export async function sumCreditsByProject(
   });
   for (const call of calls) {
     const credits =
-      call.status === CALL_STATUSES.completed
+      call.status === CallStatus.Completed
         ? (call.credits?.toNumber() ?? 0)
         : creditsFor(billableMinutes(call.plannedMinutes));
     const { projectId } = call.pipelineEntry;

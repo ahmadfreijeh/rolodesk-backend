@@ -24,11 +24,11 @@ import {
 import type { Db } from '../types/db.types.js';
 import type { Page } from '../types/paging.types.js';
 import {
-  CALL_STATUSES,
+  CallStatus,
   FINAL_STAGES,
   MANUAL_STAGE_ORDER,
-  PIPELINE_STAGES,
-  PROJECT_STATUSES,
+  PipelineStage,
+  ProjectStatus,
 } from '../types/projects.types.js';
 import type {
   AddPipelineEntryInput,
@@ -39,11 +39,9 @@ import type {
   ListProjectsQuery,
   MoveStageInput,
   PipelineEntryRecord,
-  PipelineStage,
   PipelineEntryView,
   ProjectDetailsView,
   ProjectRecord,
-  ProjectStatus,
   ProjectView,
 } from '../types/projects.types.js';
 import { COMPLIANCE_STATUSES } from '../types/experts.types.js';
@@ -73,7 +71,7 @@ export function toProjectView(project: ProjectRecord, creditsUsed: number): Proj
 }
 
 export function assertProjectOpen(project: { status: ProjectStatus }): void {
-  if (project.status === PROJECT_STATUSES.closed) {
+  if (project.status === ProjectStatus.Closed) {
     throw new RuleBroken('This project is closed');
   }
 }
@@ -179,7 +177,7 @@ export async function addPipelineEntry(
       {
         projectId,
         expertId,
-        stage: PIPELINE_STAGES.sourced,
+        stage: PipelineStage.Sourced,
         createdById: userId,
         updatedById: userId,
       },
@@ -200,7 +198,7 @@ function assertMoveAllowed(from: PipelineStage, to: PipelineStage): void {
   if (FINAL_STAGES.includes(to)) {
     return;
   }
-  if (to === PIPELINE_STAGES.scheduled || to === PIPELINE_STAGES.completed) {
+  if (to === PipelineStage.Scheduled || to === PipelineStage.Completed) {
     throw new RuleBroken(`${to} is set by calls, not by hand`);
   }
   const index = MANUAL_STAGE_ORDER.indexOf(from);
@@ -230,7 +228,7 @@ export async function moveStage(
     }
     assertProjectOpen(project);
     assertMoveAllowed(entry.stage, stage);
-    if (stage === PIPELINE_STAGES.proposed) {
+    if (stage === PipelineStage.Proposed) {
       if (complianceStatus(entry.expert) !== COMPLIANCE_STATUSES.complete) {
         throw new RuleBroken(
           "The expert's compliance isn't complete: terms must be signed within the last 12 months and the conflict check passed",
@@ -238,7 +236,7 @@ export async function moveStage(
       }
       await assertNoRestrictedEmployer(project, entry.expertId, db);
     }
-    if (FINAL_STAGES.includes(stage) && entry.call?.status === CALL_STATUSES.scheduled) {
+    if (FINAL_STAGES.includes(stage) && entry.call?.status === CallStatus.Scheduled) {
       await voidCall(entry.call.id, db);
     }
     const updated = await updatePipelineEntryStage(
@@ -271,7 +269,7 @@ export async function bookCall(
     if (await hasCall(entryId, db)) {
       throw new Conflict('The expert already has a call on this project');
     }
-    if (entry.stage !== PIPELINE_STAGES.selected) {
+    if (entry.stage !== PipelineStage.Selected) {
       throw new RuleBroken(
         `A call can only be booked for a Selected expert. The expert is ${entry.stage}`,
       );
@@ -289,7 +287,7 @@ export async function bookCall(
         pipelineEntryId: entryId,
         startsAt,
         plannedMinutes,
-        status: CALL_STATUSES.scheduled,
+        status: CallStatus.Scheduled,
         bookedById: userId,
       },
       db,
@@ -299,7 +297,7 @@ export async function bookCall(
     }
     await updatePipelineEntryStage(
       entryId,
-      { stage: PIPELINE_STAGES.scheduled, reason: null, updatedById: userId },
+      { stage: PipelineStage.Scheduled, reason: null, updatedById: userId },
       db,
     );
     return toCallView(call);
@@ -324,10 +322,10 @@ export async function completeCall(
     if (!call) {
       throw new NotFound('Call not found');
     }
-    if (call.status === CALL_STATUSES.completed) {
+    if (call.status === CallStatus.Completed) {
       throw new RuleBroken('The call is already completed, which is final');
     }
-    if (call.status !== CALL_STATUSES.scheduled) {
+    if (call.status !== CallStatus.Scheduled) {
       throw new RuleBroken(`Only a Scheduled call can be completed. The call is ${call.status}`);
     }
     const { hourlyRate, currency } = await getExpertRate(entry.expertId, db);
@@ -335,7 +333,7 @@ export async function completeCall(
     const completed = await updateCallCompletion(
       call.id,
       {
-        status: CALL_STATUSES.completed,
+        status: CallStatus.Completed,
         actualMinutes,
         billableMinutes: billable,
         rateSnapshot: hourlyRate,
@@ -349,7 +347,7 @@ export async function completeCall(
     );
     await updatePipelineEntryStage(
       entryId,
-      { stage: PIPELINE_STAGES.completed, reason: null, updatedById: userId },
+      { stage: PipelineStage.Completed, reason: null, updatedById: userId },
       db,
     );
     return toCallView(completed);

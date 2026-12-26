@@ -1,4 +1,5 @@
-import type { ClientAccountType, Prisma } from '@prisma/client';
+import { PipelineStage } from '@prisma/client';
+import type { CallStatus, ClientAccountType, Prisma, ProjectStatus } from '@prisma/client';
 import type { z } from 'zod';
 import type {
   addPipelineEntryBody,
@@ -13,14 +14,8 @@ import type { ContactView } from './clients.types.js';
 import type { CompanyView } from './companies.types.js';
 import type { ComplianceStatus } from './experts.types.js';
 
-// A project is Open or Closed. A closed project is read-only until its owner
-// reopens it (PRD 03).
-export const PROJECT_STATUSES = {
-  open: 'Open',
-  closed: 'Closed',
-} as const;
-
-export type ProjectStatus = (typeof PROJECT_STATUSES)[keyof typeof PROJECT_STATUSES];
+// Re-exported so only repositories and types import Prisma.
+export { CallStatus, PipelineStage, ProjectStatus } from '@prisma/client';
 
 export type ProjectParams = z.infer<typeof projectParams>;
 export type ListProjectsQuery = z.infer<typeof listProjectsQuery>;
@@ -68,33 +63,19 @@ export interface ProjectView {
   updatedAt: Date;
 }
 
-// Pipeline (TASK-021): the stages an expert moves through on a project (PRD 02).
-export const PIPELINE_STAGES = {
-  sourced: 'Sourced',
-  screened: 'Screened',
-  proposed: 'Proposed',
-  selected: 'Selected',
-  scheduled: 'Scheduled',
-  completed: 'Completed',
-  rejected: 'Rejected',
-  withdrawn: 'Withdrawn',
-} as const;
-
-export type PipelineStage = (typeof PIPELINE_STAGES)[keyof typeof PIPELINE_STAGES];
-
 // The stages an RA moves an expert through by hand, in order. Scheduled and
 // Completed are set by calls (PRD 04).
 export const MANUAL_STAGE_ORDER: readonly PipelineStage[] = [
-  PIPELINE_STAGES.sourced,
-  PIPELINE_STAGES.screened,
-  PIPELINE_STAGES.proposed,
-  PIPELINE_STAGES.selected,
+  PipelineStage.Sourced,
+  PipelineStage.Screened,
+  PipelineStage.Proposed,
+  PipelineStage.Selected,
 ];
 
 // The end stages: reachable from any other stage, with a reason, and final.
 export const FINAL_STAGES: readonly PipelineStage[] = [
-  PIPELINE_STAGES.rejected,
-  PIPELINE_STAGES.withdrawn,
+  PipelineStage.Rejected,
+  PipelineStage.Withdrawn,
 ];
 
 // The columns a new pipeline entry is written with.
@@ -113,18 +94,6 @@ export interface PipelineEntryStageData {
   reason: string | null;
   updatedById: string;
 }
-
-// Calls (TASK-023): the statuses a call can have (PRD 04). The Prisma value
-// PendingOverride is stored as 'Pending override'. It comes with the budget
-// override, which isn't built yet.
-export const CALL_STATUSES = {
-  pendingOverride: 'PendingOverride',
-  scheduled: 'Scheduled',
-  completed: 'Completed',
-  void: 'Void',
-} as const;
-
-export type CallStatus = (typeof CALL_STATUSES)[keyof typeof CALL_STATUSES];
 
 // The columns a booking writes.
 export interface CallBookingData {
