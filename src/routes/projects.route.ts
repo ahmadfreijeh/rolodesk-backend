@@ -23,7 +23,8 @@ import { ROLES } from '../types/roles.types.js';
 
 export const projectsRouter = Router();
 
-const viewers = requireRole(ROLES.RA, ROLES.PM, ROLES.CO);
+// COs have no project access (PRD 01).
+const viewers = requireRole(ROLES.RA, ROLES.PM);
 
 // No create or delete route: projects come from the seeder for now (TASK-020).
 projectsRouter.get(
