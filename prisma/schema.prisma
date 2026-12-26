@@ -34,6 +34,8 @@ model User {
 
   role Role @relation(fields: [roleId], references: [id], onDelete: Restrict)
 
+  complianceRecords Expert[]
+
   @@map("users")
 }
 
@@ -48,6 +50,8 @@ model Company {
 
   // Created by hand with the pg_trgm extension in the companies_name_trgm
   // migration. Declared here only so Prisma doesn't drop it.
+  employments Employment[]
+
   @@index([name(ops: raw("gin_trgm_ops"))], type: Gin, map: "companies_name_trgm_idx")
   @@map("companies")
 }
@@ -59,5 +63,70 @@ model Sector {
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
 
+  experts ExpertSector[]
+
   @@map("sectors")
+}
+
+// The compliance columns are set only by PUT /experts/:id/compliance (TASK-015),
+// and expiring_soon only by the daily job. A CHECK on hourly_rate >= 0 is added
+// by hand in the experts migration.
+model Expert {
+  id                     String    @id @default(uuid()) @db.Uuid
+  name                   String
+  email                  String
+  phone                  String
+  country                String
+  bio                    String
+  hourlyRate             Decimal   @map("hourly_rate") @db.Decimal(15, 3)
+  currency               String    @db.Char(3)
+  termsSignedAt          DateTime? @map("terms_signed_at") @db.Date
+  conflictCheckPassed    Boolean?  @map("conflict_check_passed")
+  complianceRecordedById String?   @map("compliance_recorded_by_id") @db.Uuid
+  complianceRecordedAt   DateTime? @map("compliance_recorded_at") @db.Timestamptz(6)
+  expiringSoon           Boolean   @default(false) @map("expiring_soon")
+  deletedAt              DateTime? @map("deleted_at") @db.Timestamptz(6)
+  createdAt              DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt              DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  complianceRecordedBy User?          @relation(fields: [complianceRecordedById], references: [id], onDelete: Restrict)
+  sectors              ExpertSector[]
+  employments          Employment[]
+
+  @@map("experts")
+}
+
+// Unique (expert_id, sector_id) among non-deleted links: a partial index added
+// by hand in the experts migration, since Prisma can't express it.
+model ExpertSector {
+  id        String    @id @default(uuid()) @db.Uuid
+  expertId  String    @map("expert_id") @db.Uuid
+  sectorId  Int       @map("sector_id")
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  expert Expert @relation(fields: [expertId], references: [id], onDelete: Restrict)
+  sector Sector @relation(fields: [sectorId], references: [id], onDelete: Restrict)
+
+  @@map("expert_sectors")
+}
+
+// A role with no end_date is current. A CHECK on end_date >= start_date is
+// added by hand in the experts migration.
+model Employment {
+  id        String    @id @default(uuid()) @db.Uuid
+  expertId  String    @map("expert_id") @db.Uuid
+  companyId Int       @map("company_id")
+  jobTitle  String    @map("job_title")
+  startDate DateTime  @map("start_date") @db.Date
+  endDate   DateTime? @map("end_date") @db.Date
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  expert  Expert  @relation(fields: [expertId], references: [id], onDelete: Restrict)
+  company Company @relation(fields: [companyId], references: [id], onDelete: Restrict)
+
+  @@map("employments")
 }

@@ -1,0 +1,68 @@
+import { Router } from 'express';
+import {
+  deleteEmployment,
+  getExpertById,
+  patchEmployment,
+  patchExpert,
+  postEmployment,
+  postExpert,
+} from '../controllers/experts.controller.js';
+import { requireAuth } from '../middleware/auth.js';
+import { requireRole } from '../middleware/require-role.js';
+import { validateBody, validateParams } from '../middleware/validate.js';
+import {
+  createEmploymentBody,
+  createExpertBody,
+  employmentParams,
+  expertParams,
+  updateEmploymentBody,
+  updateExpertBody,
+} from '../schemas/experts.schema.js';
+import { ROLES } from '../types/roles.types.js';
+
+export const expertsRouter = Router();
+
+const viewers = requireRole(ROLES.RA, ROLES.PM, ROLES.CO);
+const editors = requireRole(ROLES.RA, ROLES.PM);
+
+// No delete route for experts in this phase (PRD 03).
+expertsRouter.post('/experts', requireAuth, editors, validateBody(createExpertBody), postExpert);
+expertsRouter.get(
+  '/experts/:id',
+  requireAuth,
+  viewers,
+  validateParams(expertParams),
+  getExpertById,
+);
+expertsRouter.patch(
+  '/experts/:id',
+  requireAuth,
+  editors,
+  validateParams(expertParams),
+  validateBody(updateExpertBody),
+  patchExpert,
+);
+
+expertsRouter.post(
+  '/experts/:id/employments',
+  requireAuth,
+  editors,
+  validateParams(expertParams),
+  validateBody(createEmploymentBody),
+  postEmployment,
+);
+expertsRouter.patch(
+  '/experts/:id/employments/:employmentId',
+  requireAuth,
+  editors,
+  validateParams(employmentParams),
+  validateBody(updateEmploymentBody),
+  patchEmployment,
+);
+expertsRouter.delete(
+  '/experts/:id/employments/:employmentId',
+  requireAuth,
+  editors,
+  validateParams(employmentParams),
+  deleteEmployment,
+);

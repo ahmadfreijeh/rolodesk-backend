@@ -31,3 +31,15 @@ export function validateQuery(schema: z.ZodType) {
     next();
   };
 }
+
+// Checks req.params against a Zod schema and replaces them with the clean data.
+export function validateParams(schema: z.ZodType) {
+  return (req: Request, _res: Response, next: NextFunction): void => {
+    const result = schema.safeParse(req.params);
+    if (!result.success) {
+      throw fromZodError(result.error);
+    }
+    req.params = result.data as Request['params'];
+    next();
+  };
+}

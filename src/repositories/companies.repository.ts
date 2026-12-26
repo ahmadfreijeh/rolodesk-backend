@@ -39,7 +39,7 @@ export async function findCompanies(
 }
 
 export async function isCompanySlugTaken(slug: string, db: Db = prisma): Promise<boolean> {
-  return (await db.company.count({ where: { slug } })) > 0;
+  return (await db.company.findUnique({ where: { slug }, select: { id: true } })) !== null;
 }
 
 // Creates the company, or returns null if another write took the slug first.
@@ -55,4 +55,8 @@ export async function createCompany(
     }
     throw err;
   }
+}
+
+export async function companyExists(id: number, db: Db = prisma): Promise<boolean> {
+  return (await db.company.findUnique({ where: { id }, select: { id: true } })) !== null;
 }

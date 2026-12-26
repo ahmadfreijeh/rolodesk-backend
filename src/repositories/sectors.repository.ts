@@ -18,3 +18,8 @@ export function findAllSectors(db: Db = prisma): Promise<SectorView[]> {
     orderBy: [{ name: 'asc' }, { id: 'asc' }],
   });
 }
+
+// How many of the given sector IDs exist.
+export function countSectors(ids: number[], db: Db = prisma): Promise<number> {
+  return db.sector.count({ where: { id: { in: ids } } });
+}

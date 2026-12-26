@@ -1,6 +1,6 @@
 # TASK-014: Expert profile and employment history
 
-- **Status:** To do
+- **Status:** QA
 - **Depends on:** TASK-011, TASK-012
 - **Sources:** [PRD 03](../prd/03-experts-clients-projects.md), [database.md](../engineering/database.md), [T007](../engineering/tdr/T007-soft-delete.md)
 
@@ -46,3 +46,50 @@ Experts are the core record that the pipeline and calls depend on (PRD 03). The 
 ## Open questions
 
 - None
+
+## QA
+
+- **Built:**
+  - `prisma/schema.prisma` (`Expert`, `ExpertSector`, `Employment`)
+  - `prisma/migrations/20261225231255_experts/migration.sql` (tables, plus hand-written `CHECK`s and the partial unique index on `expert_sectors`)
+  - `src/lib/currency.ts`
+  - `src/lib/dates.ts`
+  - `src/types/experts.types.ts`
+  - `src/types/db.types.ts` (`RunInTransaction`)
+  - `src/schemas/experts.schema.ts`
+  - `src/repositories/prisma.ts` (`inTransaction`)
+  - `src/repositories/experts.repository.ts`
+  - `src/repositories/employments.repository.ts`
+  - `src/repositories/sectors.repository.ts` (`countSectors`)
+  - `src/repositories/companies.repository.ts` (`companyExists`)
+  - `src/services/experts.service.ts`
+  - `src/middleware/validate.ts` (`validateParams`)
+  - `src/controllers/experts.controller.ts`
+  - `src/routes/experts.route.ts`
+  - `src/app.ts`
+- **Checks:** lint pass, typecheck pass, tests pass (28, none new)
+- **Tests written:** None
+- **API file:** added `POST /experts`, `GET` and `PATCH /experts/{id}`, `POST /experts/{id}/employments`, `PATCH` and `DELETE /experts/{id}/employments/{employmentId}`, the `Expert` and `Employment` schemas and an `Experts` tag
+
+**Choices made while building** (not spelled out in the task)
+
+- All profile fields are required on create. `bio` may be an empty string.
+- On `PATCH /experts/:id`, `hourlyRate` and `currency` must be sent together (400 otherwise), so Zod can always check the rate against its currency.
+- On `PATCH` of a role, if only one date is sent it is checked against the stored one, and a bad pair still gives 400.
+- A path ID that isn't a UUID gives 400.
+- `hourlyRate` is returned as a number. Dates are returned as `YYYY-MM-DD`.
+
+**Manual test steps**
+
+1. Setup: `npx prisma migrate dev` and `npm run seed`. Sign in as `ra@`, `pm@` and `co@rolodesk.local`. Note two sector IDs from `GET /sectors` and a company ID from `GET /companies`.
+2. As RA, `POST /experts` with name, email, phone, country, bio, `hourlyRate: 300`, `currency: "EUR"` and the two sector IDs. Expected: 201. `GET /experts/:id` shows both sectors.
+3. `POST /experts` with `hourlyRate: 12.3456, currency: "KWD"`, then `hourlyRate: 10.5, currency: "JPY"`. Expected: 400 on `hourlyRate` for both. `12.345` KWD gives 201.
+4. `POST /experts` with `currency: "XYZ"`. Expected: 400. With `sectorIds: [999999]`. Expected: 422 `RuleBroken`.
+5. `PATCH /experts/:id` with `sectorIds: []`. Expected: 400. With only one of the two sectors: 200, and in psql the other `expert_sectors` row has `deleted_at` set.
+6. `PATCH /experts/:id` with only `hourlyRate`. Expected: 400 "Send hourlyRate and currency together".
+7. `POST /experts/:id/employments` with `companyId`, `jobTitle`, `startDate: "2020-01-01"`. Expected: 201 with `current: true`.
+8. Send `endDate: "2019-01-01"` with `startDate: "2020-01-01"`. Expected: 400. Send `companyId: 99999999`. Expected: 422.
+9. `PATCH /experts/:id/employments/:employmentId` with `endDate: "2023-06-30"`. Expected: 200 with `current: false`.
+10. `DELETE /experts/:id/employments/:employmentId`. Expected: 204. `GET /experts/:id` no longer shows it, and `deleted_at` is set in psql.
+11. The same delete with another expert's ID in the path. Expected: 404.
+12. As CO, try every write above. Expected: 403. `GET /experts/:id` as CO: 200.

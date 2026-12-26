@@ -7,6 +7,7 @@ import { errorHandler, notFoundHandler } from './errors/index.js';
 import { logger } from './lib/logger.js';
 import { authRouter } from './routes/auth.route.js';
 import { companiesRouter } from './routes/companies.route.js';
+import { expertsRouter } from './routes/experts.route.js';
 import { healthRouter } from './routes/health.route.js';
 import { sectorsRouter } from './routes/sectors.route.js';
 
@@ -40,6 +41,7 @@ app.use(healthRouter);
 app.use(authRouter);
 app.use(sectorsRouter);
 app.use(companiesRouter);
+app.use(expertsRouter);
 
 app.use(notFoundHandler);
 app.use(errorHandler);
