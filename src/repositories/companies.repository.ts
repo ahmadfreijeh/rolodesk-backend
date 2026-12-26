@@ -1,10 +1,6 @@
-import { Prisma } from '@prisma/client';
+import type { Prisma } from '@prisma/client';
 import type { Db } from '../types/db.types.js';
-import type {
-  CompanyView,
-  FindCompaniesInput,
-  UpsertCompanyInput,
-} from '../types/companies.types.js';
+import type { CompanyView, FindCompaniesInput } from '../types/companies.types.js';
 import { prisma } from './prisma.js';
 
 const VIEW = { id: true, name: true, slug: true } as const;
@@ -27,25 +23,6 @@ export async function findCompanies(
     db.company.count({ where }),
   ]);
   return { items, total };
-}
-
-export async function isCompanySlugTaken(slug: string, db: Db = prisma): Promise<boolean> {
-  return (await db.company.findUnique({ where: { slug }, select: { id: true } })) !== null;
-}
-
-// Creates the company, or returns null if another write took the slug first.
-export async function createCompany(
-  input: UpsertCompanyInput,
-  db: Db = prisma,
-): Promise<CompanyView | null> {
-  try {
-    return await db.company.create({ data: input, select: VIEW });
-  } catch (err) {
-    if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === 'P2002') {
-      return null;
-    }
-    throw err;
-  }
 }
 
 export async function companyExists(id: number, db: Db = prisma): Promise<boolean> {

@@ -43,7 +43,6 @@ const ROUTES: ['get' | 'post' | 'put' | 'patch' | 'delete', string, RoleName[]][
   ['patch', '/experts/bad/employments/bad', ['RA']],
   ['delete', '/experts/bad/employments/bad', ['RA']],
   ['get', '/companies?page=0', ['RA', 'PM', 'CO']],
-  ['post', '/companies', ['RA']],
   ['get', '/clients?page=0', ['RA', 'PM']],
   ['get', '/projects?page=0', ['RA', 'PM']],
   ['get', '/projects/bad', ['RA', 'PM']],

@@ -250,7 +250,7 @@ erDiagram
 ### Companies and sectors (PRD 03)
 
 - **companies** and **sectors** are lookup tables, first loaded from the old CRM. The old CRM has no company list, so the import takes companies from the experts' employment text and adds each one that isn't in `companies` yet. Users pick from them rather than typing a company into each record. This keeps names consistent, so the restricted company check matches on IDs, not spelling.
-- **In the app, only RAs can add a company** when it isn't on the list. Companies can't be edited or removed in version 1, so they have no `deleted_at` yet. Sectors stay fixed.
+- **Companies can't be added in the app for now;** they only come from the import. When adding is built, only RAs can do it. Companies can't be edited or removed in version 1, so they have no `deleted_at` yet. Sectors stay fixed.
 - **No other names for now.** A `company_aliases` table (other names such as "Acme" for Acme Motors, so the import can match a company) is left out of this phase. It may come back with the import.
 
 ### Experts (PRD 03)
