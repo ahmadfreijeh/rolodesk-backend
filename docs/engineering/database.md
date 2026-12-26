@@ -236,7 +236,7 @@ erDiagram
 
   So a new row gives view-only access unless the seeder turns on more. A role with no row for a URL can't use it at all. `(role_id, url)` is the primary key, so each role has one row per URL.
 - **Actions with their own routes.** The flags work per URL, so an action that needs a different role from the rest of the record gets its own URL. Otherwise anyone who can edit the record could do it too:
-  - **Compliance:** `PUT /experts/:id/compliance`. Only COs have `can_edit` on it. RAs and PMs edit the rest of the expert on `/experts/:id` but have no row for this URL.
+  - **Compliance:** `PUT /experts/:id/compliance`. Only COs have `can_edit` on it. RAs edit the rest of the expert on `/experts/:id` but have no row for this URL.
   - **Calls** live under their pipeline entry: `POST /projects/:id/pipeline-entries/:entryId/call` books it and `PATCH .../call/complete` completes it. Only RAs use them.
   - **Budget override** (not built yet): `PATCH /projects/:id/pipeline-entries/:entryId/call/override`, where the owning PM approves or rejects a Pending override call. Only PMs can use it, and the service also checks that the PM owns the project.
   - **Paid and charged** (not built yet): `PUT /projects/:id/pipeline-entries/:entryId/call/payment` sets `expert_paid` and `client_charged`. Only PMs can use it, and the service also checks that the PM owns the project. RAs complete calls, but can't use this URL.
@@ -250,7 +250,7 @@ erDiagram
 ### Companies and sectors (PRD 03)
 
 - **companies** and **sectors** are lookup tables, first loaded from the old CRM. Users pick from them rather than typing a company into each record. This keeps names consistent, so the restricted company check matches on IDs, not spelling.
-- **RAs and PMs can add a company** when it isn't on the list. Companies can't be edited or removed in version 1, so they have no `deleted_at` yet. Sectors stay fixed.
+- **Only RAs can add a company** when it isn't on the list. Companies can't be edited or removed in version 1, so they have no `deleted_at` yet. Sectors stay fixed.
 - **No other names for now.** A `company_aliases` table (other names such as "Acme" for Acme Motors, so the import can match a company) is left out of this phase. It may come back with the import.
 
 ### Experts (PRD 03)
@@ -285,7 +285,7 @@ erDiagram
 - **No foreign key to the record.** `entity` and `entity_id` are plain text, so one table can point at any table.
 - **Append-only.** Rows are never changed or deleted. Passwords and hashes are never written into `before` or `after` (PRD 05).
 - **Fast lookups.** An index on `(entity, entity_id, created_at)` makes "the history of this record, in order" a quick read.
-- **Viewing.** RAs, PMs and COs see an entry's pipeline log rows as its audit trail (PRD 02). Other log rows are for the team.
+- **Viewing.** RAs and PMs see an entry's pipeline log rows as its audit trail (PRD 02). Other log rows are for the team.
 
 ### Calls and billing (PRD 04)
 

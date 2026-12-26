@@ -76,5 +76,5 @@ Each project's pipeline tracks where every expert stands, and every stage change
 5. Set an `endDate` on that role (`PATCH /experts/<B>/employments/<roleId>`). Add expert B again: 201.
 6. As PM, `POST /projects/<id>/pipeline-entries`: 403. As CO: 403.
 7. On one of the seeded Closed projects, add an expert as RA: 422 "This project is closed".
-8. `GET /projects/<id>` as RA, PM and CO: 200, and `pipeline` lists both entries at Sourced, oldest first, each with `id`, `expert` (`id`, `name`, `complianceStatus`), `stage`, `reason` and `movedAt`.
+8. `GET /projects/<id>` as RA and PM (a CO gets 403): 200, and `pipeline` lists both entries at Sourced, oldest first, each with `id`, `expert` (`id`, `name`, `complianceStatus`), `stage`, `reason` and `movedAt`.
 9. Error cases: `{ "expertId": "abc" }` or `{}` gives 400. A random UUID for `expertId` gives 404 "Expert not found". A random project UUID gives 404 "Project not found". No token gives 401.

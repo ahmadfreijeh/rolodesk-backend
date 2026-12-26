@@ -9,7 +9,7 @@ Book a call between a selected expert and the client, record how long it really 
 - Only RAs schedule calls and mark them complete. (See PRD 01.)
 - Only the owning PM can override the call budget.
 - Only the owning PM marks an expert as paid and a client as charged.
-- RAs, PMs and COs can view calls and their amounts.
+- RAs and PMs can view calls and their amounts.
 
 ## Calls
 
