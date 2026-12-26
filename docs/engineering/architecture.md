@@ -156,7 +156,7 @@ src/
   errors/           named errors and the error handler
   types/            all types and interfaces, one file per domain (plus the constant a type is built from, e.g. ROLE_NAMES)
   jobs/             BullMQ job definitions
-  lib/              logger.ts, redis.ts, password.ts, jwt.ts
+  lib/              logger.ts, error-log.ts, redis.ts, password.ts, jwt.ts
 prisma/             schema, migrations, seed.ts runner and seeders/ (npm run seed)
 scripts/
   legacy/           fake old CRM export for testing the import (npm run legacy:generate, TASK-027); not in the build

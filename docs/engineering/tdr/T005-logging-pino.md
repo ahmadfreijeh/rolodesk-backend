@@ -45,3 +45,4 @@ The request ID is taken from the `X-Request-Id` request header if one is sent (f
 - 2026-12-25: Listed the redacted fields, and added the cookie headers because they carry the session ID.
 - 2026-12-25: Request bodies are logged, password keys are hidden by a walk over each log line at any depth, and 5xx or failed requests log at `error` with the stack on the request's line — decided while building TASK-003, so redaction can be seen working and a failed request stays one log line.
 - 2026-12-25: Redact the `Authorization` header in place of the cookie headers, since login moved to a JWT in that header (T009).
+- 2026-12-26: Every API error (4xx and 5xx) is also saved to `logs/errors/YYYY-MM-DD.log` with its request and stack, passwords hidden — basic observability, so an error can be debugged later by its request ID.
