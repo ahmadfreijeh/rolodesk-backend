@@ -10,3 +10,4 @@ Things we may add later, skipped for now to save time. One line each.
 - Projects: split pipeline entries and calls out of `GET /projects/:id` into their own APIs per project, for smaller controllers and queries and faster loading.
 - Time zones: calls are saved in UTC; when scheduling or showing a call in the UI, convert the time using the time zone of the user, expert or client contact.
 - Time zones: add APIs to set the time zone of users, experts and client contacts, once the UI has the forms for it.
+- Sign-in: return a refresh token along with the access token, instead of only an access token, so the access token can be short-lived.
