@@ -1671,7 +1671,7 @@
                     "type": "string",
                     "format": "date",
                     "nullable": true,
-                    "description": "Null or missing means current. On or after startDate."
+                    "description": "Null makes the role current again. Missing leaves it unchanged. On or after startDate."
                   }
                 }
               },
@@ -3202,7 +3202,7 @@
           },
           "expiringSoon": {
             "type": "boolean",
-            "description": "The Expiring soon badge. Set by the daily job when compliance is complete but ends within 30 days (PRD 05). Cleared when a CO records compliance."
+            "description": "The Expiring soon badge. Set by the daily job (06:00 UTC) when compliance is complete but ends within 30 days (PRD 05). Cleared when a CO records compliance, or by the next daily run once the expert is no longer in the 30-day window (for example, compliance has expired)."
           }
         }
       },
