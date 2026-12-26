@@ -109,3 +109,67 @@ An honest, dated diary of how this project is being built with AI.
 - Writing tests inside `implement-task`: a separate skill can be reused for any task, and I decide per task whether to spend time on tests.
 - Fixing lint, typecheck and test failures until green in `implement-task`: I chose report only. Reason not recorded.
 - Merging the PR (with or without marking tasks Done) after my approval: I merge PRs myself.
+
+## 2026-12-26: Companies and sectors (TASK-012, TASK-013)
+
+**Time spent:** Under 30 min
+
+**How we split the work**
+- I picked the tasks and branch through `/implement-task`, answered the AI's questions, and gave two corrections.
+- The AI built TASK-012 (companies and sectors tables, slug helper, seeders with a starter list) and TASK-013 (`GET /sectors`, `GET /companies`, `POST /companies`, trigram index, OpenAPI entries), ran the checks and tried each Done-when item against the local database.
+- The AI first built TASK-012 with a `company_aliases` table as the task said. I removed it, so the AI undid the uncommitted migration locally, rebuilt without aliases, and updated PRD 01, PRD 03, `database.md`, TASK-013 and TASK-016.
+- The AI's first prefix question was unclear: I typed a full branch name as the prefix, so it asked again.
+- A hand-written trigram index would have been dropped by Prisma's next migration. The AI caught this and also declared the index in the schema.
+- One `prisma migrate dev` run hung on a prompt and had to be stopped.
+- The AI used `'RA'`-style strings in `requireRole`. I asked for constants, so it added `ROLES` and used it in the routes and the users seeder.
+- The AI split the work into four commits (docs, TASK-012, `ROLES` refactor, TASK-013) and pushed the branch.
+
+**Main prompts**
+- `/implement-task` for TASK-012, then for TASK-013.
+- "Remove company aliases, I think no need for it in this phase."
+- "requireRole should pass roles from the types file, not static strings." Then: "use ROLES in the users seeder too."
+- "Commit TASK-012 and TASK-013 in grouped commits", then "push it".
+
+**What I decided**
+- Branch `feature/basic-core-crud-apis` from `feature/authentication`, and stay on it for TASK-013.
+- No company aliases in this phase. All docs updated to match.
+- TASK-013 gaps I answered: `GET /sectors` returns `{ items }`; items are `{ id, name, slug }`; lists sorted by name A to Z; a slug race returns 409.
+- Prettier may format the files the AI wrote.
+- Skip the task-tester agent for both tasks: I test manually first.
+- Role names come from `ROLES`, so they live in one place.
+
+**Suggestions I turned down**
+- Keeping `company_aliases` (as the task and docs said): not needed in this phase.
+- The proposed branch names `feature/TASK-012` and `feature/TASK-012-lookup-tables`: I used `feature/basic-core-crud-apis`.
+- Role names as string literals in `requireRole`: one source of truth instead.
+
+## 2026-12-26: Experts, compliance and expert search (TASK-014, TASK-015, TASK-016)
+
+**Time spent:** Under 30 min
+
+**How we split the work**
+- I asked for three tasks to be done in a row without stopping, and named TASK-014 to TASK-016.
+- The AI skipped the `/implement-task` questions, stayed on the current branch and built all three in one go: expert, sector link and role tables with two migrations, currency and date helpers, expert and role routes, `PUT /experts/:id/compliance`, `GET /experts` search with a trigram index, and the OpenAPI entries. It ran lint, typecheck and tests (28 pass, none new), and tried each Done-when item against the local database.
+- Its first smoke test only had one sector in the "two sectors" case (the first sector picked was Automotive twice), so it ran that case again.
+- The AI filled gaps the tasks didn't cover without asking, and listed them in each task's QA section.
+- The AI first put compliance in its own `compliance.*` files. I asked to group it under experts, so it merged them into the expert files.
+- The AI used `count() > 0` for "does this row exist" checks. I asked why not a find, and it switched them to `findUnique` / `findFirst`.
+- The AI split the work into three commits, one per task, and checked each commit typechecks, lints and passes tests by itself.
+
+**Main prompts**
+- "Can you implement three tasks I give to you without stopping?" Then: "from 014 to 016".
+- "I prefer to group compliance under expert because it's related to expert and doesn't contain too much logic."
+- "Why not just find?" about `companyExists`, then "yes better, this is not best practice".
+- "Commit each task separately."
+
+**What I decided**
+- Build TASK-014 to 016 in one run on `feature/basic-core-crud-apis`.
+- Leave the work uncommitted at first so I could test it by hand, then commit one commit per task.
+- Compliance lives in the expert files, not its own files, because it belongs to the expert and has little logic.
+- Existence checks use a find, not `count`.
+- I accept the AI's gap choices: all profile fields required (`bio` may be empty), `hourlyRate` and `currency` sent together on edit, a path ID that isn't a UUID gives 400, an unknown sector slug gives an empty list, and recording compliance returns the full expert.
+
+**Suggestions I turned down**
+- Running the task-tester agent for the three tasks: I test by hand first.
+- Separate `compliance.*` files: compliance is small and belongs to the expert.
+- `count() > 0` for existence checks: not best practice; a find is clearer.
