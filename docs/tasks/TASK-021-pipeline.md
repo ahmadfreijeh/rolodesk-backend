@@ -65,16 +65,16 @@ Each project's pipeline tracks where every expert stands, and every stage change
 - **Notes:**
   - The log row and `history` are not built (see Decisions). So the Done-when items about the log row, the history row and the deleted user's name can't be checked yet.
   - An unknown or deleted `expertId` returns 404 "Expert not found" (the task didn't say; this reuses `assertExpertActive`).
-  - Each entry's `movedAt` is the entry's `updated_at`. `PATCH /projects/:id` still returns the project without the pipeline.
+  - Each entry's `movedAt` is the entry's `updated_at`.
 
 **Manual test steps**
 
 1. Setup: run `npx prisma migrate dev` and `npm run seed`, then sign in as `ra@`, `pm@` and `co@`. Insert an Open project as in TASK-019's QA. Create two experts (`POST /experts`) and a company (or use a seeded one, e.g. ID 1).
 2. `POST /projects/<id>/pipeline-entries` `{ "expertId": "<expert A>" }` as RA: 201 with `stage: "Sourced"`, `reason: null` and the expert's `complianceStatus`.
 3. The same request again: 409 "The expert is already on this project".
-4. Give expert B a current role at company 1 (`POST /experts/<B>/employments`, no `endDate`). As the owner PM, `PATCH /projects/<id>` `{ "restrictedCompanyIds": [1] }`. Then add expert B as RA: 422 "The expert currently works at <company>, a restricted company on this project".
+4. Give expert B a current role at company 1 (`POST /experts/<B>/employments`, no `endDate`). Restrict company 1 on the project in SQL (`INSERT INTO project_restricted_companies (id, project_id, company_id, updated_at) VALUES (gen_random_uuid(), '<id>', 1, now());`), or use a seeded project that restricts it. Then add expert B as RA: 422 "The expert currently works at <company>, a restricted company on this project".
 5. Set an `endDate` on that role (`PATCH /experts/<B>/employments/<roleId>`). Add expert B again: 201.
 6. As PM, `POST /projects/<id>/pipeline-entries`: 403. As CO: 403.
-7. As the owner PM, `PATCH /projects/<id>` `{ "status": "Closed" }`. Add a third expert as RA: 422 "This project is closed". Reopen afterwards.
+7. On one of the seeded Closed projects, add an expert as RA: 422 "This project is closed".
 8. `GET /projects/<id>` as RA, PM and CO: 200, and `pipeline` lists both entries at Sourced, oldest first, each with `id`, `expert` (`id`, `name`, `complianceStatus`), `stage`, `reason` and `movedAt`.
 9. Error cases: `{ "expertId": "abc" }` or `{}` gives 400. A random UUID for `expertId` gives 404 "Expert not found". A random project UUID gives 404 "Project not found". No token gives 401.

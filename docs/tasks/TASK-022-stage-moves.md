@@ -73,4 +73,4 @@ PRD 02: experts move forward one stage at a time, and RAs move them by hand up t
 6. On a Screened entry, `{ "stage": "Rejected", "reason": "Not a fit" }` gives 200 with the reason on the entry (also in `GET /projects/<id>`). `{ "stage": "Rejected" }` with no reason gives 400. `{ "stage": "Screened", "reason": "x" }` gives 400.
 7. On the Rejected entry, any move (`Screened`, `Withdrawn`) gives 422 "The expert is Rejected, which is final".
 8. Use another project's ID in the URL with a real entry ID: 404 "Pipeline entry not found".
-9. As PM or CO: 403. On a closed project (close it as the owner PM): 422 "This project is closed". Bad UUIDs or an unknown stage give 400. No token gives 401.
+9. As PM or CO: 403. On an entry of a closed project (set `status = 'Closed'` on the project in SQL, since there is no edit route for now): 422 "This project is closed". Bad UUIDs or an unknown stage give 400. No token gives 401.
