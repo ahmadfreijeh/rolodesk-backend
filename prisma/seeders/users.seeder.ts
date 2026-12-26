@@ -2,13 +2,14 @@ import { randomBytes } from 'node:crypto';
 import { hash } from '../../src/lib/password.js';
 import { findRoleByName } from '../../src/repositories/roles.repository.js';
 import { upsertUserByEmail } from '../../src/repositories/users.repository.js';
+import { ROLES } from '../../src/types/roles.types.js';
 import type { SeededAccount } from '../../src/types/seed.types.js';
 
 const ACCOUNTS = [
-  { role: 'RA', email: 'ra@rolodesk.local', name: 'Seed RA' },
-  { role: 'PM', email: 'pm@rolodesk.local', name: 'Seed PM' },
-  { role: 'CO', email: 'co@rolodesk.local', name: 'Seed CO' },
-  { role: 'Admin', email: 'admin@rolodesk.local', name: 'Seed Admin' },
+  { role: ROLES.RA, email: 'ra@rolodesk.local', name: 'Seed RA' },
+  { role: ROLES.PM, email: 'pm@rolodesk.local', name: 'Seed PM' },
+  { role: ROLES.CO, email: 'co@rolodesk.local', name: 'Seed CO' },
+  { role: ROLES.Admin, email: 'admin@rolodesk.local', name: 'Seed Admin' },
 ];
 
 // Upserts one local account per role, each with a new random password,

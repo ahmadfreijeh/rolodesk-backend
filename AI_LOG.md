@@ -109,3 +109,129 @@ An honest, dated diary of how this project is being built with AI.
 - Writing tests inside `implement-task`: a separate skill can be reused for any task, and I decide per task whether to spend time on tests.
 - Fixing lint, typecheck and test failures until green in `implement-task`: I chose report only. Reason not recorded.
 - Merging the PR (with or without marking tasks Done) after my approval: I merge PRs myself.
+
+## 2026-12-26: Companies and sectors (TASK-012, TASK-013)
+
+**Time spent:** Under 30 min
+
+**How we split the work**
+- I picked the tasks and branch through `/implement-task`, answered the AI's questions, and gave two corrections.
+- The AI built TASK-012 (companies and sectors tables, slug helper, seeders with a starter list) and TASK-013 (`GET /sectors`, `GET /companies`, `POST /companies`, trigram index, OpenAPI entries), ran the checks and tried each Done-when item against the local database.
+- The AI first built TASK-012 with a `company_aliases` table as the task said. I removed it, so the AI undid the uncommitted migration locally, rebuilt without aliases, and updated PRD 01, PRD 03, `database.md`, TASK-013 and TASK-016.
+- The AI's first prefix question was unclear: I typed a full branch name as the prefix, so it asked again.
+- A hand-written trigram index would have been dropped by Prisma's next migration. The AI caught this and also declared the index in the schema.
+- One `prisma migrate dev` run hung on a prompt and had to be stopped.
+- The AI used `'RA'`-style strings in `requireRole`. I asked for constants, so it added `ROLES` and used it in the routes and the users seeder.
+- The AI split the work into four commits (docs, TASK-012, `ROLES` refactor, TASK-013) and pushed the branch.
+
+**Main prompts**
+- `/implement-task` for TASK-012, then for TASK-013.
+- "Remove company aliases, I think no need for it in this phase."
+- "requireRole should pass roles from the types file, not static strings." Then: "use ROLES in the users seeder too."
+- "Commit TASK-012 and TASK-013 in grouped commits", then "push it".
+
+**What I decided**
+- Branch `feature/basic-core-crud-apis` from `feature/authentication`, and stay on it for TASK-013.
+- No company aliases in this phase. All docs updated to match.
+- TASK-013 gaps I answered: `GET /sectors` returns `{ items }`; items are `{ id, name, slug }`; lists sorted by name A to Z; a slug race returns 409.
+- Prettier may format the files the AI wrote.
+- Skip the task-tester agent for both tasks: I test manually first.
+- Role names come from `ROLES`, so they live in one place.
+
+**Suggestions I turned down**
+- Keeping `company_aliases` (as the task and docs said): not needed in this phase.
+- The proposed branch names `feature/TASK-012` and `feature/TASK-012-lookup-tables`: I used `feature/basic-core-crud-apis`.
+- Role names as string literals in `requireRole`: one source of truth instead.
+
+## 2026-12-26: Experts, compliance and expert search (TASK-014, TASK-015, TASK-016)
+
+**Time spent:** Under 30 min
+
+**How we split the work**
+- I asked for three tasks to be done in a row without stopping, and named TASK-014 to TASK-016.
+- The AI skipped the `/implement-task` questions, stayed on the current branch and built all three in one go: expert, sector link and role tables with two migrations, currency and date helpers, expert and role routes, `PUT /experts/:id/compliance`, `GET /experts` search with a trigram index, and the OpenAPI entries. It ran lint, typecheck and tests (28 pass, none new), and tried each Done-when item against the local database.
+- Its first smoke test only had one sector in the "two sectors" case (the first sector picked was Automotive twice), so it ran that case again.
+- The AI filled gaps the tasks didn't cover without asking, and listed them in each task's QA section.
+- The AI first put compliance in its own `compliance.*` files. I asked to group it under experts, so it merged them into the expert files.
+- The AI used `count() > 0` for "does this row exist" checks. I asked why not a find, and it switched them to `findUnique` / `findFirst`.
+- The AI split the work into three commits, one per task, and checked each commit typechecks, lints and passes tests by itself.
+
+**Main prompts**
+- "Can you implement three tasks I give to you without stopping?" Then: "from 014 to 016".
+- "I prefer to group compliance under expert because it's related to expert and doesn't contain too much logic."
+- "Why not just find?" about `companyExists`, then "yes better, this is not best practice".
+- "Commit each task separately."
+
+**What I decided**
+- Build TASK-014 to 016 in one run on `feature/basic-core-crud-apis`.
+- Leave the work uncommitted at first so I could test it by hand, then commit one commit per task.
+- Compliance lives in the expert files, not its own files, because it belongs to the expert and has little logic.
+- Existence checks use a find, not `count`.
+- I accept the AI's gap choices: all profile fields required (`bio` may be empty), `hourlyRate` and `currency` sent together on edit, a path ID that isn't a UUID gives 400, an unknown sector slug gives an empty list, and recording compliance returns the full expert.
+
+**Suggestions I turned down**
+- Running the task-tester agent for the three tasks: I test by hand first.
+- Separate `compliance.*` files: compliance is small and belongs to the expert.
+- `count() > 0` for existence checks: not best practice; a find is clearer.
+
+## 2026-12-26: Clients, branch review, PR and CLAUDE.md (TASK-017)
+
+**Time spent:** Under 30 min
+
+**How we split the work**
+- TASK-017 (clients) was built before this session: not recorded.
+- The AI committed the TASK-017 work in three grouped commits (tables, API, docs) and pushed the branch. The push also sent an older docs commit that hadn't been pushed yet.
+- With `/review-branch`, the AI read every changed line from TASK-006 to TASK-017 against the docs and TDRs. It found five problems and asked about two open points. I chose a fix for each one, and the AI made them, added a fixed-clock compliance test (33 tests pass), then committed in three grouped commits and pushed.
+- With `/finalize`, the AI opened PR #2 and waited for CI, which passed. It didn't merge.
+- With `/init`, the AI wrote `CLAUDE.md` from the docs, code and my saved preferences. Then it committed and pushed it.
+
+**Main prompts**
+- "Commit in grouped commits", then "push it".
+- `/review-branch`, then "commit in grouped commits and push".
+- `/finalize`.
+- "Create the claude md file", then "commit it and push".
+
+**What I decided**
+- A module uses another module only through its service, so the experts service checks companies and sectors through their services.
+- When a service checks a date pair, it still gives 400 `ValidationError`, so it matches the Zod check.
+- Fix all the other review findings: the compliance controller calls one service, add the TASK-015 fixed-clock test, move the misplaced schema comment, and put the `ROLES` import last in routes.
+- Commits carry only my name, with no Claude attribution.
+
+**Suggestions I turned down**
+- None
+
+## 2026-12-26: Calls: plan, book, complete, void and budget use (TASK-023 to TASK-026)
+
+**Time spent:** Under 1 hour
+
+**How we split the work**
+- With `/task-plan`, the AI read the PRDs, database.md, architecture.md and the pipeline tasks, then asked me about the open points in rounds. I answered, cut the scope (no budget override, no paid/charged markers) and confirmed the plan. The AI wrote TASK-023 to TASK-026 and updated PRD 04, database.md, architecture.md, T007 and TASK-022.
+- With `/implement-task`, the AI built each task bottom-up on a new branch, updated the API spec, ran the checks and did a live check on the local database. I picked the task, the branch and the answers to the gaps it found.
+- Mistakes the AI caught and fixed along the way: in TASK-023 it first checked the stage before "already has a call", so a second booking would have given 422 instead of 409. Its JSON rewrite of the API spec dropped the Prettier layout until it ran Prettier. A first SQL setup command and a rate edit (currency missing) failed in the live checks and were redone.
+- At my request, the task-tester agent wrote 110 tests for TASK-023 to TASK-025, then the TASK-026 tests. TASK-026 changed the budget sum to one query, which broke two of the earlier tests. I had the tester rewrite them, and the suite ended at 160 passing tests.
+- The AI committed in grouped commits (my name only) and pushed `feature/call-implemenation` twice. The first `/ai-log` attempt was interrupted.
+
+**Main prompts**
+- `/task-plan` "the call feature extension for the project implementation per entity".
+- "Let's skip budget override implementation for now and focus on call implementation."
+- "Yes, write the tasks and update the docs."
+- `/implement-task` TASK-023, TASK-024, TASK-025 and TASK-026.
+- A check that the fee, billable time, credits and currency rules match what I described.
+- "Run test for call tasks", then "commit in grouped commits and push" (twice).
+
+**What I decided**
+- Call routes and code live under the pipeline entry in the projects files, not in a calls module.
+- The API takes and returns call times in UTC. The frontend shows them in the user's time zone.
+- Calls show on each pipeline entry in the project details. There's no separate calls list.
+- A closed project blocks completing a call too, not just booking (PRD 04, open question 3).
+- `startsAt` must be in the future. Planned and actual lengths are 1 to 480 minutes.
+- Booking doesn't check compliance or restricted companies again.
+- The budget override, when built, works on the call: an over-budget booking is saved as Pending override, and the owning PM approves or rejects it, with who, why and when saved on the call. For now an over-budget booking is just blocked.
+- Voiding a call is its own task. The projects list and details both show `creditsUsed` and `overBudget`.
+- Completing a call for a deleted expert returns 404 for now. Later, deleting an expert should be blocked while they have a booked call.
+- Fees are rounded half up.
+- Deferred, not rejected: the budget override and its open points (rebooking after Void, whether Pending calls count, the PM decision route), and the paid/charged markers ("amounts are enough" for now).
+- Tests skipped while building each task, then written for all four tasks afterwards by the task-tester agent.
+
+**Suggestions I turned down**
+- Storing the budget override as columns on the pipeline entry: an override is about one booking, so it belongs on the call.

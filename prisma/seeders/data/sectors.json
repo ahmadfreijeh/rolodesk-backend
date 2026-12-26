@@ -1,0 +1,16 @@
+[
+  { "name": "Automotive" },
+  { "name": "Aerospace and Defence" },
+  { "name": "Banking" },
+  { "name": "Consumer Goods" },
+  { "name": "Energy" },
+  { "name": "Healthcare" },
+  { "name": "Industrials" },
+  { "name": "Insurance" },
+  { "name": "Media and Entertainment" },
+  { "name": "Pharmaceuticals" },
+  { "name": "Retail" },
+  { "name": "Technology" },
+  { "name": "Telecommunications" },
+  { "name": "Transport and Logistics" }
+]
