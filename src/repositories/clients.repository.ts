@@ -14,9 +14,6 @@ const VIEW = {
   },
 } as const satisfies Prisma.ClientAccountSelect;
 
-// One page of non-deleted client accounts, by name A to Z, each with its
-// non-deleted contacts, and the total. `q` matches the account name partially
-// and in any case (ILIKE '%q%').
 export async function findClientAccounts(
   { q, skip, take }: FindClientAccountsInput,
   db: Db = prisma,

@@ -11,8 +11,6 @@ import { prisma } from './prisma.js';
 
 const VIEW = { id: true, name: true, slug: true } as const;
 
-// The expert's sectors and roles, leaving out deleted ones (T007). Roles are
-// newest first.
 export const EXPERT_INCLUDE = {
   sectors: {
     where: { deletedAt: null },
@@ -36,7 +34,6 @@ export async function isExpertActive(id: string, db: Db = prisma): Promise<boole
   );
 }
 
-// Sets the compliance a CO recorded, and clears expiring_soon in the same write.
 export async function setExpertCompliance(
   id: string,
   data: ComplianceData,
@@ -45,8 +42,6 @@ export async function setExpertCompliance(
   await db.expert.update({ where: { id }, data: { ...data, expiringSoon: false } });
 }
 
-// The experts the daily job has to look at: those with a passed check and a
-// terms date, and those who still have the badge.
 export function findExpiryCandidates(db: Db = prisma): Promise<ExpiryCandidate[]> {
   return db.expert.findMany({
     where: {
@@ -58,8 +53,7 @@ export function findExpiryCandidates(db: Db = prisma): Promise<ExpiryCandidate[]
   });
 }
 
-// Sets the badge only if compliance is still as it was read, so one a CO has
-// just renewed isn't flagged. Returns whether the badge was set.
+// Only if compliance is unchanged since it was read, so one a CO just renewed isn't flagged.
 export async function setExpiringSoon(
   { id, termsSignedAt, conflictCheckPassed }: ExpiryCandidate,
   db: Db = prisma,
@@ -80,9 +74,6 @@ export async function clearExpiringSoon(ids: string[], db: Db = prisma): Promise
   }
 }
 
-// One page of experts, by name A to Z, and the total. name and company match
-// partially and in any case; company matches any non-deleted role, current or
-// past; sector is a slug. Deleted experts, roles and sector links never match.
 export async function findExperts(
   { name, company, sector, skip, take }: FindExpertsInput,
   db: Db = prisma,
@@ -110,7 +101,6 @@ export async function findExperts(
   return { items, total };
 }
 
-// The non-deleted expert's current rate and currency, or null.
 export function findActiveExpertRate(id: string, db: Db = prisma): Promise<ExpertRate | null> {
   return db.expert.findFirst({
     where: { id, deletedAt: null },

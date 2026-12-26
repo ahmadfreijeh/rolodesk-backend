@@ -5,8 +5,6 @@ import { prisma } from './prisma.js';
 
 const VIEW = { id: true, name: true, slug: true } as const;
 
-// One page of companies, by name A to Z, and the total. `q` matches the name
-// partially and in any case (ILIKE '%q%').
 export async function findCompanies(
   { q, skip, take }: FindCompaniesInput,
   db: Db = prisma,
