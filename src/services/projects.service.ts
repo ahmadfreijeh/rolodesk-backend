@@ -3,6 +3,7 @@ import { billableMinutes, creditsFor, feeFor } from '../lib/billing.js';
 import {
   createCall,
   hasCall,
+  sumCreditsByProject,
   sumProjectCredits,
   updateCallCompletion,
   voidCall,
@@ -53,14 +54,18 @@ import {
   getExpertRate,
 } from './experts.service.js';
 
-export function toProjectView(project: ProjectRecord): ProjectView {
+// creditsUsed comes from the calls (TASK-026): see sumCreditsByProject.
+export function toProjectView(project: ProjectRecord, creditsUsed: number): ProjectView {
+  const callBudgetCredits = project.callBudgetCredits.toNumber();
   return {
     id: project.id,
     account: project.account,
     mainContact: project.mainContact,
     owner: project.owner,
     brief: project.brief,
-    callBudgetCredits: project.callBudgetCredits.toNumber(),
+    callBudgetCredits,
+    creditsUsed,
+    overBudget: creditsUsed > callBudgetCredits,
     status: project.status,
     restrictedCompanies: project.restrictedCompanies.map((link) => link.company),
     createdAt: project.createdAt,
@@ -85,7 +90,13 @@ export async function listProjects({
     skip: (page - 1) * pageSize,
     take: pageSize,
   });
-  return { items: items.map(toProjectView), page, pageSize, total };
+  const credits = await sumCreditsByProject(items.map((project) => project.id));
+  return {
+    items: items.map((project) => toProjectView(project, credits.get(project.id) ?? 0)),
+    page,
+    pageSize,
+    total,
+  };
 }
 
 async function loadProject(id: string, db?: Db): Promise<ProjectRecord> {
@@ -134,8 +145,11 @@ export function toPipelineEntryView(entry: PipelineEntryRecord): PipelineEntryVi
 // the logs table exists (TASK-018).
 export async function getProject(id: string): Promise<ProjectDetailsView> {
   const project = await loadProject(id);
-  const entries = await findPipelineEntries(id);
-  return { ...toProjectView(project), pipeline: entries.map(toPipelineEntryView) };
+  const [entries, creditsUsed] = await Promise.all([
+    findPipelineEntries(id),
+    sumProjectCredits(id),
+  ]);
+  return { ...toProjectView(project, creditsUsed), pipeline: entries.map(toPipelineEntryView) };
 }
 
 // An expert who works now (a role with no end date) at one of the project's

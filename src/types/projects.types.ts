@@ -58,6 +58,10 @@ export interface ProjectView {
   owner: { id: string; name: string };
   brief: string;
   callBudgetCredits: number;
+  // Credits of Completed calls plus planned credits of Scheduled calls
+  // (TASK-026). overBudget is creditsUsed > callBudgetCredits.
+  creditsUsed: number;
+  overBudget: boolean;
   status: ProjectStatus;
   restrictedCompanies: CompanyView[];
   createdAt: Date;

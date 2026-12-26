@@ -29,4 +29,4 @@ Implementation tasks, in build order. Each one solves one problem and says what,
 | [TASK-023](TASK-023-book-call.md) | Book a call | QA | TASK-021, TASK-022 |
 | [TASK-024](TASK-024-complete-call.md) | Complete a call | QA | TASK-023 |
 | [TASK-025](TASK-025-void-call.md) | Void a booked call when the expert leaves the project | QA | TASK-023 |
-| [TASK-026](TASK-026-budget-use.md) | Show credits used and over budget on projects | To do | TASK-024 |
+| [TASK-026](TASK-026-budget-use.md) | Show credits used and over budget on projects | QA | TASK-024 |

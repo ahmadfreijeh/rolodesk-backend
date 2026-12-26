@@ -2033,7 +2033,7 @@
             "bearerAuth": []
           }
         ],
-        "description": "Roles: RA, PM, CO. Paged. Newest first, then id. `status` narrows the list. Deleted projects are left out.",
+        "description": "Roles: RA, PM, CO. Paged. Newest first, then id. `status` narrows the list. Deleted projects are left out. Each project carries creditsUsed and overBudget (TASK-026).",
         "parameters": [
           {
             "name": "status",
@@ -2120,6 +2120,8 @@
                       },
                       "brief": "Battery supply chain in Europe: 5 calls with former procurement heads.",
                       "callBudgetCredits": 12.5,
+                      "creditsUsed": 0,
+                      "overBudget": false,
                       "status": "Open",
                       "restrictedCompanies": [
                         {
@@ -2198,7 +2200,7 @@
             "bearerAuth": []
           }
         ],
-        "description": "Roles: RA, PM, CO. The project with its account, main contact, owner, restricted companies and pipeline.",
+        "description": "Roles: RA, PM, CO. The project with its account, main contact, owner, restricted companies and pipeline. Each project carries creditsUsed and overBudget (TASK-026).",
         "parameters": [
           {
             "name": "id",
@@ -2242,6 +2244,8 @@
                   },
                   "brief": "Battery supply chain in Europe: 5 calls with former procurement heads.",
                   "callBudgetCredits": 12.5,
+                  "creditsUsed": 0,
+                  "overBudget": false,
                   "status": "Open",
                   "restrictedCompanies": [
                     {
@@ -3387,6 +3391,8 @@
           "owner",
           "brief",
           "callBudgetCredits",
+          "creditsUsed",
+          "overBudget",
           "status",
           "restrictedCompanies",
           "createdAt",
@@ -3438,6 +3444,14 @@
             "type": "number",
             "minimum": 0,
             "description": "Up to 2 decimals, such as 12.5."
+          },
+          "creditsUsed": {
+            "type": "number",
+            "description": "Credits of Completed calls (actual length) plus planned credits of Scheduled calls. Void calls are left out."
+          },
+          "overBudget": {
+            "type": "boolean",
+            "description": "True when creditsUsed is more than callBudgetCredits, for example when a completed call ran long."
           },
           "status": {
             "type": "string",

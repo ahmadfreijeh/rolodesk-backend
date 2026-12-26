@@ -46,23 +46,44 @@ export async function voidCall(id: string, db: Db = prisma): Promise<void> {
   await db.call.update({ where: { id }, data: { status: CALL_STATUSES.void } });
 }
 
-// The credits a project's calls take from its budget (PRD 04): the saved
+// The credits each project's calls take from its budget (PRD 04): the saved
 // credits of Completed calls plus the planned credits of Scheduled calls.
-// Void calls are left out. TASK-026 reuses this.
+// Void calls are left out. One query for all the projects, so a page of the
+// list needs no query per project (TASK-026). Every project asked for is in
+// the result, with 0 if it has no calls. Credits are whole quarters, so the
+// sums have no float error.
+export async function sumCreditsByProject(
+  projectIds: string[],
+  db: Db = prisma,
+): Promise<Map<string, number>> {
+  const sums = new Map(projectIds.map((id) => [id, 0]));
+  if (projectIds.length === 0) {
+    return sums;
+  }
+  const calls = await db.call.findMany({
+    where: {
+      status: { in: [CALL_STATUSES.completed, CALL_STATUSES.scheduled] },
+      pipelineEntry: { projectId: { in: projectIds } },
+    },
+    select: {
+      status: true,
+      credits: true,
+      plannedMinutes: true,
+      pipelineEntry: { select: { projectId: true } },
+    },
+  });
+  for (const call of calls) {
+    const credits =
+      call.status === CALL_STATUSES.completed
+        ? (call.credits?.toNumber() ?? 0)
+        : creditsFor(billableMinutes(call.plannedMinutes));
+    const { projectId } = call.pipelineEntry;
+    sums.set(projectId, (sums.get(projectId) ?? 0) + credits);
+  }
+  return sums;
+}
+
+// The same sum for one project: the booking check (TASK-023) and the details.
 export async function sumProjectCredits(projectId: string, db: Db = prisma): Promise<number> {
-  const [completed, scheduled] = await Promise.all([
-    db.call.aggregate({
-      where: { status: CALL_STATUSES.completed, pipelineEntry: { projectId } },
-      _sum: { credits: true },
-    }),
-    db.call.findMany({
-      where: { status: CALL_STATUSES.scheduled, pipelineEntry: { projectId } },
-      select: { plannedMinutes: true },
-    }),
-  ]);
-  const planned = scheduled.reduce(
-    (sum, call) => sum + creditsFor(billableMinutes(call.plannedMinutes)),
-    0,
-  );
-  return (completed._sum.credits?.toNumber() ?? 0) + planned;
+  return (await sumCreditsByProject([projectId], db)).get(projectId) ?? 0;
 }
