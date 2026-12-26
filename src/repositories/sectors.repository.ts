@@ -23,3 +23,9 @@ export function findAllSectors(db: Db = prisma): Promise<SectorView[]> {
 export function countSectors(ids: number[], db: Db = prisma): Promise<number> {
   return db.sector.count({ where: { id: { in: ids } } });
 }
+
+// The sector's ID by slug, or null if there is none.
+export async function findSectorIdBySlug(slug: string, db: Db = prisma): Promise<number | null> {
+  const sector = await db.sector.findUnique({ where: { slug }, select: { id: true } });
+  return sector?.id ?? null;
+}

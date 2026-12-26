@@ -114,6 +114,23 @@ export interface ComplianceFields {
   conflictCheckPassed: boolean | null;
 }
 
+// The compliance fields plus the badge the daily job sets (PRD 05).
+export interface ComplianceRecord extends ComplianceFields {
+  expiringSoon: boolean;
+}
+
+// What the daily job reads for each expert it checks (TASK-005).
+export interface ExpiryCandidate extends ComplianceRecord {
+  id: string;
+}
+
+// An expert the daily job flagged. expiresOn is 'YYYY-MM-DD', the first day
+// their compliance is no longer complete.
+export interface ExpiringExpert {
+  expertId: string;
+  expiresOn: string;
+}
+
 export interface ComplianceData {
   termsSignedAt: Date;
   conflictCheckPassed: boolean;
@@ -126,4 +143,43 @@ export interface ComplianceView {
   termsSignedAt: string | null;
   conflictCheckPassed: boolean | null;
   status: ComplianceStatus;
+  expiringSoon: boolean;
+}
+
+// One expert in prisma/seeders/data/experts.json (TASK-020). Every child row
+// has a fixed ID so a re-run upserts it. termsSignedDaysAgo sets the terms date
+// relative to today, so the demo compliance doesn't go stale. null compliance
+// means nothing recorded.
+export interface ExpertSeed {
+  id: string;
+  name: string;
+  email: string;
+  phone: string;
+  country: string;
+  bio: string;
+  hourlyRate: number;
+  currency: string;
+  sectors: { id: string; sectorSlug: string }[];
+  employments: {
+    id: string;
+    companySlug: string;
+    jobTitle: string;
+    startDate: string;
+    endDate: string | null;
+  }[];
+  compliance: { termsSignedDaysAgo: number; conflictCheckPassed: boolean } | null;
+}
+
+// The columns the experts seeder writes: the profile and the compliance fields.
+export interface ExpertSeedData extends Required<ExpertProfileData> {
+  termsSignedAt: Date | null;
+  conflictCheckPassed: boolean | null;
+  complianceRecordedById: string | null;
+  complianceRecordedAt: Date | null;
+}
+
+// The expert's rate as a completed call snapshots it (TASK-024).
+export interface ExpertRate {
+  hourlyRate: Prisma.Decimal;
+  currency: string;
 }

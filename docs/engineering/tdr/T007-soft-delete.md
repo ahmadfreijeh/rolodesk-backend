@@ -1,11 +1,11 @@
 # T007: Soft delete, no hard deletes
 
 - **Status:** Accepted
-- **Date:** 2026-12-25
+- **Date:** 2026-12-26
 
 ## Context
 
-Calls, fees and logs (including the pipeline audit trail and budget overrides) all point to users, experts, clients and projects (PRDs 02 to 04). If any of those were really removed, past fees and the audit trail would lose who and what they were about. Staff also leave the company, and their accounts must stop working without wiping their history (PRD 01).
+Calls (including their budget overrides), fees and logs (including the pipeline audit trail) all point to users, experts, clients and projects (PRDs 02 to 04). If any of those were really removed, past fees and the audit trail would lose who and what they were about. Staff also leave the company, and their accounts must stop working without wiping their history (PRD 01).
 
 ## Decision
 
@@ -39,3 +39,4 @@ Details are in [database.md](../database.md).
 ## Changed
 
 - 2026-12-25: Dropped the `sessions` exception, since login moved to a JWT with no sessions table (T009). There is now no `DELETE` grant on any table.
+- 2026-12-26: Budget overrides are now saved on the call, not as log rows — the override moved onto the call (Pending override flow).

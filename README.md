@@ -13,6 +13,7 @@ Backend for the Rolodesk CRM.
 3. Run the migrations: `npx prisma migrate dev`
 4. Seed the roles and one local account per role: `npm run seed`. It prints the emails and passwords. To run only some seeders, name them: `npm run seed -- roles` or `npm run seed -- users`.
 5. `npm run dev`
+6. In a second terminal, `npm run worker` to run the background jobs (the daily compliance check at 06:00 UTC). It needs Redis; the API doesn't.
 
 ## Docs
 
