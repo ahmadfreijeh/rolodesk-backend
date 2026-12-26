@@ -49,6 +49,7 @@ The team needs a warning before an expert's compliance runs out (PRD 05). The jo
 - 2026-12-26: Filtering `GET /experts` by the badge (PRD 05) is not in this task. It needs its own task.
 - "Within the next 30 days" includes day 30.
 - Log lines hold the expert's ID, not their name or email.
+- 2026-12-26: The job reads and updates experts 50 at a time, in ID order, instead of loading them all at once. It is still one job, so a retry starts again from the first chunk.
 
 ## Open questions
 

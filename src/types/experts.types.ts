@@ -95,6 +95,16 @@ export interface ExpiryCandidate extends ComplianceRecord {
   id: string;
 }
 
+export const EXPIRING_SOON_DAYS = 30;
+
+// How many experts the daily job reads and updates at a time.
+export const EXPIRY_CHUNK_SIZE = 50;
+
+export interface FindExpiryCandidatesInput {
+  afterId?: string;
+  take: number;
+}
+
 // An expert the daily job flagged. expiresOn is 'YYYY-MM-DD', the first day
 // their compliance is no longer complete.
 export interface ExpiringExpert {

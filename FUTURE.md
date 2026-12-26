@@ -6,3 +6,4 @@ Things we may add later, skipped for now to save time. One line each.
 - Tests: add tests for `authenticate` (bad or expired token, deleted user, old token version, database error).
 - Companies: add `POST /companies` so RAs can add a company (the UI has no way to do it yet).
 - Naming: follow a different naming convention for functions, because the current names are not clear enough (good for now).
+- Daily job: run a separate BullMQ job per chunk of 50 experts, so a retry repeats only the failed chunk.

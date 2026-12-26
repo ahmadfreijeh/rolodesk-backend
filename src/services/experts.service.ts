@@ -12,7 +12,11 @@ import {
   setExpiringSoon,
 } from '../repositories/experts.repository.js';
 import type { Db } from '../types/db.types.js';
-import { COMPLIANCE_STATUSES } from '../types/experts.types.js';
+import {
+  COMPLIANCE_STATUSES,
+  EXPIRING_SOON_DAYS,
+  EXPIRY_CHUNK_SIZE,
+} from '../types/experts.types.js';
 import type {
   ComplianceFields,
   ExpertRate,
@@ -25,12 +29,11 @@ import type {
   ExpertRecord,
   ExpertView,
   ExpiringExpert,
+  ExpiryCandidate,
   ListExpertsQuery,
   RecordComplianceInput,
 } from '../types/experts.types.js';
 import type { Page } from '../types/paging.types.js';
-
-const EXPIRING_SOON_DAYS = 30;
 
 export function toEmploymentView(role: EmploymentRecord): EmploymentView {
   return {
@@ -162,10 +165,22 @@ export async function recordCompliance(
 
 // Returns every flagged expert, including those who already had the badge.
 export async function flagExpiringCompliance(now: Date = new Date()): Promise<ExpiringExpert[]> {
+  const flagged: ExpiringExpert[] = [];
+  let afterId: string | undefined;
+  let chunk: ExpiryCandidate[];
+  do {
+    chunk = await findExpiryCandidates({ afterId, take: EXPIRY_CHUNK_SIZE });
+    flagged.push(...(await flagChunk(chunk, now)));
+    afterId = chunk.at(-1)?.id;
+  } while (chunk.length === EXPIRY_CHUNK_SIZE);
+  return flagged;
+}
+
+async function flagChunk(experts: ExpiryCandidate[], now: Date): Promise<ExpiringExpert[]> {
   const lastDay = addDays(todayUtc(now), EXPIRING_SOON_DAYS);
   const flagged: ExpiringExpert[] = [];
   const toClear: string[] = [];
-  for (const expert of await findExpiryCandidates()) {
+  for (const expert of experts) {
     const expiresOn = expert.termsSignedAt && addOneYear(toDateOnly(expert.termsSignedAt));
     if (
       expiresOn &&

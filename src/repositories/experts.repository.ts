@@ -6,6 +6,7 @@ import type {
   ExpertRecord,
   ExpiryCandidate,
   FindExpertsInput,
+  FindExpiryCandidatesInput,
 } from '../types/experts.types.js';
 import { prisma } from './prisma.js';
 
@@ -42,14 +43,20 @@ export async function setExpertCompliance(
   await db.expert.update({ where: { id }, data: { ...data, expiringSoon: false } });
 }
 
-export function findExpiryCandidates(db: Db = prisma): Promise<ExpiryCandidate[]> {
+// Pages by ID, not offset: the job changes rows as it goes, which would shift an offset.
+export function findExpiryCandidates(
+  { afterId, take }: FindExpiryCandidatesInput,
+  db: Db = prisma,
+): Promise<ExpiryCandidate[]> {
   return db.expert.findMany({
     where: {
       deletedAt: null,
+      ...(afterId && { id: { gt: afterId } }),
       OR: [{ conflictCheckPassed: true, termsSignedAt: { not: null } }, { expiringSoon: true }],
     },
     select: { id: true, termsSignedAt: true, conflictCheckPassed: true, expiringSoon: true },
     orderBy: { id: 'asc' },
+    take,
   });
 }
 
