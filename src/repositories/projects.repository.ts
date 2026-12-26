@@ -1,6 +1,6 @@
 import type { Prisma } from '@prisma/client';
 import type { Db } from '../types/db.types.js';
-import type { FindProjectsInput, ProjectRecord, ProjectSeedData } from '../types/projects.types.js';
+import type { FindProjectsInput, ProjectRecord } from '../types/projects.types.js';
 import { prisma } from './prisma.js';
 
 // The project's account, main contact, owner and restricted companies, leaving
@@ -51,29 +51,4 @@ export async function lockActiveProject(id: string, db: Db): Promise<ProjectReco
     return null;
   }
   return findActiveProject(id, db);
-}
-
-// Seeders only (TASK-020): writes the project with a fixed ID, so a re-run
-// updates it instead of adding another.
-export async function upsertProjectById(
-  id: string,
-  data: ProjectSeedData,
-  db: Db = prisma,
-): Promise<void> {
-  await db.project.upsert({ where: { id }, create: { id, ...data }, update: data });
-}
-
-// Seeders only (TASK-020): links a restricted company with a fixed link ID.
-export async function upsertRestrictedCompanyById(
-  id: string,
-  projectId: string,
-  companyId: number,
-  db: Db = prisma,
-): Promise<void> {
-  const data = { projectId, companyId };
-  await db.projectRestrictedCompany.upsert({
-    where: { id },
-    create: { id, ...data },
-    update: data,
-  });
 }

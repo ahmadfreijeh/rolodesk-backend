@@ -7,11 +7,6 @@ export interface UpsertCompanyInput {
   slug: string;
 }
 
-// One company in prisma/seeders/data/companies.json.
-export interface CompanySeed {
-  name: string;
-}
-
 // A company as the API returns it.
 export type CompanyView = Pick<Company, 'id' | 'name' | 'slug'>;
 

@@ -19,7 +19,7 @@ npm run build               # tsc to dist/
 npm run legacy:generate     # fake old CRM export to legacy-data/ (3 CSVs + ground-truth.json), no DB or .env needed
 npm run legacy:generate -- --seed 7 --experts 50 --clients 5 --projects 10 --out /tmp/legacy   # all options
 npx prisma migrate dev      # apply / create migrations
-npm run seed                # all seeders; or: npm run seed -- roles users
+npm run seed                # roles and one account per role; or one: npm run seed -- roles
 ```
 
 CI (`.github/workflows/ci.yml`) runs lint, typecheck, test and build on every PR. Tests need no database or `.env`: `tests/setup.ts` sets the config values, and service tests mock repositories. The seeder refuses to run when `NODE_ENV=production`, and prints a new random password for each seeded account (`ra@`, `pm@`, `co@`, `admin@rolodesk.local`) on every run.
@@ -64,4 +64,4 @@ route → Zod (src/schemas) → controller → service → repository → Prisma
 - **Auth (T009):** a JWT (HS256, 7 days, claims `sub` and `ver`) is sent as `Authorization: Bearer`. The auth step loads the user and role fresh from the database on every request, and rejects deleted users or a `ver` that doesn't match `users.token_version`. The role is never read from the token.
 - **Logging (T005):** pino-http logs one line per request, with the request body. Password keys are redacted at any depth by `src/lib/logger.ts`, and the `Authorization` header by a redact path. Every error response carries the request ID: `{ error: { code, message, requestId, issues? } }`.
 - **Config:** `src/config/index.ts` checks `process.env` with Zod at start-up and exits on bad values. Add every new variable to `.env.example` and to `tests/setup.ts`.
-- **Seeders:** `prisma/seed.ts` runs named seeders from `prisma/seeders/` in a fixed order. They call repositories directly and upsert, so running them again is safe.
+- **Seeders:** `prisma/seed.ts` runs named seeders from `prisma/seeders/` in a fixed order. They call repositories directly and upsert, so running them again is safe. There are only two, `roles` and `users`: all other data comes from the import of the old CRM export (not built yet).

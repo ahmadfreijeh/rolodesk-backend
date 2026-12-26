@@ -1,6 +1,6 @@
 import type { LegacyCompany } from '../../../src/types/legacy.types.js';
 
-// Real companies. Sectors match prisma/seeders/data/sectors.json. An optional
+// Real companies. Sectors are the sector names the old CRM uses. An optional
 // name is left out when the company has none, or it is the same as the main one.
 export const COMPANIES: LegacyCompany[] = [
   {

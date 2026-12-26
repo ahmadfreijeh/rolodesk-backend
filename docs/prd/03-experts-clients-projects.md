@@ -8,7 +8,7 @@ Who can do what follows PRD 01. Records are never removed for good. Deleting one
 
 ## Companies and sectors
 
-- Companies come from the experts' employment history in the old CRM. The import adds each one that isn't on the list yet. Sectors come from a list loaded from the old CRM. Until the import is built, a seeder loads a starter list of both.
+- Companies come from the experts' employment history in the old CRM. The import adds each one that isn't on the list yet. Sectors come from a list loaded from the old CRM. Until the import is built, both lists start empty.
 - Users pick from that list.
 - In the app, only RAs can add a company that isn't on the list.
 - Other names for a company (such as "Acme" for Acme Motors) are left out for now. They may come back with the import.
@@ -78,7 +78,7 @@ Who can do what follows PRD 01. Records are never removed for good. Deleting one
 
 ## Open questions
 
-1. **Before the import.** Settled: a seeder loads a starter list of companies and sectors.
+1. **Before the import.** Settled: nothing is loaded. The seeder only adds roles and users, and companies and sectors come with the import.
 2. **Client details.** Settled: an account has a name and a type (consulting, fund or corporate). A contact has a name, email and phone.
 3. **Employment dates.** Settled: each role has a start date and an end date. No end date means current.
 4. **Search matching.** Settled: partial matches in any case, so "Joh" finds "John Smith".

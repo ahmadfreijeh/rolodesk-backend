@@ -146,38 +146,6 @@ export interface ComplianceView {
   expiringSoon: boolean;
 }
 
-// One expert in prisma/seeders/data/experts.json (TASK-020). Every child row
-// has a fixed ID so a re-run upserts it. termsSignedDaysAgo sets the terms date
-// relative to today, so the demo compliance doesn't go stale. null compliance
-// means nothing recorded.
-export interface ExpertSeed {
-  id: string;
-  name: string;
-  email: string;
-  phone: string;
-  country: string;
-  bio: string;
-  hourlyRate: number;
-  currency: string;
-  sectors: { id: string; sectorSlug: string }[];
-  employments: {
-    id: string;
-    companySlug: string;
-    jobTitle: string;
-    startDate: string;
-    endDate: string | null;
-  }[];
-  compliance: { termsSignedDaysAgo: number; conflictCheckPassed: boolean } | null;
-}
-
-// The columns the experts seeder writes: the profile and the compliance fields.
-export interface ExpertSeedData extends Required<ExpertProfileData> {
-  termsSignedAt: Date | null;
-  conflictCheckPassed: boolean | null;
-  complianceRecordedById: string | null;
-  complianceRecordedAt: Date | null;
-}
-
 // The expert's rate as a completed call snapshots it (TASK-024).
 export interface ExpertRate {
   hourlyRate: Prisma.Decimal;

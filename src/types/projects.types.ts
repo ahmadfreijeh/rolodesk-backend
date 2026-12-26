@@ -204,26 +204,3 @@ export interface PipelineEntryView {
 export interface ProjectDetailsView extends ProjectView {
   pipeline: PipelineEntryView[];
 }
-
-// One project in prisma/seeders/data/projects.json (TASK-020). The project and
-// each restricted company link have a fixed ID so a re-run upserts them.
-export interface ProjectSeed {
-  id: string;
-  accountId: string;
-  mainContactId: string;
-  ownerEmail: string;
-  brief: string;
-  callBudgetCredits: number;
-  status: ProjectStatus;
-  restrictedCompanies: { id: string; companySlug: string }[];
-}
-
-// The columns the projects seeder writes.
-export interface ProjectSeedData {
-  accountId: string;
-  mainContactId: string;
-  ownerId: string;
-  brief: string;
-  callBudgetCredits: number;
-  status: ProjectStatus;
-}

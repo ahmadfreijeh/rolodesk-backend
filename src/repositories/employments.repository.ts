@@ -42,15 +42,3 @@ export async function findCurrentCompanyIds(expertId: string, db: Db = prisma): 
   });
   return roles.map((role) => role.companyId);
 }
-
-// Seeders only (TASK-020): writes the role with a fixed ID, so a re-run updates
-// it instead of adding another.
-export async function upsertEmploymentById(
-  id: string,
-  expertId: string,
-  data: Required<EmploymentData>,
-  db: Db = prisma,
-): Promise<void> {
-  const row = { ...data, expertId };
-  await db.employment.upsert({ where: { id }, create: { id, ...row }, update: row });
-}

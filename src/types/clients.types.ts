@@ -17,12 +17,3 @@ export interface FindClientAccountsInput {
   skip: number;
   take: number;
 }
-
-// One client account in prisma/seeders/data/clients.json (TASK-020). The
-// account and each contact have a fixed ID so a re-run upserts them.
-export interface ClientSeed {
-  id: string;
-  name: string;
-  type: ClientAccount['type'];
-  contacts: { id: string; name: string; email: string; phone: string }[];
-}

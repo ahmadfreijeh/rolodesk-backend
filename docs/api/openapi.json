@@ -30,11 +30,11 @@
     },
     {
       "name": "Clients",
-      "description": "Client accounts and their contacts (PRD 03). Read-only for now: clients come from the seeder."
+      "description": "Client accounts and their contacts (PRD 03). Read-only for now: clients will come from the import."
     },
     {
       "name": "Projects",
-      "description": "Client projects: brief, restricted companies, call budget and status (PRD 03). No create or delete routes: projects come from the seeder for now."
+      "description": "Client projects: brief, restricted companies, call budget and status (PRD 03). No create or delete routes: projects will come from the import."
     }
   ],
   "paths": {
@@ -3456,7 +3456,7 @@
           "status": {
             "type": "string",
             "enum": ["Open", "Closed"],
-            "description": "A closed project is read-only. Projects are seeded for now, so status is set by the seeder."
+            "description": "A closed project is read-only. Projects will come from the import, which sets the status."
           },
           "restrictedCompanies": {
             "type": "array",
