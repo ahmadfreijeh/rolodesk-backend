@@ -133,3 +133,45 @@ model Employment {
 
   @@map("employments")
 }
+
+enum ClientAccountType {
+  consulting
+  fund
+  corporate
+
+  @@map("client_account_type")
+}
+
+// Clients come from the seeder for now (TASK-020): there are no create, edit or
+// delete routes yet (TASK-017).
+model ClientAccount {
+  id        String            @id @default(uuid()) @db.Uuid
+  name      String
+  type      ClientAccountType
+  deletedAt DateTime?         @map("deleted_at") @db.Timestamptz(6)
+  createdAt DateTime          @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime          @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  contacts Contact[]
+
+  @@map("client_accounts")
+}
+
+// Unique (account_id, id) so projects can point at it with a composite foreign
+// key: the main contact must be from the project's account (database.md, Rules
+// the database enforces).
+model Contact {
+  id        String    @id @default(uuid()) @db.Uuid
+  accountId String    @map("account_id") @db.Uuid
+  name      String
+  email     String
+  phone     String
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  account ClientAccount @relation(fields: [accountId], references: [id], onDelete: Restrict)
+
+  @@unique([accountId, id])
+  @@map("contacts")
+}
