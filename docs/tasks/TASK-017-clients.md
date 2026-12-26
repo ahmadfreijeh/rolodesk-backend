@@ -1,6 +1,6 @@
 # TASK-017: Client accounts and contacts
 
-- **Status:** To do
+- **Status:** QA
 - **Depends on:** TASK-011
 - **Sources:** [PRD 03](../prd/03-experts-clients-projects.md), [database.md](../engineering/database.md)
 
@@ -32,3 +32,36 @@ A project is ordered by a client account and has one main contact from that acco
 ## Open questions
 
 - None
+
+## QA
+
+- **Built:**
+  - `prisma/schema.prisma` (`ClientAccountType` enum, `ClientAccount`, `Contact` with unique `(account_id, id)`)
+  - `prisma/migrations/20261226061709_clients/migration.sql`
+  - `src/types/clients.types.ts`
+  - `src/repositories/clients.repository.ts`
+  - `src/services/clients.service.ts`
+  - `src/schemas/clients.schema.ts`
+  - `src/controllers/clients.controller.ts`
+  - `src/routes/clients.route.ts`
+  - `src/app.ts` (registers the clients router)
+  - `docs/api/openapi.json`
+- **Checks:** lint pass, typecheck pass, tests pass (existing suite; none added)
+- **Tests written:** None
+- **API file:** added `GET /clients`, the `Clients` tag, and the `ClientAccount` and `Contact` schemas. Other endpoints checked against `src/routes/` and the Zod schemas: no change needed.
+
+**Manual test steps**
+
+1. Setup: run `npx prisma migrate dev`. There is no client seeder yet (TASK-020), so add rows by hand, for example in `npx prisma studio` or SQL:
+   - account "Northwind Capital" (`fund`) with contacts "Jane Doe" and "Sam Lee"
+   - account "Acme Consulting" (`consulting`) with one contact
+   - account "Old Client" (`corporate`) with `deleted_at` set
+   - on Northwind, set `deleted_at` on "Sam Lee"
+2. Sign in as the seeded RA, PM and CO in turn (`POST /auth/login`), and call `GET /clients` with each token.
+3. Expect 200 with `{ items, page: 1, pageSize: 20, total: 2 }`: Acme Consulting then Northwind Capital (name A to Z), each with `id`, `name`, `type` and `contacts` (`id`, `name`, `email`, `phone`).
+4. Deleted rows: "Old Client" is not listed, and Northwind's contacts hold only "Jane Doe".
+5. Search: `GET /clients?q=north` (and `?q=NORTH`) returns only Northwind Capital, `total: 1`. `?q=` returns both accounts.
+6. Paging: `GET /clients?pageSize=1&page=2` returns Northwind Capital only, `total: 2`. `?pageSize=101` or `?page=0` returns 400 `ValidationError`.
+7. Admin: sign in as the seeded Admin and call `GET /clients`. Expect 403 `Forbidden`.
+8. No token: `GET /clients` without `Authorization` returns 401.
+9. Composite key: in SQL, `INSERT INTO contacts` with the same `(account_id, id)` as an existing contact fails, and the unique index `contacts_account_id_id_key` exists.
