@@ -2,9 +2,9 @@ import { Router } from 'express';
 import { getCompanies, postCompany } from '../controllers/companies.controller.js';
 import { requireAuth } from '../middleware/auth.js';
 import { requireRole } from '../middleware/require-role.js';
-import { ROLES } from '../types/roles.types.js';
 import { validateBody, validateQuery } from '../middleware/validate.js';
 import { addCompanyBody, listCompaniesQuery } from '../schemas/companies.schema.js';
+import { ROLES } from '../types/roles.types.js';
 
 export const companiesRouter = Router();
 

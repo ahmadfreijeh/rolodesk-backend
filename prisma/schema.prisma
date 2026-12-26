@@ -48,10 +48,10 @@ model Company {
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
 
-  // Created by hand with the pg_trgm extension in the companies_name_trgm
-  // migration. Declared here only so Prisma doesn't drop it.
   employments Employment[]
 
+  // Created by hand with the pg_trgm extension in the companies_name_trgm
+  // migration. Declared here only so Prisma doesn't drop it.
   @@index([name(ops: raw("gin_trgm_ops"))], type: Gin, map: "companies_name_trgm_idx")
   @@map("companies")
 }
