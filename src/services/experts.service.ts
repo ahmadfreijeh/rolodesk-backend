@@ -1,6 +1,5 @@
-import { NotFound, RuleBroken, ValidationError } from '../errors/index.js';
+import { NotFound, ValidationError } from '../errors/index.js';
 import { addOneYear, fromDateOnly, toDateOnly, todayUtc } from '../lib/dates.js';
-import { companyExists } from '../repositories/companies.repository.js';
 import {
   createEmployment,
   findActiveEmployment,
@@ -19,7 +18,6 @@ import {
   updateExpert,
 } from '../repositories/experts.repository.js';
 import { inTransaction } from '../repositories/prisma.js';
-import { countSectors } from '../repositories/sectors.repository.js';
 import type { Db } from '../types/db.types.js';
 import { COMPLIANCE_STATUSES } from '../types/experts.types.js';
 import type {
@@ -39,6 +37,8 @@ import type {
   UpdateExpertInput,
 } from '../types/experts.types.js';
 import type { Page } from '../types/paging.types.js';
+import { assertCompanyExists } from './companies.service.js';
+import { assertSectorsExist } from './sectors.service.js';
 
 export function toEmploymentView(role: EmploymentRecord): EmploymentView {
   return {
@@ -96,18 +96,6 @@ export async function listExperts({
     take: pageSize,
   });
   return { items: items.map(toExpertListItem), page, pageSize, total };
-}
-
-async function assertSectorsExist(ids: number[], db: Db): Promise<void> {
-  if ((await countSectors(ids, db)) !== ids.length) {
-    throw new RuleBroken('One or more sectors are not on the list');
-  }
-}
-
-async function assertCompanyExists(id: number): Promise<void> {
-  if (!(await companyExists(id))) {
-    throw new RuleBroken('The company is not on the list');
-  }
 }
 
 async function loadExpert(id: string, db?: Db): Promise<ExpertView> {
@@ -251,11 +239,12 @@ export function complianceView(fields: ComplianceFields, now: Date = new Date())
 
 // Only a CO calls this, and recording is the approval (PRD 01). The same write
 // clears expiring_soon so the badge goes away at once (database.md, Experts).
+// Returns the expert, so the new status shows straight away.
 export async function recordCompliance(
   expertId: string,
   { termsSignedAt, conflictCheckPassed }: RecordComplianceInput,
   recordedById: string,
-): Promise<void> {
+): Promise<ExpertView> {
   if (!(await isExpertActive(expertId))) {
     throw new NotFound('Expert not found');
   }
@@ -265,4 +254,5 @@ export async function recordCompliance(
     complianceRecordedById: recordedById,
     complianceRecordedAt: new Date(),
   });
+  return loadExpert(expertId);
 }

@@ -1,6 +1,7 @@
-import { Conflict } from '../errors/index.js';
+import { Conflict, RuleBroken } from '../errors/index.js';
 import { uniqueSlug } from '../lib/slug.js';
 import {
+  companyExists,
   createCompany,
   findCompanies,
   isCompanySlugTaken,
@@ -30,4 +31,11 @@ export async function addCompany({ name }: AddCompanyInput): Promise<CompanyView
     throw new Conflict('Another company was added with the same name at the same time. Try again.');
   }
   return company;
+}
+
+// Other modules call this to check a company ID before using it.
+export async function assertCompanyExists(id: number): Promise<void> {
+  if (!(await companyExists(id))) {
+    throw new RuleBroken('The company is not on the list');
+  }
 }
