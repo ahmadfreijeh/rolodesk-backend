@@ -459,7 +459,7 @@
             "bearerAuth": []
           }
         ],
-        "description": "Roles: RA, PM. The slug is made from the name; if it is taken, \"-2\", \"-3\" and so on is added. Companies cannot be edited or removed in version 1.",
+        "description": "Roles: RA. The slug is made from the name; if it is taken, \"-2\", \"-3\" and so on is added. Companies cannot be edited or removed in version 1.",
         "requestBody": {
           "required": true,
           "content": {
@@ -762,7 +762,7 @@
             "bearerAuth": []
           }
         ],
-        "description": "Roles: RA, PM. Compliance fields and expiringSoon cannot be set here and are ignored if sent.",
+        "description": "Roles: RA. Compliance fields and expiringSoon cannot be set here and are ignored if sent.",
         "requestBody": {
           "required": true,
           "content": {
@@ -1091,7 +1091,7 @@
             "bearerAuth": []
           }
         ],
-        "description": "Roles: RA, PM. Every field is optional. sectorIds replaces the list: dropped links are soft deleted. hourlyRate and currency must be sent together. No delete route for experts.",
+        "description": "Roles: RA. Every field is optional. sectorIds replaces the list: dropped links are soft deleted. hourlyRate and currency must be sent together. No delete route for experts.",
         "requestBody": {
           "required": true,
           "content": {
@@ -1471,7 +1471,7 @@
             "bearerAuth": []
           }
         ],
-        "description": "Roles: RA, PM.",
+        "description": "Roles: RA.",
         "requestBody": {
           "required": true,
           "content": {
@@ -1648,7 +1648,7 @@
             "bearerAuth": []
           }
         ],
-        "description": "Roles: RA, PM. Every field is optional. endDate: null makes the role current again. The dates are checked against the stored ones when only one is sent.",
+        "description": "Roles: RA. Every field is optional. endDate: null makes the role current again. The dates are checked against the stored ones when only one is sent.",
         "requestBody": {
           "required": true,
           "content": {
@@ -1671,7 +1671,7 @@
                     "type": "string",
                     "format": "date",
                     "nullable": true,
-                    "description": "Null or missing means current. On or after startDate."
+                    "description": "Null makes the role current again. Missing leaves it unchanged. On or after startDate."
                   }
                 }
               },
@@ -1800,7 +1800,7 @@
             "bearerAuth": []
           }
         ],
-        "description": "Roles: RA, PM. Soft deletes the role (sets deleted_at). It no longer shows or matches searches.",
+        "description": "Roles: RA. Soft deletes the role (sets deleted_at). It no longer shows or matches searches.",
         "responses": {
           "204": {
             "description": "Removed",
@@ -1886,7 +1886,7 @@
             "bearerAuth": []
           }
         ],
-        "description": "Roles: RA, PM, CO. Paged. Sorted by name A to Z, then id. `q` matches the account name partially and in any case. Deleted accounts and deleted contacts are left out. No create, edit or delete routes yet.",
+        "description": "Roles: RA, PM. Paged. Sorted by name A to Z, then id. `q` matches the account name partially and in any case. Deleted accounts and deleted contacts are left out. No create, edit or delete routes yet.",
         "parameters": [
           {
             "name": "q",
@@ -2033,7 +2033,7 @@
             "bearerAuth": []
           }
         ],
-        "description": "Roles: RA, PM, CO. Paged. Newest first, then id. `status` narrows the list. Deleted projects are left out.",
+        "description": "Roles: RA, PM. Paged. Newest first, then id. `status` narrows the list. Deleted projects are left out. Each project carries creditsUsed and overBudget (TASK-026).",
         "parameters": [
           {
             "name": "status",
@@ -2120,6 +2120,8 @@
                       },
                       "brief": "Battery supply chain in Europe: 5 calls with former procurement heads.",
                       "callBudgetCredits": 12.5,
+                      "creditsUsed": 0,
+                      "overBudget": false,
                       "status": "Open",
                       "restrictedCompanies": [
                         {
@@ -2198,7 +2200,7 @@
             "bearerAuth": []
           }
         ],
-        "description": "Roles: RA, PM, CO. The project with its account, main contact, owner, restricted companies and pipeline.",
+        "description": "Roles: RA, PM. The project with its account, main contact, owner, restricted companies and pipeline. Each project carries creditsUsed and overBudget (TASK-026).",
         "parameters": [
           {
             "name": "id",
@@ -2242,6 +2244,8 @@
                   },
                   "brief": "Battery supply chain in Europe: 5 calls with former procurement heads.",
                   "callBudgetCredits": 12.5,
+                  "creditsUsed": 0,
+                  "overBudget": false,
                   "status": "Open",
                   "restrictedCompanies": [
                     {
@@ -2262,7 +2266,8 @@
                       },
                       "stage": "Sourced",
                       "reason": null,
-                      "movedAt": "2026-12-26T11:00:00.000Z"
+                      "movedAt": "2026-12-26T11:00:00.000Z",
+                      "call": null
                     }
                   ]
                 }
@@ -2399,7 +2404,8 @@
                   },
                   "stage": "Sourced",
                   "reason": null,
-                  "movedAt": "2026-12-26T11:00:00.000Z"
+                  "movedAt": "2026-12-26T11:00:00.000Z",
+                  "call": null
                 }
               }
             }
@@ -2514,7 +2520,7 @@
             "bearerAuth": []
           }
         ],
-        "description": "Roles: RA. Moves the entry one stage forward by hand (Sourced → Screened → Proposed → Selected), or to Rejected or Withdrawn from any other stage with a reason. Scheduled and Completed are set by calls. Rejected and Withdrawn are final. Into Proposed, the expert's compliance must be complete and they must not currently work at one of the project's restricted companies. The project must be Open. Nothing is logged yet: the audit row comes with the logs table (TASK-018).",
+        "description": "Roles: RA. Moves the entry one stage forward by hand (Sourced → Screened → Proposed → Selected), or to Rejected or Withdrawn from any other stage with a reason. Scheduled and Completed are set by calls. Rejected and Withdrawn are final. Into Proposed, the expert's compliance must be complete and they must not currently work at one of the project's restricted companies. The project must be Open. Moving to Rejected or Withdrawn while the entry's call is Scheduled makes the call Void (no fee, no credits, no longer counted against the budget). A Completed call is not touched. Nothing is logged yet: the audit row comes with the logs table (TASK-018).",
         "parameters": [
           {
             "name": "id",
@@ -2601,7 +2607,8 @@
                   },
                   "stage": "Rejected",
                   "reason": "Not a fit for the brief",
-                  "movedAt": "2026-12-26T12:00:00.000Z"
+                  "movedAt": "2026-12-26T12:00:00.000Z",
+                  "call": null
                 }
               }
             }
@@ -2677,6 +2684,369 @@
                   "error": {
                     "code": "RuleBroken",
                     "message": "The expert can only move forward one stage at a time: from Sourced to Screened",
+                    "requestId": "9b1c…"
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          }
+        }
+      }
+    },
+    "/projects/{id}/pipeline-entries/{entryId}/call": {
+      "post": {
+        "tags": ["Projects"],
+        "summary": "Book a call",
+        "operationId": "bookCall",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "description": "Roles: RA. Books the one call for an expert at Selected on an Open project, and moves the expert to Scheduled. The budget check adds the credits of Completed calls, the planned credits of Scheduled calls and the new call's planned credits (each length rounded up to the next 15 minutes, minimum 30; 1 credit per hour). Void calls are left out. A booking over the budget is blocked: the budget override isn't built yet. Nothing is logged yet: the audit row comes with the logs table (TASK-018).",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "entryId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["startsAt", "plannedMinutes"],
+                "properties": {
+                  "startsAt": {
+                    "type": "string",
+                    "format": "date-time",
+                    "description": "UTC, ISO 8601 with Z, e.g. 2027-01-05T14:00:00Z. Must be in the future."
+                  },
+                  "plannedMinutes": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 480
+                  }
+                }
+              },
+              "example": {
+                "startsAt": "2027-01-05T14:00:00Z",
+                "plannedMinutes": 45
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The booked call",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/XRequestId"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Call"
+                },
+                "example": {
+                  "id": "c3f8a2d1-7b4e-4c9a-9d36-2e1f8b4c0a57",
+                  "status": "Scheduled",
+                  "startsAt": "2027-01-05T14:00:00.000Z",
+                  "plannedMinutes": 45,
+                  "actualMinutes": null,
+                  "billableMinutes": null,
+                  "credits": null,
+                  "fee": null,
+                  "bookedBy": {
+                    "id": "a7d2e9c4-1b5f-4e8a-9c63-4f0b2d8e1a95",
+                    "name": "Riley RA"
+                  },
+                  "completedBy": null,
+                  "completedAt": null
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "400: an id is not a UUID, startsAt is not a UTC timestamp or is not in the future, or plannedMinutes is not a whole number from 1 to 480",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "ValidationError",
+                    "message": "Invalid input",
+                    "requestId": "9b1c…",
+                    "issues": [
+                      {
+                        "path": "startsAt",
+                        "message": "The start must be in the future"
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "401: no or bad token, or deleted user",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "Unauthorized",
+                    "message": "Not signed in",
+                    "requestId": "9b1c…"
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "description": "404: no such project (\"Project not found\"), or no such entry on this project (\"Pipeline entry not found\")",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "NotFound",
+                    "message": "Pipeline entry not found",
+                    "requestId": "9b1c…"
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "409: the expert already has a call on this project",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "Conflict",
+                    "message": "The expert already has a call on this project",
+                    "requestId": "9b1c…"
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "422: the project is closed, the expert is not at Selected, or the call would take the project over its call budget",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "RuleBroken",
+                    "message": "This call would take the project over its call budget: 10.5 of 10 credits",
+                    "requestId": "9b1c…"
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          }
+        }
+      }
+    },
+    "/projects/{id}/pipeline-entries/{entryId}/call/complete": {
+      "patch": {
+        "tags": ["Projects"],
+        "summary": "Complete a call",
+        "operationId": "completeCall",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "description": "Roles: RA. Completes the entry's Scheduled call on an Open project with its real length, and moves the expert to Completed. Billable time is the length rounded up to the next 15 minutes, minimum 30. Credits are 1 per billable hour. The fee is the expert's current hourly rate × billable hours, rounded half up to the currency's decimals. The rate and currency are saved on the call, so later rate changes don't change it. A completed call is final. Nothing is logged yet: the audit row comes with the logs table (TASK-018).",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "entryId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["actualMinutes"],
+                "properties": {
+                  "actualMinutes": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 480
+                  }
+                }
+              },
+              "example": {
+                "actualMinutes": 37
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The completed call",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/XRequestId"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Call"
+                },
+                "example": {
+                  "id": "c3f8a2d1-7b4e-4c9a-9d36-2e1f8b4c0a57",
+                  "status": "Completed",
+                  "startsAt": "2027-01-05T14:00:00.000Z",
+                  "plannedMinutes": 45,
+                  "actualMinutes": 37,
+                  "billableMinutes": 45,
+                  "credits": 0.75,
+                  "fee": {
+                    "amount": 225,
+                    "currency": "EUR"
+                  },
+                  "bookedBy": {
+                    "id": "a7d2e9c4-1b5f-4e8a-9c63-4f0b2d8e1a95",
+                    "name": "Riley RA"
+                  },
+                  "completedBy": {
+                    "id": "a7d2e9c4-1b5f-4e8a-9c63-4f0b2d8e1a95",
+                    "name": "Riley RA"
+                  },
+                  "completedAt": "2027-01-05T15:00:00.000Z"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "400: an id is not a UUID, or actualMinutes is not a whole number from 1 to 480",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "ValidationError",
+                    "message": "Invalid input",
+                    "requestId": "9b1c…",
+                    "issues": [
+                      {
+                        "path": "actualMinutes",
+                        "message": "Too big: expected number to be <=480"
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "401: no or bad token, or deleted user",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "Unauthorized",
+                    "message": "Not signed in",
+                    "requestId": "9b1c…"
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "description": "404: no such project (\"Project not found\"), no such entry on this project (\"Pipeline entry not found\"), the entry has no call (\"Call not found\"), or the expert was deleted (\"Expert not found\")",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "NotFound",
+                    "message": "Call not found",
+                    "requestId": "9b1c…"
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "422: the project is closed, the call is already completed (final), or the call is not Scheduled (e.g. Void)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "RuleBroken",
+                    "message": "The call is already completed, which is final",
                     "requestId": "9b1c…"
                   }
                 }
@@ -2832,7 +3202,7 @@
           },
           "expiringSoon": {
             "type": "boolean",
-            "description": "The Expiring soon badge. Set by the daily job when compliance is complete but ends within 30 days (PRD 05). Cleared when a CO records compliance."
+            "description": "The Expiring soon badge. Set by the daily job (06:00 UTC) when compliance is complete but ends within 30 days (PRD 05). Cleared when a CO records compliance, or by the next daily run once the expert is no longer in the 30-day window (for example, compliance has expired)."
           }
         }
       },
@@ -3021,6 +3391,8 @@
           "owner",
           "brief",
           "callBudgetCredits",
+          "creditsUsed",
+          "overBudget",
           "status",
           "restrictedCompanies",
           "createdAt",
@@ -3073,6 +3445,14 @@
             "minimum": 0,
             "description": "Up to 2 decimals, such as 12.5."
           },
+          "creditsUsed": {
+            "type": "number",
+            "description": "Credits of Completed calls (actual length) plus planned credits of Scheduled calls. Void calls are left out."
+          },
+          "overBudget": {
+            "type": "boolean",
+            "description": "True when creditsUsed is more than callBudgetCredits, for example when a completed call ran long."
+          },
           "status": {
             "type": "string",
             "enum": ["Open", "Closed"],
@@ -3097,7 +3477,7 @@
       },
       "PipelineEntry": {
         "type": "object",
-        "required": ["id", "expert", "stage", "reason", "movedAt"],
+        "required": ["id", "expert", "stage", "reason", "movedAt", "call"],
         "properties": {
           "id": {
             "type": "string",
@@ -3143,6 +3523,17 @@
             "type": "string",
             "format": "date-time",
             "description": "When the entry last changed stage."
+          },
+          "call": {
+            "description": "The entry's call, or null if none is booked.",
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Call"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         }
       },
@@ -3165,6 +3556,106 @@
             }
           }
         ]
+      },
+      "Call": {
+        "type": "object",
+        "required": [
+          "id",
+          "status",
+          "startsAt",
+          "plannedMinutes",
+          "actualMinutes",
+          "billableMinutes",
+          "credits",
+          "fee",
+          "bookedBy",
+          "completedBy",
+          "completedAt"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "status": {
+            "type": "string",
+            "enum": ["PendingOverride", "Scheduled", "Completed", "Void"],
+            "description": "PendingOverride comes with the budget override, which isn't built yet."
+          },
+          "startsAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "UTC. The frontend shows it in the user's time zone."
+          },
+          "plannedMinutes": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 480
+          },
+          "actualMinutes": {
+            "type": "integer",
+            "nullable": true,
+            "description": "Set when the call is completed."
+          },
+          "billableMinutes": {
+            "type": "integer",
+            "nullable": true,
+            "description": "Set when the call is completed."
+          },
+          "credits": {
+            "type": "number",
+            "nullable": true,
+            "description": "Set when the call is completed."
+          },
+          "fee": {
+            "type": "object",
+            "nullable": true,
+            "required": ["amount", "currency"],
+            "properties": {
+              "amount": {
+                "type": "number"
+              },
+              "currency": {
+                "type": "string",
+                "minLength": 3,
+                "maxLength": 3
+              }
+            },
+            "description": "The expert fee, in the expert's currency. Set when the call is completed."
+          },
+          "bookedBy": {
+            "type": "object",
+            "required": ["id", "name"],
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "name": {
+                "type": "string"
+              }
+            }
+          },
+          "completedBy": {
+            "type": "object",
+            "required": ["id", "name"],
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "name": {
+                "type": "string"
+              }
+            },
+            "nullable": true
+          },
+          "completedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          }
+        }
       }
     },
     "responses": {

@@ -1,4 +1,13 @@
 import { Conflict, NotFound, RuleBroken } from '../errors/index.js';
+import { billableMinutes, creditsFor, feeFor } from '../lib/billing.js';
+import {
+  createCall,
+  hasCall,
+  sumCreditsByProject,
+  sumProjectCredits,
+  updateCallCompletion,
+  voidCall,
+} from '../repositories/calls.repository.js';
 import {
   createPipelineEntry,
   findPipelineEntries,
@@ -7,10 +16,15 @@ import {
   updatePipelineEntryStage,
 } from '../repositories/pipeline-entries.repository.js';
 import { inTransaction } from '../repositories/prisma.js';
-import { findActiveProject, findProjects } from '../repositories/projects.repository.js';
+import {
+  findActiveProject,
+  findProjects,
+  lockActiveProject,
+} from '../repositories/projects.repository.js';
 import type { Db } from '../types/db.types.js';
 import type { Page } from '../types/paging.types.js';
 import {
+  CALL_STATUSES,
   FINAL_STAGES,
   MANUAL_STAGE_ORDER,
   PIPELINE_STAGES,
@@ -18,6 +32,10 @@ import {
 } from '../types/projects.types.js';
 import type {
   AddPipelineEntryInput,
+  BookCallInput,
+  CallRecord,
+  CompleteCallInput,
+  CallView,
   ListProjectsQuery,
   MoveStageInput,
   PipelineEntryRecord,
@@ -29,16 +47,25 @@ import type {
   ProjectView,
 } from '../types/projects.types.js';
 import { COMPLIANCE_STATUSES } from '../types/experts.types.js';
-import { assertExpertActive, complianceStatus, currentCompanyIds } from './experts.service.js';
+import {
+  assertExpertActive,
+  complianceStatus,
+  currentCompanyIds,
+  getExpertRate,
+} from './experts.service.js';
 
-export function toProjectView(project: ProjectRecord): ProjectView {
+// creditsUsed comes from the calls (TASK-026): see sumCreditsByProject.
+export function toProjectView(project: ProjectRecord, creditsUsed: number): ProjectView {
+  const callBudgetCredits = project.callBudgetCredits.toNumber();
   return {
     id: project.id,
     account: project.account,
     mainContact: project.mainContact,
     owner: project.owner,
     brief: project.brief,
-    callBudgetCredits: project.callBudgetCredits.toNumber(),
+    callBudgetCredits,
+    creditsUsed,
+    overBudget: creditsUsed > callBudgetCredits,
     status: project.status,
     restrictedCompanies: project.restrictedCompanies.map((link) => link.company),
     createdAt: project.createdAt,
@@ -63,7 +90,13 @@ export async function listProjects({
     skip: (page - 1) * pageSize,
     take: pageSize,
   });
-  return { items: items.map(toProjectView), page, pageSize, total };
+  const credits = await sumCreditsByProject(items.map((project) => project.id));
+  return {
+    items: items.map((project) => toProjectView(project, credits.get(project.id) ?? 0)),
+    page,
+    pageSize,
+    total,
+  };
 }
 
 async function loadProject(id: string, db?: Db): Promise<ProjectRecord> {
@@ -72,6 +105,25 @@ async function loadProject(id: string, db?: Db): Promise<ProjectRecord> {
     throw new NotFound('Project not found');
   }
   return project;
+}
+
+export function toCallView(call: CallRecord): CallView {
+  return {
+    id: call.id,
+    status: call.status,
+    startsAt: call.startsAt,
+    plannedMinutes: call.plannedMinutes,
+    actualMinutes: call.actualMinutes,
+    billableMinutes: call.billableMinutes,
+    credits: call.credits?.toNumber() ?? null,
+    fee:
+      call.feeAmount && call.currencySnapshot
+        ? { amount: call.feeAmount.toNumber(), currency: call.currencySnapshot }
+        : null,
+    bookedBy: call.bookedBy,
+    completedBy: call.completedBy,
+    completedAt: call.completedAt,
+  };
 }
 
 export function toPipelineEntryView(entry: PipelineEntryRecord): PipelineEntryView {
@@ -85,6 +137,7 @@ export function toPipelineEntryView(entry: PipelineEntryRecord): PipelineEntryVi
     stage: entry.stage,
     reason: entry.reason,
     movedAt: entry.updatedAt,
+    call: entry.call ? toCallView(entry.call) : null,
   };
 }
 
@@ -92,8 +145,11 @@ export function toPipelineEntryView(entry: PipelineEntryRecord): PipelineEntryVi
 // the logs table exists (TASK-018).
 export async function getProject(id: string): Promise<ProjectDetailsView> {
   const project = await loadProject(id);
-  const entries = await findPipelineEntries(id);
-  return { ...toProjectView(project), pipeline: entries.map(toPipelineEntryView) };
+  const [entries, creditsUsed] = await Promise.all([
+    findPipelineEntries(id),
+    sumProjectCredits(id),
+  ]);
+  return { ...toProjectView(project, creditsUsed), pipeline: entries.map(toPipelineEntryView) };
 }
 
 // An expert who works now (a role with no end date) at one of the project's
@@ -172,7 +228,9 @@ function assertMoveAllowed(from: PipelineStage, to: PipelineStage): void {
 // Only RAs move experts. The entry row is locked for the whole transaction, so
 // two moves of the same entry can't both pass the checks. Into Proposed, the
 // expert's compliance must be complete and the restricted company check runs
-// again. The log row is left out until TASK-018 is built.
+// again. Moving to Rejected or Withdrawn while a call is Scheduled makes the
+// call Void in the same transaction (PRD 04). A Completed call is final and
+// isn't touched. The log row is left out until TASK-018 is built.
 export async function moveStage(
   projectId: string,
   entryId: string,
@@ -195,11 +253,130 @@ export async function moveStage(
       }
       await assertNoRestrictedEmployer(project, entry.expertId, db);
     }
+    if (FINAL_STAGES.includes(stage) && entry.call?.status === CALL_STATUSES.scheduled) {
+      await voidCall(entry.call.id, db);
+    }
     const updated = await updatePipelineEntryStage(
       entryId,
       { stage, reason: reason ?? null, updatedById: userId },
       db,
     );
     return toPipelineEntryView(updated);
+  });
+}
+
+// Only RAs book calls, for an expert at Selected on an Open project, one call
+// per entry (PRD 04). The project row is locked, then the entry row, for the
+// whole transaction, so two bookings can't both fit under the budget. A booking
+// over the budget is blocked: the override (Pending override) isn't built yet.
+// Booking moves the expert to Scheduled. The log row is left out until
+// TASK-018 is built.
+export async function bookCall(
+  projectId: string,
+  entryId: string,
+  { startsAt, plannedMinutes }: BookCallInput,
+  userId: string,
+): Promise<CallView> {
+  return inTransaction(async (db) => {
+    const project = await lockActiveProject(projectId, db);
+    if (!project) {
+      throw new NotFound('Project not found');
+    }
+    const entry = await lockPipelineEntry(entryId, projectId, db);
+    if (!entry) {
+      throw new NotFound('Pipeline entry not found');
+    }
+    assertProjectOpen(project);
+    // Checked before the stage: once booked, the entry is at Scheduled.
+    if (await hasCall(entryId, db)) {
+      throw new Conflict('The expert already has a call on this project');
+    }
+    if (entry.stage !== PIPELINE_STAGES.selected) {
+      throw new RuleBroken(
+        `A call can only be booked for a Selected expert. The expert is ${entry.stage}`,
+      );
+    }
+    const used = await sumProjectCredits(projectId, db);
+    const total = used + creditsFor(billableMinutes(plannedMinutes));
+    const budget = project.callBudgetCredits.toNumber();
+    if (total > budget) {
+      throw new RuleBroken(
+        `This call would take the project over its call budget: ${total} of ${budget} credits`,
+      );
+    }
+    const call = await createCall(
+      {
+        pipelineEntryId: entryId,
+        startsAt,
+        plannedMinutes,
+        status: CALL_STATUSES.scheduled,
+        bookedById: userId,
+      },
+      db,
+    );
+    if (!call) {
+      throw new Conflict('The expert already has a call on this project');
+    }
+    await updatePipelineEntryStage(
+      entryId,
+      { stage: PIPELINE_STAGES.scheduled, reason: null, updatedById: userId },
+      db,
+    );
+    return toCallView(call);
+  });
+}
+
+// Only RAs complete calls, on an Open project (PRD 04). The entry row is locked
+// for the whole transaction, so the call can't be completed twice. The expert's
+// rate at this moment is saved on the call, with the billable time, the fee
+// (rounded half up to the currency) and the credits, so later rate changes
+// don't change it. A completed call is final. Completing moves the expert to
+// Completed. The log row is left out until TASK-018 is built.
+export async function completeCall(
+  projectId: string,
+  entryId: string,
+  { actualMinutes }: CompleteCallInput,
+  userId: string,
+): Promise<CallView> {
+  return inTransaction(async (db) => {
+    const project = await loadProject(projectId, db);
+    const entry = await lockPipelineEntry(entryId, projectId, db);
+    if (!entry) {
+      throw new NotFound('Pipeline entry not found');
+    }
+    assertProjectOpen(project);
+    const { call } = entry;
+    if (!call) {
+      throw new NotFound('Call not found');
+    }
+    if (call.status === CALL_STATUSES.completed) {
+      throw new RuleBroken('The call is already completed, which is final');
+    }
+    if (call.status !== CALL_STATUSES.scheduled) {
+      throw new RuleBroken(`Only a Scheduled call can be completed. The call is ${call.status}`);
+    }
+    const { hourlyRate, currency } = await getExpertRate(entry.expertId, db);
+    const billable = billableMinutes(actualMinutes);
+    const completed = await updateCallCompletion(
+      call.id,
+      {
+        status: CALL_STATUSES.completed,
+        actualMinutes,
+        billableMinutes: billable,
+        rateSnapshot: hourlyRate,
+        currencySnapshot: currency,
+        feeAmount: feeFor(hourlyRate, billable, currency),
+        credits: creditsFor(billable),
+        completedById: userId,
+        completedAt: new Date(),
+      },
+      db,
+    );
+    await updatePipelineEntryStage(
+      entryId,
+      { stage: PIPELINE_STAGES.completed, reason: null, updatedById: userId },
+      db,
+    );
+    return toCallView(completed);
   });
 }

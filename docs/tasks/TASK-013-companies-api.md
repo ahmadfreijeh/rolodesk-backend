@@ -6,11 +6,11 @@
 
 ## What
 
-`GET /sectors` lists every sector. `GET /companies` returns a paged, searchable list of companies. `POST /companies` lets RAs and PMs add a company.
+`GET /sectors` lists every sector. `GET /companies` returns a paged, searchable list of companies. `POST /companies` lets RAs add a company.
 
 ## Why
 
-Users pick companies and sectors from the list (PRD 03). When an employer isn't on the list, RAs and PMs add it.
+Users pick companies and sectors from the list (PRD 03). When an employer isn't on the list, RAs add it.
 
 ## How
 
@@ -20,7 +20,7 @@ Users pick companies and sectors from the list (PRD 03). When an employer isn't 
   - `GET /sectors` isn't paged: the list is short and fixed.
   - `GET /companies?q=acme` matches the company name, partially and in any case (`ILIKE '%acme%'`).
   - A `pg_trgm` index on `companies.name`, in a hand-written migration step.
-- **Add:** `POST /companies` uses `requireRole('RA', 'PM')`. Body: `name`.
+- **Add:** `POST /companies` uses `requireRole('RA')`. Body: `name`.
   - The service creates the company with a slug from the slug helper (TASK-012).
   - Returns 201 with the company.
   - No edit or delete: companies can't be changed in version 1.
@@ -28,7 +28,7 @@ Users pick companies and sectors from the list (PRD 03). When an employer isn't 
   - An RA adds "Acme Motors" and gets the slug `acme-motors`. A second "Acme Motors" gets `acme-motors-2`.
   - `GET /companies?q=acm` finds Acme Motors.
   - `GET /companies?pageSize=101` returns 400.
-  - An Admin gets 403 on the reads. A CO gets 403 on `POST`.
+  - An Admin gets 403 on the reads. A PM or CO gets 403 on `POST`.
 
 ## Decisions
 
@@ -72,7 +72,7 @@ Users pick companies and sectors from the list (PRD 03). When an employer isn't 
 1. Setup: run `npx prisma migrate dev` and `npm run seed`, and note the printed passwords. Sign in with `POST /auth/login` as `ra@`, `pm@`, `co@` and `admin@rolodesk.local` to get each token.
 2. As RA, `POST /companies` with `{ "name": "Acme Motors" }`. Expected: 201 with `{ id, name: "Acme Motors", slug: "acme-motors" }`.
 3. As RA, send the same request again. Expected: 201 with `slug: "acme-motors-2"`.
-4. As PM, `POST /companies` with `{ "name": "Globex" }`. Expected: 201.
+4. As PM, `POST /companies` with `{ "name": "Globex" }`. Expected: 403 `Forbidden`.
 5. As CO, `GET /companies?q=acm`. Expected: 200 with both Acme Motors rows, and `page: 1`, `pageSize: 20`, `total: 2`.
 6. `GET /companies?q=ACM` gives the same result, so the search ignores case.
 7. `GET /companies?pageSize=101`. Expected: 400 `ValidationError` with an issue on `pageSize`. `?page=0` also gives 400.

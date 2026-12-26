@@ -8,7 +8,7 @@ Implementation tasks, in build order. Each one solves one problem and says what,
 | [TASK-002](done/TASK-002-prisma-setup.md) | Prisma connection to Postgres | Done | TASK-001 |
 | [TASK-003](done/TASK-003-express-app.md) | Express app: logging, errors and health check | Done | TASK-001 |
 | [TASK-004](done/TASK-004-tests-ci.md) | Tests and CI | Done | TASK-002, TASK-003 |
-| [TASK-005](TASK-005-bullmq-worker.md) | BullMQ worker process | To do | TASK-002, TASK-003 |
+| [TASK-005](TASK-005-bullmq-worker.md) | BullMQ worker and daily compliance job | QA | TASK-002, TASK-003, TASK-015 |
 | [TASK-006](done/TASK-006-auth-tables.md) | Roles and users tables | Done | TASK-002 |
 | [TASK-007](done/TASK-007-seeder.md) | Seeder for roles and one account per role | Done | TASK-006 |
 | [TASK-008](done/TASK-008-sign-in.md) | Sign-in | Done | TASK-007 |
@@ -26,3 +26,7 @@ Implementation tasks, in build order. Each one solves one problem and says what,
 | [TASK-020](TASK-020-demo-seeders.md) | Demo data: 10 experts, clients and projects | QA | TASK-015, TASK-017, TASK-019 |
 | [TASK-021](TASK-021-pipeline.md) | Add an expert to a project and show the pipeline | QA | TASK-014, TASK-019 |
 | [TASK-022](TASK-022-stage-moves.md) | Move an expert through the pipeline | QA | TASK-015, TASK-021 |
+| [TASK-023](TASK-023-book-call.md) | Book a call | QA | TASK-021, TASK-022 |
+| [TASK-024](TASK-024-complete-call.md) | Complete a call | QA | TASK-023 |
+| [TASK-025](TASK-025-void-call.md) | Void a booked call when the expert leaves the project | QA | TASK-023 |
+| [TASK-026](TASK-026-budget-use.md) | Show credits used and over budget on projects | QA | TASK-024 |

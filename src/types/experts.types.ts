@@ -119,6 +119,18 @@ export interface ComplianceRecord extends ComplianceFields {
   expiringSoon: boolean;
 }
 
+// What the daily job reads for each expert it checks (TASK-005).
+export interface ExpiryCandidate extends ComplianceRecord {
+  id: string;
+}
+
+// An expert the daily job flagged. expiresOn is 'YYYY-MM-DD', the first day
+// their compliance is no longer complete.
+export interface ExpiringExpert {
+  expertId: string;
+  expiresOn: string;
+}
+
 export interface ComplianceData {
   termsSignedAt: Date;
   conflictCheckPassed: boolean;
@@ -164,4 +176,10 @@ export interface ExpertSeedData extends Required<ExpertProfileData> {
   conflictCheckPassed: boolean | null;
   complianceRecordedById: string | null;
   complianceRecordedAt: Date | null;
+}
+
+// The expert's rate as a completed call snapshots it (TASK-024).
+export interface ExpertRate {
+  hourlyRate: Prisma.Decimal;
+  currency: string;
 }

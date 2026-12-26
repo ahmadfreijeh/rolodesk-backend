@@ -61,6 +61,9 @@ The daily compliance job (PRD 05) isn't a request, so it skips the route, valida
 
 The BullMQ worker runs in its own process (`src/worker.ts`, `npm run worker`), apart from the API (T004).
 
+- Each run sets `expiring_soon` on experts whose compliance is complete but expires within 30 days, and clears it from everyone else.
+- A failed run is tried 3 times in total, waiting 1 minute, then 2. After that, the next run is the next day.
+
 ## Layers
 
 ### Route
@@ -87,7 +90,7 @@ The BullMQ worker runs in its own process (`src/worker.ts`, `npm run worker`), a
 
 - **Compliance:** an expert can be Proposed only if terms were signed in the last 12 months and the conflict check passed.
 - **Restricted companies:** an expert who currently works at one can't be Sourced or Proposed.
-- **Budget:** a call can't be booked if it takes the project over budget, unless the owning PM recorded an override (saved as a log row, see [database.md](database.md)).
+- **Budget:** a call that takes the project over budget is saved as Pending override until the owning PM approves or rejects it (saved on the call, see [database.md](database.md)). Until the override is built, such a booking is blocked.
 - **Audit:** every pipeline status change writes a row to `logs` (see [database.md](database.md)).
 - **Ownership:** only the owning PM can edit a project, override its budget, or mark paid and charged. The route's role check only knows the role, so the service loads the project and checks the owner.
 

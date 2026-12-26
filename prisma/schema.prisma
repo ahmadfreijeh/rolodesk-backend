@@ -38,6 +38,9 @@ model User {
   ownedProjects          Project[]
   createdPipelineEntries PipelineEntry[] @relation("PipelineEntryCreatedBy")
   updatedPipelineEntries PipelineEntry[] @relation("PipelineEntryUpdatedBy")
+  bookedCalls            Call[]          @relation("CallBookedBy")
+  completedCalls         Call[]          @relation("CallCompletedBy")
+  overriddenCalls        Call[]          @relation("CallOverrideBy")
 
   @@map("users")
 }
@@ -265,7 +268,55 @@ model PipelineEntry {
   expert    Expert  @relation(fields: [expertId], references: [id], onDelete: Restrict)
   createdBy User    @relation("PipelineEntryCreatedBy", fields: [createdById], references: [id], onDelete: Restrict)
   updatedBy User    @relation("PipelineEntryUpdatedBy", fields: [updatedById], references: [id], onDelete: Restrict)
+  call      Call?
 
   @@unique([projectId, expertId])
   @@map("pipeline_entries")
+}
+
+enum CallStatus {
+  PendingOverride @map("Pending override")
+  Scheduled
+  Completed
+  Void
+
+  @@map("call_status")
+}
+
+// A call between an expert and the client, for one pipeline entry (PRD 04). The
+// unique key on pipeline_entry_id backs up "one call per expert per project".
+// Calls are never deleted, so there is no deleted_at (T007). The amounts are
+// set when the call is completed (TASK-024). Pending override, the override
+// columns and the paid / charged markers aren't used yet (database.md). CHECKs
+// on planned_minutes > 0 and actual_minutes > 0 are added by hand in the calls
+// migration.
+model Call {
+  id               String     @id @default(uuid()) @db.Uuid
+  pipelineEntryId  String     @unique @map("pipeline_entry_id") @db.Uuid
+  startsAt         DateTime   @map("starts_at") @db.Timestamptz(6)
+  plannedMinutes   Int        @map("planned_minutes")
+  actualMinutes    Int?       @map("actual_minutes")
+  billableMinutes  Int?       @map("billable_minutes")
+  status           CallStatus
+  rateSnapshot     Decimal?   @map("rate_snapshot") @db.Decimal(15, 3)
+  currencySnapshot String?    @map("currency_snapshot") @db.Char(3)
+  feeAmount        Decimal?   @map("fee_amount") @db.Decimal(15, 3)
+  credits          Decimal?   @db.Decimal(10, 2)
+  expertPaid       Boolean    @default(false) @map("expert_paid")
+  clientCharged    Boolean    @default(false) @map("client_charged")
+  bookedById       String     @map("booked_by_id") @db.Uuid
+  completedById    String?    @map("completed_by_id") @db.Uuid
+  completedAt      DateTime?  @map("completed_at") @db.Timestamptz(6)
+  overrideById     String?    @map("override_by_id") @db.Uuid
+  overrideReason   String?    @map("override_reason")
+  overrideAt       DateTime?  @map("override_at") @db.Timestamptz(6)
+  createdAt        DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt        DateTime   @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  pipelineEntry PipelineEntry @relation(fields: [pipelineEntryId], references: [id], onDelete: Restrict)
+  bookedBy      User          @relation("CallBookedBy", fields: [bookedById], references: [id], onDelete: Restrict)
+  completedBy   User?         @relation("CallCompletedBy", fields: [completedById], references: [id], onDelete: Restrict)
+  overrideBy    User?         @relation("CallOverrideBy", fields: [overrideById], references: [id], onDelete: Restrict)
+
+  @@map("calls")
 }

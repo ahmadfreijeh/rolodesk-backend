@@ -17,7 +17,7 @@ A project is ordered by a client account and has one main contact from that acco
 - **Tables:**
   - `client_accounts`: `id` uuid, `name`, `type` (a Postgres enum: consulting, fund, corporate), `deleted_at`, timestamps.
   - `contacts`: `id` uuid, `account_id` FK → `client_accounts`, `name`, `email`, `phone`, `deleted_at`, timestamps. Add a unique key on `(account_id, id)` so the composite foreign key in TASK-019 can point at it (database.md, Rules the database enforces).
-- **Route:** `GET /clients` with `requireRole('RA', 'PM', 'CO')`. Paged, `?q` is a partial name match. Each item has its contacts (ID, name, email, phone).
+- **Route:** `GET /clients` with `requireRole('RA', 'PM')`. Paged, `?q` is a partial name match. Each item has its contacts (ID, name, email, phone).
 - No create, edit or delete routes for now.
 - **Done when:**
   - `GET /clients` lists accounts with their contacts, and `?q` narrows it.
@@ -57,7 +57,7 @@ A project is ordered by a client account and has one main contact from that acco
    - account "Acme Consulting" (`consulting`) with one contact
    - account "Old Client" (`corporate`) with `deleted_at` set
    - on Northwind, set `deleted_at` on "Sam Lee"
-2. Sign in as the seeded RA, PM and CO in turn (`POST /auth/login`), and call `GET /clients` with each token.
+2. Sign in as the seeded RA and PM in turn (`POST /auth/login`), and call `GET /clients` with each token. As the seeded CO, the same call gives 403.
 3. Expect 200 with `{ items, page: 1, pageSize: 20, total: 2 }`: Acme Consulting then Northwind Capital (name A to Z), each with `id`, `name`, `type` and `contacts` (`id`, `name`, `email`, `phone`).
 4. Deleted rows: "Old Client" is not listed, and Northwind's contacts hold only "Jane Doe".
 5. Search: `GET /clients?q=north` (and `?q=NORTH`) returns only Northwind Capital, `total: 1`. `?q=` returns both accounts.

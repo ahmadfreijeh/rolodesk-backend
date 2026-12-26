@@ -2,7 +2,9 @@ import { Router } from 'express';
 import {
   getProjectById,
   getProjects,
+  patchCallComplete,
   patchPipelineEntryStage,
+  postCall,
   postPipelineEntry,
 } from '../controllers/projects.controller.js';
 import { requireAuth } from '../middleware/auth.js';
@@ -10,6 +12,8 @@ import { requireRole } from '../middleware/require-role.js';
 import { validateBody, validateParams, validateQuery } from '../middleware/validate.js';
 import {
   addPipelineEntryBody,
+  bookCallBody,
+  completeCallBody,
   listProjectsQuery,
   moveStageBody,
   pipelineEntryParams,
@@ -19,7 +23,8 @@ import { ROLES } from '../types/roles.types.js';
 
 export const projectsRouter = Router();
 
-const viewers = requireRole(ROLES.RA, ROLES.PM, ROLES.CO);
+// COs have no project access (PRD 01).
+const viewers = requireRole(ROLES.RA, ROLES.PM);
 
 // No create or delete route: projects come from the seeder for now (TASK-020).
 projectsRouter.get(
@@ -55,4 +60,22 @@ projectsRouter.patch(
   validateParams(pipelineEntryParams),
   validateBody(moveStageBody),
   patchPipelineEntryStage,
+);
+// Only RAs book calls (PRD 04). Booking moves the expert to Scheduled.
+projectsRouter.post(
+  '/projects/:id/pipeline-entries/:entryId/call',
+  requireAuth,
+  requireRole(ROLES.RA),
+  validateParams(pipelineEntryParams),
+  validateBody(bookCallBody),
+  postCall,
+);
+// Only RAs complete calls (PRD 04). Completing moves the expert to Completed.
+projectsRouter.patch(
+  '/projects/:id/pipeline-entries/:entryId/call/complete',
+  requireAuth,
+  requireRole(ROLES.RA),
+  validateParams(pipelineEntryParams),
+  validateBody(completeCallBody),
+  patchCallComplete,
 );

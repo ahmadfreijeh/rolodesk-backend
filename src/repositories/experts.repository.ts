@@ -3,8 +3,10 @@ import type { Db } from '../types/db.types.js';
 import type {
   ComplianceData,
   ExpertProfileData,
+  ExpertRate,
   ExpertRecord,
   ExpertSeedData,
+  ExpiryCandidate,
   FindExpertsInput,
 } from '../types/experts.types.js';
 import { prisma } from './prisma.js';
@@ -91,6 +93,41 @@ export async function setExpertCompliance(
   await db.expert.update({ where: { id }, data: { ...data, expiringSoon: false } });
 }
 
+// The experts the daily job has to look at: those with a passed check and a
+// terms date, and those who still have the badge.
+export function findExpiryCandidates(db: Db = prisma): Promise<ExpiryCandidate[]> {
+  return db.expert.findMany({
+    where: {
+      deletedAt: null,
+      OR: [{ conflictCheckPassed: true, termsSignedAt: { not: null } }, { expiringSoon: true }],
+    },
+    select: { id: true, termsSignedAt: true, conflictCheckPassed: true, expiringSoon: true },
+    orderBy: { id: 'asc' },
+  });
+}
+
+// Sets the badge only if compliance is still as it was read, so one a CO has
+// just renewed isn't flagged. Returns whether the badge was set.
+export async function setExpiringSoon(
+  { id, termsSignedAt, conflictCheckPassed }: ExpiryCandidate,
+  db: Db = prisma,
+): Promise<boolean> {
+  const { count } = await db.expert.updateMany({
+    where: { id, termsSignedAt, conflictCheckPassed, deletedAt: null },
+    data: { expiringSoon: true },
+  });
+  return count > 0;
+}
+
+export async function clearExpiringSoon(ids: string[], db: Db = prisma): Promise<void> {
+  if (ids.length > 0) {
+    await db.expert.updateMany({
+      where: { id: { in: ids }, deletedAt: null },
+      data: { expiringSoon: false },
+    });
+  }
+}
+
 // One page of experts, by name A to Z, and the total. name and company match
 // partially and in any case; company matches any non-deleted role, current or
 // past; sector is a slug. Deleted experts, roles and sector links never match.
@@ -140,4 +177,12 @@ export async function upsertExpertSectorById(
 ): Promise<void> {
   const data = { expertId, sectorId };
   await db.expertSector.upsert({ where: { id }, create: { id, ...data }, update: data });
+}
+
+// The non-deleted expert's current rate and currency, or null.
+export function findActiveExpertRate(id: string, db: Db = prisma): Promise<ExpertRate | null> {
+  return db.expert.findFirst({
+    where: { id, deletedAt: null },
+    select: { hourlyRate: true, currency: true },
+  });
 }

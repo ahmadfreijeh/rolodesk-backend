@@ -24,7 +24,7 @@ PRD 02: experts move forward one stage at a time, and RAs move them by hand up t
   - **Into Proposed:** compliance is complete (TASK-015), and the restricted company check passes again (TASK-021). Each failure throws `RuleBroken` with its own message.
   - **Rejected or Withdrawn:** allowed from any other stage.
   - It updates `stage`, `reason` (for Rejected and Withdrawn) and `updated_by_id`, and writes a log row: `action = 'pipeline.stage'`, `before = { stage }` and `after = { stage, reason }`.
-- Voiding a booked call comes with calls (PRD 04), not here.
+- Voiding a booked call comes with calls (PRD 04, TASK-025), not here.
 - **Done when:**
   - Sourced → Screened → Proposed → Selected works for a compliant expert, with one log row per move, and the history in `GET /projects/:id` shows each move in order.
   - Sourced → Proposed, Screened → Sourced and Selected → Scheduled each return 422.

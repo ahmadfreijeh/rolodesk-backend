@@ -199,3 +199,39 @@ An honest, dated diary of how this project is being built with AI.
 
 **Suggestions I turned down**
 - None
+
+## 2026-12-26: Calls: plan, book, complete, void and budget use (TASK-023 to TASK-026)
+
+**Time spent:** Under 1 hour
+
+**How we split the work**
+- With `/task-plan`, the AI read the PRDs, database.md, architecture.md and the pipeline tasks, then asked me about the open points in rounds. I answered, cut the scope (no budget override, no paid/charged markers) and confirmed the plan. The AI wrote TASK-023 to TASK-026 and updated PRD 04, database.md, architecture.md, T007 and TASK-022.
+- With `/implement-task`, the AI built each task bottom-up on a new branch, updated the API spec, ran the checks and did a live check on the local database. I picked the task, the branch and the answers to the gaps it found.
+- Mistakes the AI caught and fixed along the way: in TASK-023 it first checked the stage before "already has a call", so a second booking would have given 422 instead of 409. Its JSON rewrite of the API spec dropped the Prettier layout until it ran Prettier. A first SQL setup command and a rate edit (currency missing) failed in the live checks and were redone.
+- At my request, the task-tester agent wrote 110 tests for TASK-023 to TASK-025, then the TASK-026 tests. TASK-026 changed the budget sum to one query, which broke two of the earlier tests. I had the tester rewrite them, and the suite ended at 160 passing tests.
+- The AI committed in grouped commits (my name only) and pushed `feature/call-implemenation` twice. The first `/ai-log` attempt was interrupted.
+
+**Main prompts**
+- `/task-plan` "the call feature extension for the project implementation per entity".
+- "Let's skip budget override implementation for now and focus on call implementation."
+- "Yes, write the tasks and update the docs."
+- `/implement-task` TASK-023, TASK-024, TASK-025 and TASK-026.
+- A check that the fee, billable time, credits and currency rules match what I described.
+- "Run test for call tasks", then "commit in grouped commits and push" (twice).
+
+**What I decided**
+- Call routes and code live under the pipeline entry in the projects files, not in a calls module.
+- The API takes and returns call times in UTC. The frontend shows them in the user's time zone.
+- Calls show on each pipeline entry in the project details. There's no separate calls list.
+- A closed project blocks completing a call too, not just booking (PRD 04, open question 3).
+- `startsAt` must be in the future. Planned and actual lengths are 1 to 480 minutes.
+- Booking doesn't check compliance or restricted companies again.
+- The budget override, when built, works on the call: an over-budget booking is saved as Pending override, and the owning PM approves or rejects it, with who, why and when saved on the call. For now an over-budget booking is just blocked.
+- Voiding a call is its own task. The projects list and details both show `creditsUsed` and `overBudget`.
+- Completing a call for a deleted expert returns 404 for now. Later, deleting an expert should be blocked while they have a booked call.
+- Fees are rounded half up.
+- Deferred, not rejected: the budget override and its open points (rebooking after Void, whether Pending calls count, the PM decision route), and the paid/charged markers ("amounts are enough" for now).
+- Tests skipped while building each task, then written for all four tasks afterwards by the task-tester agent.
+
+**Suggestions I turned down**
+- Storing the budget override as columns on the pipeline entry: an override is about one booking, so it belongs on the call.

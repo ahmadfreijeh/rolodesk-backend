@@ -1,5 +1,5 @@
 import { NotFound, ValidationError } from '../errors/index.js';
-import { addOneYear, fromDateOnly, toDateOnly, todayUtc } from '../lib/dates.js';
+import { addDays, addOneYear, fromDateOnly, toDateOnly, todayUtc } from '../lib/dates.js';
 import {
   createEmployment,
   findActiveEmployment,
@@ -9,12 +9,16 @@ import {
 } from '../repositories/employments.repository.js';
 import {
   addExpertSectors,
+  clearExpiringSoon,
   createExpert,
   findActiveExpert,
+  findActiveExpertRate,
   findActiveSectorIds,
   findExperts,
+  findExpiryCandidates,
   isExpertActive,
   setExpertCompliance,
+  setExpiringSoon,
   softDeleteExpertSectors,
   updateExpert,
 } from '../repositories/experts.repository.js';
@@ -23,6 +27,7 @@ import type { Db } from '../types/db.types.js';
 import { COMPLIANCE_STATUSES } from '../types/experts.types.js';
 import type {
   ComplianceFields,
+  ExpertRate,
   ComplianceRecord,
   ComplianceStatus,
   ComplianceView,
@@ -33,6 +38,7 @@ import type {
   ExpertListItem,
   ExpertRecord,
   ExpertView,
+  ExpiringExpert,
   ListExpertsQuery,
   RecordComplianceInput,
   UpdateEmploymentInput,
@@ -41,6 +47,8 @@ import type {
 import type { Page } from '../types/paging.types.js';
 import { assertCompanyExists } from './companies.service.js';
 import { assertSectorsExist } from './sectors.service.js';
+
+const EXPIRING_SOON_DAYS = 30;
 
 export function toEmploymentView(role: EmploymentRecord): EmploymentView {
   return {
@@ -159,6 +167,16 @@ export async function assertExpertActive(id: string, db?: Db): Promise<void> {
   }
 }
 
+// The expert's current rate, which a completed call snapshots (TASK-024). A
+// deleted expert's call can't be completed for now.
+export async function getExpertRate(id: string, db?: Db): Promise<ExpertRate> {
+  const rate = await findActiveExpertRate(id, db);
+  if (!rate) {
+    throw new NotFound('Expert not found');
+  }
+  return rate;
+}
+
 // The companies the expert works at now (roles with no end date). The
 // restricted company check on the pipeline reads this.
 export function currentCompanyIds(expertId: string, db?: Db): Promise<number[]> {
@@ -265,4 +283,29 @@ export async function recordCompliance(
     complianceRecordedAt: new Date(),
   });
   return loadExpert(expertId);
+}
+
+// The daily job calls this (PRD 05). Flags every expert whose compliance is
+// complete today and expires within 30 days, and clears the badge from everyone
+// else. Returns all flagged experts, including those who already had the badge.
+export async function flagExpiringCompliance(now: Date = new Date()): Promise<ExpiringExpert[]> {
+  const lastDay = addDays(todayUtc(now), EXPIRING_SOON_DAYS);
+  const flagged: ExpiringExpert[] = [];
+  const toClear: string[] = [];
+  for (const expert of await findExpiryCandidates()) {
+    const expiresOn = expert.termsSignedAt && addOneYear(toDateOnly(expert.termsSignedAt));
+    if (
+      expiresOn &&
+      expiresOn <= lastDay &&
+      complianceStatus(expert, now) === COMPLIANCE_STATUSES.complete
+    ) {
+      if (expert.expiringSoon || (await setExpiringSoon(expert))) {
+        flagged.push({ expertId: expert.id, expiresOn });
+      }
+    } else if (expert.expiringSoon) {
+      toClear.push(expert.id);
+    }
+  }
+  await clearExpiringSoon(toClear);
+  return flagged;
 }

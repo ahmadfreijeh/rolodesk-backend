@@ -15,11 +15,11 @@ companiesRouter.get(
   validateQuery(listCompaniesQuery),
   getCompanies,
 );
-// Add only: companies can't be edited or removed in version 1 (PRD 03).
+// Only RAs add companies (PRD 01). Add only: companies can't be edited or removed in version 1 (PRD 03).
 companiesRouter.post(
   '/companies',
   requireAuth,
-  requireRole(ROLES.RA, ROLES.PM),
+  requireRole(ROLES.RA),
   validateBody(addCompanyBody),
   postCompany,
 );

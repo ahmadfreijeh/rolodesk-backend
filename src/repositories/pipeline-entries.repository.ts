@@ -5,11 +5,13 @@ import type {
   PipelineEntryRecord,
   PipelineEntryStageData,
 } from '../types/projects.types.js';
+import { CALL_INCLUDE } from './calls.repository.js';
 import { prisma } from './prisma.js';
 
-// The expert's name and the fields compliance is worked out from.
+// The expert's name, the fields compliance is worked out from, and the call.
 const ENTRY_INCLUDE = {
   expert: { select: { id: true, name: true, termsSignedAt: true, conflictCheckPassed: true } },
+  call: { include: CALL_INCLUDE },
 } satisfies Prisma.PipelineEntryInclude;
 
 // Every entry on the project, in the order they were added. Entries are never
