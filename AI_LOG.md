@@ -173,3 +173,29 @@ An honest, dated diary of how this project is being built with AI.
 - Running the task-tester agent for the three tasks: I test by hand first.
 - Separate `compliance.*` files: compliance is small and belongs to the expert.
 - `count() > 0` for existence checks: not best practice; a find is clearer.
+
+## 2026-12-26: Clients, branch review, PR and CLAUDE.md (TASK-017)
+
+**Time spent:** Under 30 min
+
+**How we split the work**
+- TASK-017 (clients) was built before this session: not recorded.
+- The AI committed the TASK-017 work in three grouped commits (tables, API, docs) and pushed the branch. The push also sent an older docs commit that hadn't been pushed yet.
+- With `/review-branch`, the AI read every changed line from TASK-006 to TASK-017 against the docs and TDRs. It found five problems and asked about two open points. I chose a fix for each one, and the AI made them, added a fixed-clock compliance test (33 tests pass), then committed in three grouped commits and pushed.
+- With `/finalize`, the AI opened PR #2 and waited for CI, which passed. It didn't merge.
+- With `/init`, the AI wrote `CLAUDE.md` from the docs, code and my saved preferences. Then it committed and pushed it.
+
+**Main prompts**
+- "Commit in grouped commits", then "push it".
+- `/review-branch`, then "commit in grouped commits and push".
+- `/finalize`.
+- "Create the claude md file", then "commit it and push".
+
+**What I decided**
+- A module uses another module only through its service, so the experts service checks companies and sectors through their services.
+- When a service checks a date pair, it still gives 400 `ValidationError`, so it matches the Zod check.
+- Fix all the other review findings: the compliance controller calls one service, add the TASK-015 fixed-clock test, move the misplaced schema comment, and put the `ROLES` import last in routes.
+- Commits carry only my name, with no Claude attribution.
+
+**Suggestions I turned down**
+- None
