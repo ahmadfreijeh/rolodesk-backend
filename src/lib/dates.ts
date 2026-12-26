@@ -14,6 +14,12 @@ export function todayUtc(now: Date = new Date()): string {
   return toDateOnly(now);
 }
 
+export function addDays(text: string, days: number): string {
+  const date = fromDateOnly(text);
+  date.setUTCDate(date.getUTCDate() + days);
+  return toDateOnly(date);
+}
+
 // The same day one year later. 29 February rolls over to 1 March.
 export function addOneYear(text: string): string {
   const date = fromDateOnly(text);

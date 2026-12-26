@@ -10,14 +10,14 @@ Who can do what follows PRD 01. Records are never removed for good. Deleting one
 
 - Companies and sectors come from a list loaded from the old CRM. Until the import is built, a seeder loads a starter list.
 - Users pick from that list.
-- RAs and PMs can add a company that isn't on the list.
+- Only RAs can add a company that isn't on the list.
 - Other names for a company (such as "Acme" for Acme Motors) are left out for now. They may come back with the import.
 - Nobody can edit or remove companies, or add, edit or remove sectors, in version 1.
 - Importing from the old CRM gets its own PRD later.
 
 ## Experts
 
-**Who:** RAs and PMs create and edit experts. COs handle compliance. RAs, PMs and COs can view experts.
+**Who:** RAs create and edit experts. COs handle compliance. RAs, PMs and COs can view experts.
 
 **Profile**
 - Name, email, phone, country, short bio.
@@ -27,7 +27,7 @@ Who can do what follows PRD 01. Records are never removed for good. Deleting one
 **Employment history**
 - A list of roles. Each role has a company (picked from the list), a job title, a start date and an end date.
 - A role with no end date is current. A role with an end date is past.
-- RAs and PMs can add, edit and remove roles.
+- Only RAs can add, edit and remove roles.
 - The current roles are used for the restricted company check in PRD 02.
 
 **Compliance**
@@ -45,14 +45,14 @@ Who can do what follows PRD 01. Records are never removed for good. Deleting one
 
 ## Clients
 
-**Who:** PMs create and edit client accounts and contacts. RAs, PMs and COs can view them.
+**Who:** PMs create and edit client accounts and contacts. RAs and PMs can view them.
 
 - **Account:** the client firm: a name and a type (consulting, fund or corporate).
 - **Contacts:** the people at that account: name, email and phone. Contacts don't sign in.
 
 ## Projects
 
-**Who:** a PM creates the project and becomes its owner. Only the owning PM can edit it. RAs, PMs and COs can view all projects.
+**Who:** a PM creates the project and becomes its owner. Only the owning PM can edit it. RAs and PMs can view all projects.
 
 **Details**
 - Client account and one main contact from that account.

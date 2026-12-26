@@ -18,7 +18,7 @@ Every pipeline belongs to a project, which holds the brief, the restricted compa
   - `projects`: `id` uuid, `account_id` FK, `main_contact_id`, `owner_id` FK → `users`, `brief`, `call_budget_credits` numeric(10,2), `status` (enum Open, Closed, default Open), `deleted_at`, timestamps. A composite FK `(account_id, main_contact_id) → contacts(account_id, id)`. `CHECK (call_budget_credits >= 0)`.
   - `project_restricted_companies`: `id` uuid, `project_id` FK, `company_id` FK, `deleted_at`, timestamps. A partial unique index on `(project_id, company_id) WHERE deleted_at IS NULL`.
 - **Routes:**
-  - `GET /projects` (paged, optional `?status`) and `GET /projects/:id`: `requireRole('RA', 'PM', 'CO')`. An unknown project throws `NotFound` (404).
+  - `GET /projects` (paged, optional `?status`) and `GET /projects/:id`: `requireRole('RA', 'PM')`. An unknown project throws `NotFound` (404).
   - `PATCH /projects/:id` (removed for now, see Decisions): `requireRole('PM')`. Body, every field optional: `mainContactId`, `brief`, `restrictedCompanyIds`, `callBudgetCredits` (up to 2 decimals) and `status` (`Open` or `Closed`). The service throws `Forbidden` (403) if the user isn't the owner.
 - **Details:** `GET /projects/:id` returns the project with its account, main contact, owner and restricted companies. TASK-021 adds the pipeline to it.
 - **Update rules,** in one transaction:
@@ -71,6 +71,6 @@ Every pipeline belongs to a project, which holds the brief, the restricted compa
 **Manual test steps**
 
 1. Setup: run `npx prisma migrate dev` and `npm run seed` (it adds 10 demo projects, 3 of them Closed). Note the printed passwords and sign in as `pm@`, `ra@` and `co@` (`POST /auth/login`).
-2. `GET /projects` as RA, PM and CO: 200, the projects are listed. `GET /projects?status=Closed` lists only the 3 closed ones. `?status=Foo` returns 400.
+2. `GET /projects` as RA and PM: 200, the projects are listed. As CO: 403. `GET /projects?status=Closed` lists only the 3 closed ones. `?status=Foo` returns 400.
 3. `GET /projects/<id>`: 200 with `account`, `mainContact`, `owner` and `restrictedCompanies`. `GET /projects/<random uuid>`: 404 "Project not found". `GET /projects/abc`: 400.
 4. `PATCH /projects/<id>` as any role: 404 (the route is removed for now).

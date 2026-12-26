@@ -459,7 +459,7 @@
             "bearerAuth": []
           }
         ],
-        "description": "Roles: RA, PM. The slug is made from the name; if it is taken, \"-2\", \"-3\" and so on is added. Companies cannot be edited or removed in version 1.",
+        "description": "Roles: RA. The slug is made from the name; if it is taken, \"-2\", \"-3\" and so on is added. Companies cannot be edited or removed in version 1.",
         "requestBody": {
           "required": true,
           "content": {
@@ -762,7 +762,7 @@
             "bearerAuth": []
           }
         ],
-        "description": "Roles: RA, PM. Compliance fields and expiringSoon cannot be set here and are ignored if sent.",
+        "description": "Roles: RA. Compliance fields and expiringSoon cannot be set here and are ignored if sent.",
         "requestBody": {
           "required": true,
           "content": {
@@ -1091,7 +1091,7 @@
             "bearerAuth": []
           }
         ],
-        "description": "Roles: RA, PM. Every field is optional. sectorIds replaces the list: dropped links are soft deleted. hourlyRate and currency must be sent together. No delete route for experts.",
+        "description": "Roles: RA. Every field is optional. sectorIds replaces the list: dropped links are soft deleted. hourlyRate and currency must be sent together. No delete route for experts.",
         "requestBody": {
           "required": true,
           "content": {
@@ -1471,7 +1471,7 @@
             "bearerAuth": []
           }
         ],
-        "description": "Roles: RA, PM.",
+        "description": "Roles: RA.",
         "requestBody": {
           "required": true,
           "content": {
@@ -1648,7 +1648,7 @@
             "bearerAuth": []
           }
         ],
-        "description": "Roles: RA, PM. Every field is optional. endDate: null makes the role current again. The dates are checked against the stored ones when only one is sent.",
+        "description": "Roles: RA. Every field is optional. endDate: null makes the role current again. The dates are checked against the stored ones when only one is sent.",
         "requestBody": {
           "required": true,
           "content": {
@@ -1671,7 +1671,7 @@
                     "type": "string",
                     "format": "date",
                     "nullable": true,
-                    "description": "Null or missing means current. On or after startDate."
+                    "description": "Null makes the role current again. Missing leaves it unchanged. On or after startDate."
                   }
                 }
               },
@@ -1800,7 +1800,7 @@
             "bearerAuth": []
           }
         ],
-        "description": "Roles: RA, PM. Soft deletes the role (sets deleted_at). It no longer shows or matches searches.",
+        "description": "Roles: RA. Soft deletes the role (sets deleted_at). It no longer shows or matches searches.",
         "responses": {
           "204": {
             "description": "Removed",
@@ -1886,7 +1886,7 @@
             "bearerAuth": []
           }
         ],
-        "description": "Roles: RA, PM, CO. Paged. Sorted by name A to Z, then id. `q` matches the account name partially and in any case. Deleted accounts and deleted contacts are left out. No create, edit or delete routes yet.",
+        "description": "Roles: RA, PM. Paged. Sorted by name A to Z, then id. `q` matches the account name partially and in any case. Deleted accounts and deleted contacts are left out. No create, edit or delete routes yet.",
         "parameters": [
           {
             "name": "q",
@@ -2033,7 +2033,7 @@
             "bearerAuth": []
           }
         ],
-        "description": "Roles: RA, PM, CO. Paged. Newest first, then id. `status` narrows the list. Deleted projects are left out. Each project carries creditsUsed and overBudget (TASK-026).",
+        "description": "Roles: RA, PM. Paged. Newest first, then id. `status` narrows the list. Deleted projects are left out. Each project carries creditsUsed and overBudget (TASK-026).",
         "parameters": [
           {
             "name": "status",
@@ -2200,7 +2200,7 @@
             "bearerAuth": []
           }
         ],
-        "description": "Roles: RA, PM, CO. The project with its account, main contact, owner, restricted companies and pipeline. Each project carries creditsUsed and overBudget (TASK-026).",
+        "description": "Roles: RA, PM. The project with its account, main contact, owner, restricted companies and pipeline. Each project carries creditsUsed and overBudget (TASK-026).",
         "parameters": [
           {
             "name": "id",
@@ -3202,7 +3202,7 @@
           },
           "expiringSoon": {
             "type": "boolean",
-            "description": "The Expiring soon badge. Set by the daily job when compliance is complete but ends within 30 days (PRD 05). Cleared when a CO records compliance."
+            "description": "The Expiring soon badge. Set by the daily job (06:00 UTC) when compliance is complete but ends within 30 days (PRD 05). Cleared when a CO records compliance, or by the next daily run once the expert is no longer in the 30-day window (for example, compliance has expired)."
           }
         }
       },

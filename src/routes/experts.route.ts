@@ -27,7 +27,8 @@ import { ROLES } from '../types/roles.types.js';
 export const expertsRouter = Router();
 
 const viewers = requireRole(ROLES.RA, ROLES.PM, ROLES.CO);
-const editors = requireRole(ROLES.RA, ROLES.PM);
+// Only RAs create and edit experts and their roles (PRD 01).
+const editors = requireRole(ROLES.RA);
 
 expertsRouter.get('/experts', requireAuth, viewers, validateQuery(listExpertsQuery), getExperts);
 // No delete route for experts in this phase (PRD 03).

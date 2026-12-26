@@ -2,12 +2,13 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-Backend for the Rolodesk CRM: Node 22 (ESM), TypeScript, Express 5, Postgres with Prisma, Zod, Pino, Vitest and Supertest. BullMQ with Redis is planned for the daily compliance job (`src/worker.ts`, not built yet).
+Backend for the Rolodesk CRM: Node 22 (ESM), TypeScript, Express 5, Postgres with Prisma, Zod, Pino, Vitest and Supertest. BullMQ with Redis runs the daily compliance job in its own process (`src/worker.ts`, jobs in `src/jobs/`).
 
 ## Commands
 
 ```bash
 npm run dev                 # tsx watch, loads .env via --env-file
+npm run worker              # background jobs (BullMQ), needs Redis
 npm run lint                # eslint + prettier --check
 npm run format              # prettier --write
 npm run typecheck           # tsc --noEmit (covers src/ only; prisma/ is not checked)

@@ -61,6 +61,9 @@ The daily compliance job (PRD 05) isn't a request, so it skips the route, valida
 
 The BullMQ worker runs in its own process (`src/worker.ts`, `npm run worker`), apart from the API (T004).
 
+- Each run sets `expiring_soon` on experts whose compliance is complete but expires within 30 days, and clears it from everyone else.
+- A failed run is tried 3 times in total, waiting 1 minute, then 2. After that, the next run is the next day.
+
 ## Layers
 
 ### Route
