@@ -1,12 +1,16 @@
 import type { Request, Response } from 'express';
 import {
   addPipelineEntry,
+  bookCall,
+  completeCall,
   getProject,
   listProjects,
   moveStage,
 } from '../services/projects.service.js';
 import type {
   AddPipelineEntryInput,
+  BookCallInput,
+  CompleteCallInput,
   ListProjectsQuery,
   MoveStageInput,
   PipelineEntryParams,
@@ -33,4 +37,18 @@ export async function postPipelineEntry(req: Request, res: Response): Promise<vo
 export async function patchPipelineEntryStage(req: Request, res: Response): Promise<void> {
   const { id, entryId } = req.params as PipelineEntryParams;
   res.status(200).json(await moveStage(id, entryId, req.body as MoveStageInput, req.user!.id));
+}
+
+// requireAuth runs first, so req.user is always set here.
+export async function postCall(req: Request, res: Response): Promise<void> {
+  const { id, entryId } = req.params as PipelineEntryParams;
+  res.status(201).json(await bookCall(id, entryId, req.body as BookCallInput, req.user!.id));
+}
+
+// requireAuth runs first, so req.user is always set here.
+export async function patchCallComplete(req: Request, res: Response): Promise<void> {
+  const { id, entryId } = req.params as PipelineEntryParams;
+  res
+    .status(200)
+    .json(await completeCall(id, entryId, req.body as CompleteCallInput, req.user!.id));
 }

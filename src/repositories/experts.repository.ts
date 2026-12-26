@@ -3,6 +3,7 @@ import type { Db } from '../types/db.types.js';
 import type {
   ComplianceData,
   ExpertProfileData,
+  ExpertRate,
   ExpertRecord,
   ExpertSeedData,
   FindExpertsInput,
@@ -140,4 +141,12 @@ export async function upsertExpertSectorById(
 ): Promise<void> {
   const data = { expertId, sectorId };
   await db.expertSector.upsert({ where: { id }, create: { id, ...data }, update: data });
+}
+
+// The non-deleted expert's current rate and currency, or null.
+export function findActiveExpertRate(id: string, db: Db = prisma): Promise<ExpertRate | null> {
+  return db.expert.findFirst({
+    where: { id, deletedAt: null },
+    select: { hourlyRate: true, currency: true },
+  });
 }

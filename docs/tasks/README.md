@@ -26,3 +26,7 @@ Implementation tasks, in build order. Each one solves one problem and says what,
 | [TASK-020](TASK-020-demo-seeders.md) | Demo data: 10 experts, clients and projects | QA | TASK-015, TASK-017, TASK-019 |
 | [TASK-021](TASK-021-pipeline.md) | Add an expert to a project and show the pipeline | QA | TASK-014, TASK-019 |
 | [TASK-022](TASK-022-stage-moves.md) | Move an expert through the pipeline | QA | TASK-015, TASK-021 |
+| [TASK-023](TASK-023-book-call.md) | Book a call | QA | TASK-021, TASK-022 |
+| [TASK-024](TASK-024-complete-call.md) | Complete a call | QA | TASK-023 |
+| [TASK-025](TASK-025-void-call.md) | Void a booked call when the expert leaves the project | QA | TASK-023 |
+| [TASK-026](TASK-026-budget-use.md) | Show credits used and over budget on projects | To do | TASK-024 |

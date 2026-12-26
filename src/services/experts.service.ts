@@ -11,6 +11,7 @@ import {
   addExpertSectors,
   createExpert,
   findActiveExpert,
+  findActiveExpertRate,
   findActiveSectorIds,
   findExperts,
   isExpertActive,
@@ -23,6 +24,7 @@ import type { Db } from '../types/db.types.js';
 import { COMPLIANCE_STATUSES } from '../types/experts.types.js';
 import type {
   ComplianceFields,
+  ExpertRate,
   ComplianceRecord,
   ComplianceStatus,
   ComplianceView,
@@ -157,6 +159,16 @@ export async function assertExpertActive(id: string, db?: Db): Promise<void> {
   if (!(await isExpertActive(id, db))) {
     throw new NotFound('Expert not found');
   }
+}
+
+// The expert's current rate, which a completed call snapshots (TASK-024). A
+// deleted expert's call can't be completed for now.
+export async function getExpertRate(id: string, db?: Db): Promise<ExpertRate> {
+  const rate = await findActiveExpertRate(id, db);
+  if (!rate) {
+    throw new NotFound('Expert not found');
+  }
+  return rate;
 }
 
 // The companies the expert works at now (roles with no end date). The

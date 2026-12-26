@@ -39,6 +39,20 @@ export function findActiveProject(id: string, db: Db = prisma): Promise<ProjectR
   return db.project.findFirst({ where: { id, deletedAt: null }, include: PROJECT_INCLUDE });
 }
 
+// Locks the project row until the transaction ends (SELECT ... FOR UPDATE), so
+// two bookings on the same project run one after the other and can't both pass
+// the budget check, then reads it. Returns null if there is no such project.
+export async function lockActiveProject(id: string, db: Db): Promise<ProjectRecord | null> {
+  const rows = await db.$queryRaw<{ id: string }[]>`
+    SELECT id FROM projects
+    WHERE id = ${id}::uuid AND deleted_at IS NULL
+    FOR UPDATE`;
+  if (rows.length === 0) {
+    return null;
+  }
+  return findActiveProject(id, db);
+}
+
 // Seeders only (TASK-020): writes the project with a fixed ID, so a re-run
 // updates it instead of adding another.
 export async function upsertProjectById(

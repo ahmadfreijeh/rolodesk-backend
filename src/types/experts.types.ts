@@ -165,3 +165,9 @@ export interface ExpertSeedData extends Required<ExpertProfileData> {
   complianceRecordedById: string | null;
   complianceRecordedAt: Date | null;
 }
+
+// The expert's rate as a completed call snapshots it (TASK-024).
+export interface ExpertRate {
+  hourlyRate: Prisma.Decimal;
+  currency: string;
+}

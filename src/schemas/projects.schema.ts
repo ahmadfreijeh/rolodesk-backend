@@ -39,3 +39,19 @@ export const moveStageBody = z
       });
     }
   });
+
+// Call times are UTC timestamps (ISO 8601 with Z): the frontend shows them in
+// the user's time zone. The start must be in the future, and the planned
+// length is 1 to 480 minutes (TASK-023).
+export const bookCallBody = z.object({
+  startsAt: z.iso
+    .datetime()
+    .transform((value) => new Date(value))
+    .refine((date) => date.getTime() > Date.now(), { message: 'The start must be in the future' }),
+  plannedMinutes: z.number().int().min(1).max(480),
+});
+
+// The real length of the call, 1 to 480 minutes (TASK-024).
+export const completeCallBody = z.object({
+  actualMinutes: z.number().int().min(1).max(480),
+});
