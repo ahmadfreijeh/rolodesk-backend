@@ -1,42 +1,14 @@
 import type { Prisma } from '@prisma/client';
 import type { z } from 'zod';
 import type {
-  createEmploymentBody,
-  createExpertBody,
-  employmentParams,
   expertParams,
   listExpertsQuery,
   recordComplianceBody,
-  updateEmploymentBody,
-  updateExpertBody,
 } from '../schemas/experts.schema.js';
 import type { CompanyView } from './companies.types.js';
 import type { SectorView } from './sectors.types.js';
 
 export type ExpertParams = z.infer<typeof expertParams>;
-export type EmploymentParams = z.infer<typeof employmentParams>;
-export type CreateExpertInput = z.infer<typeof createExpertBody>;
-export type UpdateExpertInput = z.infer<typeof updateExpertBody>;
-export type CreateEmploymentInput = z.infer<typeof createEmploymentBody>;
-export type UpdateEmploymentInput = z.infer<typeof updateEmploymentBody>;
-
-// The profile columns RAs and PMs can write.
-export interface ExpertProfileData {
-  name?: string;
-  email?: string;
-  phone?: string;
-  country?: string;
-  bio?: string;
-  hourlyRate?: number;
-  currency?: string;
-}
-
-export interface EmploymentData {
-  companyId?: number;
-  jobTitle?: string;
-  startDate?: Date;
-  endDate?: Date | null;
-}
 
 // A role as the API returns it. Dates are 'YYYY-MM-DD'.
 export interface EmploymentView {
@@ -55,6 +27,7 @@ export interface ExpertView {
   email: string;
   phone: string;
   country: string;
+  timeZone: string | null;
   bio: string;
   hourlyRate: number;
   currency: string;
@@ -93,6 +66,7 @@ export interface ExpertListItem {
   id: string;
   name: string;
   country: string;
+  timeZone: string | null;
   sectors: SectorView[];
   currentRoles: EmploymentView[];
   compliance: ComplianceView;
@@ -124,6 +98,16 @@ export interface ExpiryCandidate extends ComplianceRecord {
   id: string;
 }
 
+export const EXPIRING_SOON_DAYS = 30;
+
+// How many experts the daily job reads and updates at a time.
+export const EXPIRY_CHUNK_SIZE = 50;
+
+export interface FindExpiryCandidatesInput {
+  afterId?: string;
+  take: number;
+}
+
 // An expert the daily job flagged. expiresOn is 'YYYY-MM-DD', the first day
 // their compliance is no longer complete.
 export interface ExpiringExpert {
@@ -146,40 +130,12 @@ export interface ComplianceView {
   expiringSoon: boolean;
 }
 
-// One expert in prisma/seeders/data/experts.json (TASK-020). Every child row
-// has a fixed ID so a re-run upserts it. termsSignedDaysAgo sets the terms date
-// relative to today, so the demo compliance doesn't go stale. null compliance
-// means nothing recorded.
-export interface ExpertSeed {
-  id: string;
-  name: string;
-  email: string;
-  phone: string;
-  country: string;
-  bio: string;
-  hourlyRate: number;
-  currency: string;
-  sectors: { id: string; sectorSlug: string }[];
-  employments: {
-    id: string;
-    companySlug: string;
-    jobTitle: string;
-    startDate: string;
-    endDate: string | null;
-  }[];
-  compliance: { termsSignedDaysAgo: number; conflictCheckPassed: boolean } | null;
-}
-
-// The columns the experts seeder writes: the profile and the compliance fields.
-export interface ExpertSeedData extends Required<ExpertProfileData> {
-  termsSignedAt: Date | null;
-  conflictCheckPassed: boolean | null;
-  complianceRecordedById: string | null;
-  complianceRecordedAt: Date | null;
-}
-
 // The expert's rate as a completed call snapshots it (TASK-024).
 export interface ExpertRate {
   hourlyRate: Prisma.Decimal;
   currency: string;
+}
+
+export interface ExpertTimeZone {
+  timeZone: string | null;
 }

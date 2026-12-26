@@ -1,8 +1,8 @@
 import { z } from 'zod';
-import { FINAL_STAGES, PIPELINE_STAGES, PROJECT_STATUSES } from '../types/projects.types.js';
+import { FINAL_STAGES, PipelineStage, ProjectStatus } from '../types/projects.types.js';
 import { pagingQuery } from './paging.schema.js';
 
-const status = z.enum([PROJECT_STATUSES.open, PROJECT_STATUSES.closed]);
+const status = z.enum(ProjectStatus);
 
 export const projectParams = z.object({ id: z.uuid() });
 
@@ -19,7 +19,7 @@ export const pipelineEntryParams = z.object({ id: z.uuid(), entryId: z.uuid() })
 // and Withdrawn, and not allowed for other stages.
 export const moveStageBody = z
   .object({
-    stage: z.enum(Object.values(PIPELINE_STAGES)),
+    stage: z.enum(PipelineStage),
     reason: z.string().trim().min(1).optional(),
   })
   .superRefine(({ stage, reason }, ctx) => {

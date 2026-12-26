@@ -1,5 +1,7 @@
 # TASK-020: Demo data: 10 experts, clients and projects
 
+> **Removed on 2026-12-26.** The demo seeders this task added are gone. `npm run seed` only adds roles and users; other data will come from the import of the old CRM export. The seeding steps below no longer apply.
+
 - **Status:** QA
 - **Depends on:** TASK-015, TASK-017, TASK-019
 - **Sources:** [PRD 03](../prd/03-experts-clients-projects.md), [database.md](../engineering/database.md), [TASK-007](done/TASK-007-seeder.md)

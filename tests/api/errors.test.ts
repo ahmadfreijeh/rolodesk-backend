@@ -1,10 +1,11 @@
 import express from 'express';
 import { pinoHttp } from 'pino-http';
 import request from 'supertest';
-import { describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { z } from 'zod';
 import { app } from '../../src/app.js';
 import { RuleBroken, errorHandler, fromZodError } from '../../src/errors/index.js';
+import { saveError } from '../../src/lib/error-log.js';
 import { logger } from '../../src/lib/logger.js';
 
 // Test-only app with routes that throw, using the real error handler.
@@ -52,6 +53,40 @@ describe('errorHandler', () => {
       error: { code: 'InternalError', message: 'Something went wrong', requestId: 'test-id' },
     });
     expect(res.text).not.toContain('hunter2');
+  });
+});
+
+describe('saving errors to the errors file', () => {
+  beforeEach(() => {
+    vi.mocked(saveError).mockClear();
+  });
+
+  it.each([
+    ['/rule-broken', 422, 'Budget is used up'],
+    ['/unknown', 500, 'db password is hunter2'],
+  ])('saves the full error once: %s', async (url, status, message) => {
+    await request(testApp).get(url);
+
+    expect(saveError).toHaveBeenCalledOnce();
+    expect(saveError).toHaveBeenCalledWith(
+      expect.objectContaining({
+        requestId: 'test-id',
+        method: 'GET',
+        url,
+        status,
+        error: expect.objectContaining({ message, stack: expect.stringContaining(message) }),
+      }),
+    );
+  });
+
+  it('never saves the raw body of malformed JSON', async () => {
+    await request(app)
+      .post('/auth/login')
+      .set('Content-Type', 'application/json')
+      .send('{"password":"hunter2" oops');
+
+    expect(saveError).toHaveBeenCalledOnce();
+    expect(JSON.stringify(vi.mocked(saveError).mock.calls)).not.toContain('hunter2');
   });
 });
 

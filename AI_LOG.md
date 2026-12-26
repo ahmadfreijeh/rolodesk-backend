@@ -235,3 +235,38 @@ An honest, dated diary of how this project is being built with AI.
 
 **Suggestions I turned down**
 - Storing the budget override as columns on the pipeline entry: an override is about one booking, so it belongs on the call.
+
+## 2026-12-26: Clean-code session, time zones and errors file
+
+**Time spent:** Under 1 hour
+
+**How we split the work**
+- I gave small changes one at a time in chat, without task files. The AI made each one, ran lint, typecheck and tests, and committed and pushed when I said so, on `refactor/clean-code-phase-1`.
+- **Removed:** all seeders except roles and users, because the data will come from the import of the old CRM export. `POST /companies` and the add/edit APIs for experts and employments (add, edit, delete) are gone too, because the UI doesn't use them. Before removing the expert and employment APIs, the AI checked whether anything in the project used them.
+- **Cleaned up:** the auth service, comments in the repositories, routes and services, and statuses and stages now use the Prisma enums. The daily compliance job reads experts in chunks of 50.
+- **Added:** `FUTURE.md` for things skipped for now, time zones for experts and client contacts (with a snapshot on the pipeline entry), and a daily file of API errors.
+- The AI checked the code against the six business rules in the case study. The budget override (rule 3) and the audit log (rule 5) aren't built yet. The AI suggested doing them next, but they weren't started. When they will be done: not recorded.
+- Mistake: the AI reported a gap in the restricted company rule (a job with a future end date doesn't count as current) in three status lists. I pointed out it was already solved: PRD 03 had settled that a role with an end date is past.
+- The suite ended at 212 passing tests. It dropped from 228 to 204 when the removed routes' tests went, then 8 were added. `npm run seed` and the worker weren't run after the changes.
+
+**Main prompts**
+- "Remove seeder just keep users and roles and we will rely on the import".
+- "Create a file called FUTURE.md. It should be a simple list of short points for things we may add later".
+- Remove the expert and employment write APIs: "apis are not used in our ui so no need for them".
+- "Some types could be used from the prisma enum instead of re-writing them".
+- "Let's update in chunks of 50 for the runComplianceJob".
+- A double check of the six business rules.
+- Add time zones for experts and clients to the database and return them in the APIs, then keep a snapshot in case the expert changes theirs.
+- "Let's save the full error in errors file based on date as basic observability".
+
+**What I decided**
+- Seeders cover only roles and users. Everything else waits for the import.
+- APIs the UI doesn't use are removed. `POST /companies` is noted in `FUTURE.md`, the expert and employment ones are not.
+- Not everything needs a comment: clear code goes without one (now a rule in `CLAUDE.md`).
+- `authenticate` uses one try/catch, and `signIn` one OR check. The AI kept database errors as 500 instead of turning them into 401.
+- The expert's time zone is saved on the pipeline entry, so a later change to their profile doesn't change it there.
+- The errors file stays basic: one file per day, for debugging API errors.
+- Left for later in `FUTURE.md`: a response and error helper with try/catch in controllers, tests for `authenticate`, clearer function names, one job per chunk, separate pipeline and call APIs per project, and showing and setting time zones.
+
+**Suggestions I turned down**
+- An API to set time zones: not needed in this phase, maybe later once the UI has the forms.

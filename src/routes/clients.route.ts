@@ -8,7 +8,6 @@ import { ROLES } from '../types/roles.types.js';
 
 export const clientsRouter = Router();
 
-// COs have no client access (PRD 01). List only: clients come from the seeder for now (TASK-020).
 clientsRouter.get(
   '/clients',
   requireAuth,

@@ -23,10 +23,8 @@ import { ROLES } from '../types/roles.types.js';
 
 export const projectsRouter = Router();
 
-// COs have no project access (PRD 01).
 const viewers = requireRole(ROLES.RA, ROLES.PM);
 
-// No create or delete route: projects come from the seeder for now (TASK-020).
 projectsRouter.get(
   '/projects',
   requireAuth,
@@ -41,8 +39,6 @@ projectsRouter.get(
   validateParams(projectParams),
   getProjectById,
 );
-// Only RAs move experts through the pipeline (PRD 02). New entries start at
-// Sourced.
 projectsRouter.post(
   '/projects/:id/pipeline-entries',
   requireAuth,
@@ -51,8 +47,6 @@ projectsRouter.post(
   validateBody(addPipelineEntryBody),
   postPipelineEntry,
 );
-// Only RAs move experts, by hand up to Selected or out to Rejected or
-// Withdrawn (PRD 02).
 projectsRouter.patch(
   '/projects/:id/pipeline-entries/:entryId/stage',
   requireAuth,
@@ -61,7 +55,6 @@ projectsRouter.patch(
   validateBody(moveStageBody),
   patchPipelineEntryStage,
 );
-// Only RAs book calls (PRD 04). Booking moves the expert to Scheduled.
 projectsRouter.post(
   '/projects/:id/pipeline-entries/:entryId/call',
   requireAuth,
@@ -70,7 +63,6 @@ projectsRouter.post(
   validateBody(bookCallBody),
   postCall,
 );
-// Only RAs complete calls (PRD 04). Completing moves the expert to Completed.
 projectsRouter.patch(
   '/projects/:id/pipeline-entries/:entryId/call/complete',
   requireAuth,

@@ -6,6 +6,5 @@ import { signInBody } from '../schemas/auth.schema.js';
 
 export const authRouter = Router();
 
-// No auth step: the user isn't signed in yet.
 authRouter.post('/auth/login', validateBody(signInBody), postLogin);
 authRouter.get('/auth/me', requireAuth, getMe);

@@ -29,3 +29,8 @@ export function verify(token: string): TokenClaims {
   }
   return { userId: payload.sub, tokenVersion: payload.ver };
 }
+
+// True for an error verify throws. A payload that isn't JSON gives a SyntaxError.
+export function isTokenError(err: unknown): boolean {
+  return err instanceof jwt.JsonWebTokenError || err instanceof SyntaxError;
+}

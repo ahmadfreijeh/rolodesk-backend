@@ -1,5 +1,7 @@
 # TASK-013: Sectors and companies API
 
+> **Changed on 2026-12-26.** `POST /companies` is removed for now, because the UI has no way to add a company. The steps below that add one no longer apply. The two list routes stay.
+
 - **Status:** QA
 - **Depends on:** TASK-011, TASK-012
 - **Sources:** [PRD 03](../prd/03-experts-clients-projects.md), [architecture.md](../engineering/architecture.md), [database.md](../engineering/database.md)

@@ -94,6 +94,7 @@ erDiagram
         text email
         text phone
         text country
+        text time_zone "IANA, null if not known"
         text bio
         numeric hourly_rate "numeric(15,3)"
         char3 currency "ISO 4217"
@@ -154,6 +155,7 @@ erDiagram
         text name
         text email
         text phone
+        text time_zone "IANA, null if not known"
         timestamptz deleted_at
     }
     projects {
@@ -188,6 +190,7 @@ erDiagram
         uuid expert_id FK
         text stage "Sourced ... Withdrawn"
         text reason "Rejected, Withdrawn"
+        text time_zone_snapshot "expert's, when added"
         uuid created_by_id FK "→ users, RA who sourced"
         uuid updated_by_id FK "→ users, RA who last moved"
     }
@@ -218,7 +221,7 @@ erDiagram
 
 - **`created_at` and `updated_at` on every table.** Both are `timestamptz` in UTC and default to `now()`. Prisma's `@updatedAt` sets `updated_at` on every write. On `logs`, which is append-only, rows are never changed, so `updated_at` always equals `created_at`.
 - **`deleted_at`** on tables that can be soft deleted (T007).
-- **`slug` on companies and sectors.** A unique, URL-safe name such as `acme-motors` or `automotive`, made from the name when the company or sector is created (with a number added if it's taken, such as `acme-motors-2`). Used in URLs and search filters instead of numeric IDs, and to match rows when the list is loaded again from the old CRM.
+- **`slug` on companies and sectors.** A unique, URL-safe name such as `acme-motors` or `automotive`, made from the name when the company or sector is created (with a number added if it's taken, such as `acme-motors-2`). Used in URLs and search filters instead of numeric IDs, and to match rows when companies and sectors are loaded again from the old CRM.
 
 ## Relationships
 
@@ -242,15 +245,15 @@ erDiagram
   - **Paid and charged** (not built yet): `PUT /projects/:id/pipeline-entries/:entryId/call/payment` sets `expert_paid` and `client_charged`. Only PMs can use it, and the service also checks that the PM owns the project. RAs complete calls, but can't use this URL.
 - **Roles and their permissions are set by a seeder.** In version 1 nobody changes them in the app. The seeder creates the four roles and their URL rows, and is run again when the list changes. Seeding upserts, so it can run more than once safely.
 - **Seeded local accounts.** The seeder also creates one user per role (`ra@`, `pm@`, `co@`, `admin@rolodesk.local`). On every run it gives each a new random password and prints the emails and passwords at the end. It refuses to run when `NODE_ENV` is `production`.
-- **Time zone.** `users.time_zone` defaults to `UTC` until the user picks their own (PRD 04).
+- **Time zone.** `users.time_zone` defaults to `UTC` until the user picks their own (PRD 04). `experts.time_zone` and `contacts.time_zone` are null when not known: the old CRM export has none.
 - **No sessions table.** Sign-in returns a JWT that lasts 7 days and is not stored (T009). The auth step loads "user + role" by the token's user ID on each request, in one query.
 - **`users.token_version`** starts at 0 and is copied into each token. Sign-out (and later a password change) adds 1, so every older token is rejected. It signs the user out on all devices.
 - **Deleting a user** sets `deleted_at`. The auth step rejects deleted users, so they are locked out on their next request, but every log row and call that points to them stays (T007).
 
 ### Companies and sectors (PRD 03)
 
-- **companies** and **sectors** are lookup tables, first loaded from the old CRM. Users pick from them rather than typing a company into each record. This keeps names consistent, so the restricted company check matches on IDs, not spelling.
-- **Only RAs can add a company** when it isn't on the list. Companies can't be edited or removed in version 1, so they have no `deleted_at` yet. Sectors stay fixed.
+- **companies** and **sectors** are lookup tables, first loaded from the old CRM. The old CRM has no company list, so the import takes companies from the experts' employment text and adds each one that isn't in `companies` yet. Users pick from them rather than typing a company into each record. This keeps names consistent, so the restricted company check matches on IDs, not spelling.
+- **Companies can't be added in the app for now;** they only come from the import. When adding is built, only RAs can do it. Companies can't be edited or removed in version 1, so they have no `deleted_at` yet. Sectors stay fixed.
 - **No other names for now.** A `company_aliases` table (other names such as "Acme" for Acme Motors, so the import can match a company) is left out of this phase. It may come back with the import.
 
 ### Experts (PRD 03)
@@ -291,7 +294,8 @@ erDiagram
 
 - **pipeline_entries → calls (one to zero or one).** A call is always for one expert on one project, so it hangs off the pipeline entry rather than off the expert and project separately. A unique key on `pipeline_entry_id` enforces "one call per project in version 1". Removing that unique key is all it takes to allow follow-up calls later.
 - **Budget overrides live on the call** (not built yet). When an RA books a call that goes over budget, the call is saved with `status = 'Pending override'` and the expert stays Selected. The owning PM approves it with a reason, and the call becomes Scheduled and the expert moves to Scheduled, or rejects it, and the call becomes Void. Who decided, why and when are saved on the call as `override_by_id`, `override_reason` and `override_at`. These fields are empty for calls booked within budget. Until the override is built, a booking over budget is simply blocked.
-- **Money in any currency.** Rates and fees are `numeric(15,3)`, enough for currencies with 0, 2 or 3 decimals. The service rounds each fee to its currency's decimals, taken from ISO 4217 data in the code: JPY 1500, EUR 225.00, KWD 12.345. Zod rejects a rate with more decimals than its currency allows.
+- **Money in any currency.** Rates and fees are `numeric(15,3)`, enough for currencies with 0, 2 or 3 decimals. The service rounds each fee to its currency's decimals, taken from ISO 4217 data in the code: JPY 1500, EUR 225.00, KWD 12.345. A rate can't have more decimals than its currency allows. Rates can't be entered in the app for now, so the import must check this.
+- **Time zone snapshot on the pipeline entry.** `time_zone_snapshot` copies the expert's time zone when they are added to the project, so a later change to their profile doesn't change it here. If it was not known then, reads use the expert's current time zone.
 - **Snapshots on the call.** `rate_snapshot` and `currency_snapshot` copy the expert's rate when the call is completed, so a later rate change doesn't change past fees. `billable_minutes`, `fee_amount` and `credits` are saved too, because a completed call is final.
 - **Budget check.** The service sums `credits` of Completed calls plus planned credits of Scheduled calls for the project. Void calls are left out. This sum runs inside the booking transaction so two RAs can't both book past the budget at the same time.
 

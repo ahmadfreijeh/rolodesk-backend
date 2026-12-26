@@ -1,4 +1,6 @@
 import type { NextFunction, Request, Response } from 'express';
+import { saveError } from '../lib/error-log.js';
+import type { ErrorLogEntry } from '../types/errors.types.js';
 import { AppError, NotFound, ValidationError } from './app-error.js';
 
 export function notFoundHandler(req: Request): never {
@@ -17,18 +19,37 @@ function bodyParseError(err: unknown): ValidationError | undefined {
   return message ? new ValidationError([], message) : undefined;
 }
 
+function toLogEntry(err: unknown, req: Request): ErrorLogEntry {
+  const error = err instanceof Error ? err : new Error(String(err));
+  return {
+    requestId: String(req.id),
+    method: req.method,
+    url: req.originalUrl,
+    status: err instanceof AppError ? err.status : 500,
+    userId: req.user?.id,
+    body: req.body,
+    error: {
+      name: error.name,
+      message: error.message,
+      code: 'code' in error ? error.code : undefined,
+      meta: 'meta' in error ? error.meta : undefined,
+      issues: err instanceof ValidationError ? err.issues : undefined,
+      stack: error.stack,
+    },
+  };
+}
+
 export function errorHandler(err: unknown, req: Request, res: Response, next: NextFunction): void {
+  // Replaced before saving: the original error holds the raw body, passwords included.
+  err = bodyParseError(err) ?? err;
+  void saveError(toLogEntry(err, req));
+
   if (res.headersSent) {
     next(err);
     return;
   }
 
   const requestId = String(req.id);
-
-  const parseError = bodyParseError(err);
-  if (parseError) {
-    err = parseError;
-  }
 
   if (err instanceof AppError) {
     res.status(err.status).json({

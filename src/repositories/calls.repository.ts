@@ -2,11 +2,10 @@ import { Prisma } from '@prisma/client';
 import { billableMinutes, creditsFor } from '../lib/billing.js';
 import type { Db } from '../types/db.types.js';
 import type { CallBookingData, CallCompletionData, CallRecord } from '../types/projects.types.js';
-import { CALL_STATUSES } from '../types/projects.types.js';
+import { CallStatus } from '../types/projects.types.js';
 import { prisma } from './prisma.js';
 
-// Who booked and completed the call, including deleted users, so past calls
-// keep their names.
+// Includes deleted users, so past calls keep their names.
 export const CALL_INCLUDE = {
   bookedBy: { select: { id: true, name: true } },
   completedBy: { select: { id: true, name: true } },
@@ -16,8 +15,7 @@ export async function hasCall(pipelineEntryId: string, db: Db = prisma): Promise
   return (await db.call.findUnique({ where: { pipelineEntryId }, select: { id: true } })) !== null;
 }
 
-// Creates the call, or returns null if the entry got a call from another write
-// first (the unique key on pipeline_entry_id).
+// Returns null if another write already added a call to the entry.
 export async function createCall(
   data: CallBookingData,
   db: Db = prisma,
@@ -40,18 +38,11 @@ export function updateCallCompletion(
   return db.call.update({ where: { id }, data, include: CALL_INCLUDE });
 }
 
-// A Void call has no fee and no credits, and stops counting against the budget
-// (PRD 04).
 export async function voidCall(id: string, db: Db = prisma): Promise<void> {
-  await db.call.update({ where: { id }, data: { status: CALL_STATUSES.void } });
+  await db.call.update({ where: { id }, data: { status: CallStatus.Void } });
 }
 
-// The credits each project's calls take from its budget (PRD 04): the saved
-// credits of Completed calls plus the planned credits of Scheduled calls.
-// Void calls are left out. One query for all the projects, so a page of the
-// list needs no query per project (TASK-026). Every project asked for is in
-// the result, with 0 if it has no calls. Credits are whole quarters, so the
-// sums have no float error.
+// One query for the whole page of projects. A project with no calls gets 0.
 export async function sumCreditsByProject(
   projectIds: string[],
   db: Db = prisma,
@@ -62,7 +53,7 @@ export async function sumCreditsByProject(
   }
   const calls = await db.call.findMany({
     where: {
-      status: { in: [CALL_STATUSES.completed, CALL_STATUSES.scheduled] },
+      status: { in: [CallStatus.Completed, CallStatus.Scheduled] },
       pipelineEntry: { projectId: { in: projectIds } },
     },
     select: {
@@ -74,7 +65,7 @@ export async function sumCreditsByProject(
   });
   for (const call of calls) {
     const credits =
-      call.status === CALL_STATUSES.completed
+      call.status === CallStatus.Completed
         ? (call.credits?.toNumber() ?? 0)
         : creditsFor(billableMinutes(call.plannedMinutes));
     const { projectId } = call.pipelineEntry;
@@ -83,7 +74,6 @@ export async function sumCreditsByProject(
   return sums;
 }
 
-// The same sum for one project: the booking check (TASK-023) and the details.
 export async function sumProjectCredits(projectId: string, db: Db = prisma): Promise<number> {
   return (await sumCreditsByProject([projectId], db)).get(projectId) ?? 0;
 }

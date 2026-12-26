@@ -45,9 +45,9 @@ Each user has exactly one role.
 
 | Area | RA | PM | CO | Admin |
 |---|---|---|---|---|
-| Create and edit experts | Yes | No | No | No |
+| Create and edit experts (not available yet, see PRD 03) | Yes | No | No | No |
 | Record compliance (terms signed, conflict check). Recording it is the approval. | No | No | Yes | No |
-| Add companies | Yes | No | No | No |
+| Add companies (not available yet, see PRD 03) | Yes | No | No | No |
 | Create and edit clients and contacts | No | Yes | No | No |
 | Create and edit projects (brief, restricted companies, budget, status) | No | Yes | No | No |
 | Move experts through the pipeline (including Rejected and Withdrawn) | Yes | No | No | No |

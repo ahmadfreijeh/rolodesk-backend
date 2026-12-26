@@ -30,3 +30,6 @@ Implementation tasks, in build order. Each one solves one problem and says what,
 | [TASK-024](TASK-024-complete-call.md) | Complete a call | QA | TASK-023 |
 | [TASK-025](TASK-025-void-call.md) | Void a booked call when the expert leaves the project | QA | TASK-023 |
 | [TASK-026](TASK-026-budget-use.md) | Show credits used and over budget on projects | QA | TASK-024 |
+| [TASK-027](TASK-027-legacy-clean-data.md) | Generate clean legacy CSV files from a seed | QA | TASK-001 |
+| [TASK-028](TASK-028-legacy-duplicates.md) | Plant duplicate people and company name variants | QA | TASK-027 |
+| [TASK-029](TASK-029-legacy-bad-values.md) | Plant bad values, broken references and rows to reject | QA | TASK-028 |
