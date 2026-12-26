@@ -33,6 +33,16 @@ export async function softDeleteEmployment(id: string, db: Db = prisma): Promise
   await db.employment.update({ where: { id }, data: { deletedAt: new Date() } });
 }
 
+// The companies the expert works at now: roles with no end date, leaving out
+// deleted ones (database.md, Experts).
+export async function findCurrentCompanyIds(expertId: string, db: Db = prisma): Promise<number[]> {
+  const roles = await db.employment.findMany({
+    where: { expertId, endDate: null, deletedAt: null },
+    select: { companyId: true },
+  });
+  return roles.map((role) => role.companyId);
+}
+
 // Seeders only (TASK-020): writes the role with a fixed ID, so a re-run updates
 // it instead of adding another.
 export async function upsertEmploymentById(

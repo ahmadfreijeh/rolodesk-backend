@@ -3,6 +3,7 @@ import { addOneYear, fromDateOnly, toDateOnly, todayUtc } from '../lib/dates.js'
 import {
   createEmployment,
   findActiveEmployment,
+  findCurrentCompanyIds,
   softDeleteEmployment,
   updateEmployment,
 } from '../repositories/employments.repository.js';
@@ -22,6 +23,7 @@ import type { Db } from '../types/db.types.js';
 import { COMPLIANCE_STATUSES } from '../types/experts.types.js';
 import type {
   ComplianceFields,
+  ComplianceRecord,
   ComplianceStatus,
   ComplianceView,
   CreateEmploymentInput,
@@ -150,10 +152,17 @@ export async function editExpert(
   });
 }
 
-async function assertExpertActive(id: string): Promise<void> {
-  if (!(await isExpertActive(id))) {
+// Other modules call this to check an expert ID before using it.
+export async function assertExpertActive(id: string, db?: Db): Promise<void> {
+  if (!(await isExpertActive(id, db))) {
     throw new NotFound('Expert not found');
   }
+}
+
+// The companies the expert works at now (roles with no end date). The
+// restricted company check on the pipeline reads this.
+export function currentCompanyIds(expertId: string, db?: Db): Promise<number[]> {
+  return findCurrentCompanyIds(expertId, db);
 }
 
 async function loadEmployment(id: string, expertId: string): Promise<EmploymentRecord> {
@@ -229,11 +238,12 @@ export function complianceStatus(
     : COMPLIANCE_STATUSES.notComplete;
 }
 
-export function complianceView(fields: ComplianceFields, now: Date = new Date()): ComplianceView {
+export function complianceView(fields: ComplianceRecord, now: Date = new Date()): ComplianceView {
   return {
     termsSignedAt: fields.termsSignedAt ? toDateOnly(fields.termsSignedAt) : null,
     conflictCheckPassed: fields.conflictCheckPassed,
     status: complianceStatus(fields, now),
+    expiringSoon: fields.expiringSoon,
   };
 }
 

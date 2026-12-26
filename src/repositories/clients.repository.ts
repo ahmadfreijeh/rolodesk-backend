@@ -42,6 +42,20 @@ export async function findClientAccounts(
   return { items, total };
 }
 
+// True if the contact is a non-deleted contact of the account.
+export async function isContactInAccount(
+  accountId: string,
+  contactId: string,
+  db: Db = prisma,
+): Promise<boolean> {
+  return (
+    (await db.contact.findFirst({
+      where: { id: contactId, accountId, deletedAt: null },
+      select: { id: true },
+    })) !== null
+  );
+}
+
 // Seeders only (TASK-020): writes the account with a fixed ID, so a re-run
 // updates it instead of adding another.
 export async function upsertClientAccountById(
