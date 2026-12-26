@@ -36,12 +36,7 @@ function signInAs(role: RoleName) {
 const ROUTES: ['get' | 'post' | 'put' | 'patch' | 'delete', string, RoleName[]][] = [
   ['get', '/experts?page=0', ['RA', 'PM', 'CO']],
   ['get', '/experts/bad', ['RA', 'PM', 'CO']],
-  ['post', '/experts', ['RA']],
-  ['patch', '/experts/bad', ['RA']],
   ['put', '/experts/bad/compliance', ['CO']],
-  ['post', '/experts/bad/employments', ['RA']],
-  ['patch', '/experts/bad/employments/bad', ['RA']],
-  ['delete', '/experts/bad/employments/bad', ['RA']],
   ['get', '/companies?page=0', ['RA', 'PM', 'CO']],
   ['get', '/clients?page=0', ['RA', 'PM']],
   ['get', '/projects?page=0', ['RA', 'PM']],

@@ -1,28 +1,16 @@
-import { NotFound, ValidationError } from '../errors/index.js';
+import { NotFound } from '../errors/index.js';
 import { addDays, addOneYear, fromDateOnly, toDateOnly, todayUtc } from '../lib/dates.js';
+import { findCurrentCompanyIds } from '../repositories/employments.repository.js';
 import {
-  createEmployment,
-  findActiveEmployment,
-  findCurrentCompanyIds,
-  softDeleteEmployment,
-  updateEmployment,
-} from '../repositories/employments.repository.js';
-import {
-  addExpertSectors,
   clearExpiringSoon,
-  createExpert,
   findActiveExpert,
   findActiveExpertRate,
-  findActiveSectorIds,
   findExperts,
   findExpiryCandidates,
   isExpertActive,
   setExpertCompliance,
   setExpiringSoon,
-  softDeleteExpertSectors,
-  updateExpert,
 } from '../repositories/experts.repository.js';
-import { inTransaction } from '../repositories/prisma.js';
 import type { Db } from '../types/db.types.js';
 import { COMPLIANCE_STATUSES } from '../types/experts.types.js';
 import type {
@@ -31,8 +19,6 @@ import type {
   ComplianceRecord,
   ComplianceStatus,
   ComplianceView,
-  CreateEmploymentInput,
-  CreateExpertInput,
   EmploymentRecord,
   EmploymentView,
   ExpertListItem,
@@ -41,12 +27,8 @@ import type {
   ExpiringExpert,
   ListExpertsQuery,
   RecordComplianceInput,
-  UpdateEmploymentInput,
-  UpdateExpertInput,
 } from '../types/experts.types.js';
 import type { Page } from '../types/paging.types.js';
-import { assertCompanyExists } from './companies.service.js';
-import { assertSectorsExist } from './sectors.service.js';
 
 const EXPIRING_SOON_DAYS = 30;
 
@@ -116,48 +98,8 @@ async function loadExpert(id: string, db?: Db): Promise<ExpertView> {
   return toExpertView(expert);
 }
 
-export async function addExpert({ sectorIds, ...profile }: CreateExpertInput): Promise<ExpertView> {
-  const ids = [...new Set(sectorIds)];
-  return inTransaction(async (db) => {
-    await assertSectorsExist(ids, db);
-    const expert = await createExpert(profile, db);
-    await addExpertSectors(expert.id, ids, db);
-    return loadExpert(expert.id, db);
-  });
-}
-
 export function getExpert(id: string): Promise<ExpertView> {
   return loadExpert(id);
-}
-
-// sectorIds, when sent, replaces the list: dropped links are soft deleted and
-// new ones added, in one transaction with the profile change.
-export async function editExpert(
-  id: string,
-  { sectorIds, ...profile }: UpdateExpertInput,
-): Promise<ExpertView> {
-  return inTransaction(async (db) => {
-    if (!(await isExpertActive(id, db))) {
-      throw new NotFound('Expert not found');
-    }
-    if (sectorIds) {
-      const wanted = [...new Set(sectorIds)];
-      await assertSectorsExist(wanted, db);
-      const current = await findActiveSectorIds(id, db);
-      await softDeleteExpertSectors(
-        id,
-        current.filter((sectorId) => !wanted.includes(sectorId)),
-        db,
-      );
-      await addExpertSectors(
-        id,
-        wanted.filter((sectorId) => !current.includes(sectorId)),
-        db,
-      );
-    }
-    await updateExpert(id, profile, db);
-    return loadExpert(id, db);
-  });
 }
 
 // Other modules call this to check an expert ID before using it.
@@ -181,64 +123,6 @@ export async function getExpertRate(id: string, db?: Db): Promise<ExpertRate> {
 // restricted company check on the pipeline reads this.
 export function currentCompanyIds(expertId: string, db?: Db): Promise<number[]> {
   return findCurrentCompanyIds(expertId, db);
-}
-
-async function loadEmployment(id: string, expertId: string): Promise<EmploymentRecord> {
-  const role = await findActiveEmployment(id, expertId);
-  if (!role) {
-    throw new NotFound('Role not found');
-  }
-  return role;
-}
-
-export async function addEmployment(
-  expertId: string,
-  { companyId, jobTitle, startDate, endDate }: CreateEmploymentInput,
-): Promise<EmploymentView> {
-  await assertExpertActive(expertId);
-  await assertCompanyExists(companyId);
-  const role = await createEmployment(expertId, {
-    companyId,
-    jobTitle,
-    startDate: fromDateOnly(startDate),
-    endDate: endDate ? fromDateOnly(endDate) : null,
-  });
-  return toEmploymentView(role);
-}
-
-export async function editEmployment(
-  expertId: string,
-  employmentId: string,
-  { companyId, jobTitle, startDate, endDate }: UpdateEmploymentInput,
-): Promise<EmploymentView> {
-  await assertExpertActive(expertId);
-  const role = await loadEmployment(employmentId, expertId);
-  if (companyId !== undefined) {
-    await assertCompanyExists(companyId);
-  }
-  // Zod checks the dates when both are sent. When only one is, check it
-  // against the stored one.
-  const start = startDate ?? toDateOnly(role.startDate);
-  const stored = role.endDate ? toDateOnly(role.endDate) : null;
-  const end = endDate === undefined ? stored : endDate;
-  if (end !== null && end < start) {
-    throw new ValidationError([
-      { path: 'endDate', message: 'endDate must be on or after startDate' },
-    ]);
-  }
-  const updated = await updateEmployment(employmentId, {
-    companyId,
-    jobTitle,
-    startDate: startDate === undefined ? undefined : fromDateOnly(startDate),
-    endDate: endDate === undefined || endDate === null ? endDate : fromDateOnly(endDate),
-  });
-  return toEmploymentView(updated);
-}
-
-export async function removeEmployment(expertId: string, employmentId: string): Promise<void> {
-  await assertExpertActive(expertId);
-  await loadEmployment(employmentId, expertId);
-  await softDeleteEmployment(employmentId);
 }
 
 // Compliance is complete when the conflict check passed and today (UTC) is

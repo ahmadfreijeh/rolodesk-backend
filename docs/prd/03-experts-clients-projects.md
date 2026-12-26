@@ -19,6 +19,8 @@ Who can do what follows PRD 01. Records are never removed for good. Deleting one
 
 **Who:** RAs create and edit experts. COs handle compliance. RAs, PMs and COs can view experts.
 
+**For now:** experts and their roles can't be added, edited or removed in the app, because the UI doesn't have it yet. They only come from the import. The rules below on who can change them apply when it is built.
+
 **Profile**
 - Name, email, phone, country, short bio.
 - Hourly rate and currency. The currency can be any standard currency.

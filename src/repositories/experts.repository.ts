@@ -1,8 +1,7 @@
-import type { Expert, Prisma } from '@prisma/client';
+import type { Prisma } from '@prisma/client';
 import type { Db } from '../types/db.types.js';
 import type {
   ComplianceData,
-  ExpertProfileData,
   ExpertRate,
   ExpertRecord,
   ExpiryCandidate,
@@ -35,52 +34,6 @@ export async function isExpertActive(id: string, db: Db = prisma): Promise<boole
   return (
     (await db.expert.findFirst({ where: { id, deletedAt: null }, select: { id: true } })) !== null
   );
-}
-
-export function createExpert(data: Required<ExpertProfileData>, db: Db = prisma): Promise<Expert> {
-  return db.expert.create({ data });
-}
-
-export function updateExpert(
-  id: string,
-  data: ExpertProfileData,
-  db: Db = prisma,
-): Promise<Expert> {
-  return db.expert.update({ where: { id }, data });
-}
-
-// The sector IDs linked to the expert, leaving out deleted links.
-export async function findActiveSectorIds(expertId: string, db: Db = prisma): Promise<number[]> {
-  const links = await db.expertSector.findMany({
-    where: { expertId, deletedAt: null },
-    select: { sectorId: true },
-  });
-  return links.map((link) => link.sectorId);
-}
-
-export async function addExpertSectors(
-  expertId: string,
-  sectorIds: number[],
-  db: Db = prisma,
-): Promise<void> {
-  if (sectorIds.length > 0) {
-    await db.expertSector.createMany({
-      data: sectorIds.map((sectorId) => ({ expertId, sectorId })),
-    });
-  }
-}
-
-export async function softDeleteExpertSectors(
-  expertId: string,
-  sectorIds: number[],
-  db: Db = prisma,
-): Promise<void> {
-  if (sectorIds.length > 0) {
-    await db.expertSector.updateMany({
-      where: { expertId, sectorId: { in: sectorIds }, deletedAt: null },
-      data: { deletedAt: new Date() },
-    });
-  }
 }
 
 // Sets the compliance a CO recorded, and clears expiring_soon in the same write.

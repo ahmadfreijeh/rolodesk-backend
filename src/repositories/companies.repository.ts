@@ -24,7 +24,3 @@ export async function findCompanies(
   ]);
   return { items, total };
 }
-
-export async function companyExists(id: number, db: Db = prisma): Promise<boolean> {
-  return (await db.company.findUnique({ where: { id }, select: { id: true } })) !== null;
-}
