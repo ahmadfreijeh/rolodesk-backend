@@ -151,8 +151,8 @@ enum ClientAccountType {
   @@map("client_account_type")
 }
 
-// Clients come from the seeder for now (TASK-020): there are no create, edit or
-// delete routes yet (TASK-017).
+// Clients will come from the import: there are no create, edit or delete routes
+// yet (TASK-017).
 model ClientAccount {
   id        String            @id @default(uuid()) @db.Uuid
   name      String
@@ -196,8 +196,8 @@ enum ProjectStatus {
   @@map("project_status")
 }
 
-// Projects come from the seeder for now (TASK-020) and from an import later:
-// there are no create or delete routes (TASK-019). The main contact is tied to
+// Projects will come from the import: there are no create or delete routes
+// (TASK-019). The main contact is tied to
 // the project's account by a composite foreign key, so it can't be another
 // client's contact. A CHECK on call_budget_credits >= 0 is added by hand in the
 // projects migration.

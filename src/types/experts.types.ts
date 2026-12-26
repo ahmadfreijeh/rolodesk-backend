@@ -9,6 +9,7 @@ import type { CompanyView } from './companies.types.js';
 import type { SectorView } from './sectors.types.js';
 
 export type ExpertParams = z.infer<typeof expertParams>;
+
 // A role as the API returns it. Dates are 'YYYY-MM-DD'.
 export interface EmploymentView {
   id: string;
