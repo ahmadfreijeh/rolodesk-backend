@@ -23,6 +23,6 @@ Implementation tasks, in build order. Each one solves one problem and says what,
 | [TASK-017](TASK-017-clients.md) | Client accounts and contacts list | QA | TASK-011 |
 | [TASK-018](TASK-018-logs-table.md) | Logs table and audit row helper | To do | TASK-002 |
 | [TASK-019](TASK-019-projects.md) | Projects: list, details and update (status, budget) | To do | TASK-013, TASK-017, TASK-018 |
-| [TASK-020](TASK-020-demo-seeders.md) | Demo data: 10 experts, clients and projects | To do | TASK-015, TASK-017, TASK-019 |
+| [TASK-020](TASK-020-demo-seeders.md) | Demo data: 10 experts, clients and projects | QA | TASK-015, TASK-017, TASK-019 |
 | [TASK-021](TASK-021-pipeline.md) | Add an expert to a project and show the pipeline | To do | TASK-014, TASK-018, TASK-019 |
 | [TASK-022](TASK-022-stage-moves.md) | Move an expert through the pipeline | To do | TASK-015, TASK-021 |

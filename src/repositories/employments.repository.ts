@@ -32,3 +32,15 @@ export function updateEmployment(
 export async function softDeleteEmployment(id: string, db: Db = prisma): Promise<void> {
   await db.employment.update({ where: { id }, data: { deletedAt: new Date() } });
 }
+
+// Seeders only (TASK-020): writes the role with a fixed ID, so a re-run updates
+// it instead of adding another.
+export async function upsertEmploymentById(
+  id: string,
+  expertId: string,
+  data: Required<EmploymentData>,
+  db: Db = prisma,
+): Promise<void> {
+  const row = { ...data, expertId };
+  await db.employment.upsert({ where: { id }, create: { id, ...row }, update: row });
+}

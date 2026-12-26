@@ -4,6 +4,7 @@ import type {
   ComplianceData,
   ExpertProfileData,
   ExpertRecord,
+  ExpertSeedData,
   FindExpertsInput,
 } from '../types/experts.types.js';
 import { prisma } from './prisma.js';
@@ -118,4 +119,25 @@ export async function findExperts(
     db.expert.count({ where }),
   ]);
   return { items, total };
+}
+
+// Seeders only (TASK-020): writes the expert with a fixed ID, so a re-run
+// updates it instead of adding another.
+export async function upsertExpertById(
+  id: string,
+  data: ExpertSeedData,
+  db: Db = prisma,
+): Promise<void> {
+  await db.expert.upsert({ where: { id }, create: { id, ...data }, update: data });
+}
+
+// Seeders only (TASK-020): links the expert to a sector with a fixed link ID.
+export async function upsertExpertSectorById(
+  id: string,
+  expertId: string,
+  sectorId: number,
+  db: Db = prisma,
+): Promise<void> {
+  const data = { expertId, sectorId };
+  await db.expertSector.upsert({ where: { id }, create: { id, ...data }, update: data });
 }

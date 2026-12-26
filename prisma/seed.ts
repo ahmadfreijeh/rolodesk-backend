@@ -1,6 +1,9 @@
 import { config } from '../src/config/index.js';
 import { prisma } from '../src/repositories/prisma.js';
+import { seedClients } from './seeders/clients.seeder.js';
 import { seedCompanies } from './seeders/companies.seeder.js';
+import { seedExperts } from './seeders/experts.seeder.js';
+import { seedProjects } from './seeders/projects.seeder.js';
 import { seedRoles } from './seeders/roles.seeder.js';
 import { seedSectors } from './seeders/sectors.seeder.js';
 import { seedUsers } from './seeders/users.seeder.js';
@@ -11,6 +14,9 @@ const SEEDERS: Record<string, () => Promise<void>> = {
   users: seedUsers,
   sectors: seedSectors,
   companies: seedCompanies,
+  experts: seedExperts,
+  clients: seedClients,
+  projects: seedProjects,
 };
 const ALL = Object.keys(SEEDERS);
 

@@ -60,3 +60,9 @@ export async function createCompany(
 export async function companyExists(id: number, db: Db = prisma): Promise<boolean> {
   return (await db.company.findUnique({ where: { id }, select: { id: true } })) !== null;
 }
+
+// The company's ID by slug, or null if there is none.
+export async function findCompanyIdBySlug(slug: string, db: Db = prisma): Promise<number | null> {
+  const company = await db.company.findUnique({ where: { slug }, select: { id: true } });
+  return company?.id ?? null;
+}

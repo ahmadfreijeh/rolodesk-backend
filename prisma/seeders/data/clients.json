@@ -1,0 +1,180 @@
+[
+  {
+    "id": "56c98cc9-b79b-4421-8d32-57341e2b7812",
+    "name": "Northwind Capital",
+    "type": "fund",
+    "contacts": [
+      {
+        "id": "6a5c816a-0182-4f88-8eeb-175bc2d4526b",
+        "name": "Jane Doe",
+        "email": "jane.doe@northwind.example",
+        "phone": "+44 20 7946 0001"
+      },
+      {
+        "id": "3e0d2ed0-bf9f-462e-a28e-7c0f60972ca1",
+        "name": "Omar Haddad",
+        "email": "omar.haddad@northwind.example",
+        "phone": "+44 20 7946 0002"
+      }
+    ]
+  },
+  {
+    "id": "8702e89c-48b8-4b09-9e4b-e1009cb54d6e",
+    "name": "Bluefin Partners",
+    "type": "fund",
+    "contacts": [
+      {
+        "id": "ee184b0c-e11b-40ed-951f-84d460897f9c",
+        "name": "Laura Chen",
+        "email": "laura.chen@bluefin.example",
+        "phone": "+1 212 555 1101"
+      }
+    ]
+  },
+  {
+    "id": "60c7b781-f4e5-4a84-91c4-44683d84af8b",
+    "name": "Harbor Ridge Equity",
+    "type": "fund",
+    "contacts": [
+      {
+        "id": "e68b51b6-65a7-49a6-b94d-018c8211507e",
+        "name": "Mark Ellis",
+        "email": "mark.ellis@harborridge.example",
+        "phone": "+1 617 555 1201"
+      },
+      {
+        "id": "c1aaf132-e3d3-446e-9ad2-bb2d1cb831cb",
+        "name": "Nina Patel",
+        "email": "nina.patel@harborridge.example",
+        "phone": "+1 617 555 1202"
+      },
+      {
+        "id": "2a970fa5-5545-4121-86f6-96c7d8cf9e0d",
+        "name": "Ravi Singh",
+        "email": "ravi.singh@harborridge.example",
+        "phone": "+1 617 555 1203"
+      }
+    ]
+  },
+  {
+    "id": "bc364c60-59d5-48ce-8d47-7604c2e6700a",
+    "name": "Meridian Strategy Group",
+    "type": "consulting",
+    "contacts": [
+      {
+        "id": "4d2f27ea-0921-4edf-93de-671794dbf6f4",
+        "name": "Emma Wilson",
+        "email": "emma.wilson@meridian.example",
+        "phone": "+44 20 7946 1301"
+      }
+    ]
+  },
+  {
+    "id": "e90b882a-be9c-4b4e-ac7f-6441f02ef0cb",
+    "name": "Atlas Advisory",
+    "type": "consulting",
+    "contacts": [
+      {
+        "id": "e9660a99-e273-42f7-8e9f-0ac1574fc5a2",
+        "name": "Lucas Martin",
+        "email": "lucas.martin@atlas.example",
+        "phone": "+33 1 5550 1401"
+      },
+      {
+        "id": "6795e10f-58e0-4189-8ba4-5450e8110e3d",
+        "name": "Chloe Bernard",
+        "email": "chloe.bernard@atlas.example",
+        "phone": "+33 1 5550 1402"
+      }
+    ]
+  },
+  {
+    "id": "20ffdd5a-c8fb-476b-86a9-c9fd93850d7f",
+    "name": "Summit & Co",
+    "type": "consulting",
+    "contacts": [
+      {
+        "id": "c45489c3-13e4-4f9b-8263-7f6d8f6d0503",
+        "name": "Peter Novak",
+        "email": "peter.novak@summit.example",
+        "phone": "+49 30 5550 1501"
+      }
+    ]
+  },
+  {
+    "id": "109d70ad-08bd-489b-aa34-272b5b30645e",
+    "name": "Greenfield Foods plc",
+    "type": "corporate",
+    "contacts": [
+      {
+        "id": "963f7bec-fbec-4c88-90f3-bd6f17dc2f62",
+        "name": "Hannah Moore",
+        "email": "hannah.moore@greenfield.example",
+        "phone": "+44 161 555 1601"
+      },
+      {
+        "id": "64c450a2-8bd6-41cc-8b4a-82484db8e3aa",
+        "name": "James Taylor",
+        "email": "james.taylor@greenfield.example",
+        "phone": "+44 161 555 1602"
+      }
+    ]
+  },
+  {
+    "id": "341659fe-76c8-4eec-85b5-6f212234223e",
+    "name": "Vantage Telecom",
+    "type": "corporate",
+    "contacts": [
+      {
+        "id": "d9c55d28-23ad-4afa-8039-a61eb086f880",
+        "name": "Sara Lindqvist",
+        "email": "sara.lindqvist@vantage.example",
+        "phone": "+46 8 555 1701"
+      }
+    ]
+  },
+  {
+    "id": "d250b30f-a291-408a-bb11-0333c92bc9d4",
+    "name": "Orion Logistics",
+    "type": "corporate",
+    "contacts": [
+      {
+        "id": "99069a99-80ca-45e2-aa2d-076c4c0d7631",
+        "name": "Diego Alvarez",
+        "email": "diego.alvarez@orion.example",
+        "phone": "+34 91 555 1801"
+      },
+      {
+        "id": "72fbcbb9-b856-4a94-bb01-4174f14c0b57",
+        "name": "Mei Tanaka",
+        "email": "mei.tanaka@orion.example",
+        "phone": "+81 3 5550 1802"
+      }
+    ]
+  },
+  {
+    "id": "1222f21d-f20b-4bb4-bab6-ef8215977908",
+    "name": "Crestline Insurance",
+    "type": "corporate",
+    "contacts": [
+      {
+        "id": "87696158-80ab-49d0-9338-3059c3a2e1b8",
+        "name": "Robert King",
+        "email": "robert.king@crestline.example",
+        "phone": "+1 312 555 1901"
+      },
+      {
+        "id": "82033378-0616-44a9-95be-f87e10e8bc03",
+        "name": "Alice Wong",
+        "email": "alice.wong@crestline.example",
+        "phone": "+1 312 555 1902"
+      },
+      {
+        "id": "de6a3fbd-51da-4593-88b7-7fa10b2b1ac8",
+        "name": "Ben Carter",
+        "email": "ben.carter@crestline.example",
+        "phone": "+1 312 555 1903"
+      }
+    ]
+  }
+]
