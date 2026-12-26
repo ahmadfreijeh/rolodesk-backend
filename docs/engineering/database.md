@@ -218,7 +218,7 @@ erDiagram
 
 - **`created_at` and `updated_at` on every table.** Both are `timestamptz` in UTC and default to `now()`. Prisma's `@updatedAt` sets `updated_at` on every write. On `logs`, which is append-only, rows are never changed, so `updated_at` always equals `created_at`.
 - **`deleted_at`** on tables that can be soft deleted (T007).
-- **`slug` on companies and sectors.** A unique, URL-safe name such as `acme-motors` or `automotive`, made from the name when the company or sector is created (with a number added if it's taken, such as `acme-motors-2`). Used in URLs and search filters instead of numeric IDs, and to match rows when the list is loaded again from the old CRM.
+- **`slug` on companies and sectors.** A unique, URL-safe name such as `acme-motors` or `automotive`, made from the name when the company or sector is created (with a number added if it's taken, such as `acme-motors-2`). Used in URLs and search filters instead of numeric IDs, and to match rows when companies and sectors are loaded again from the old CRM.
 
 ## Relationships
 
@@ -249,8 +249,8 @@ erDiagram
 
 ### Companies and sectors (PRD 03)
 
-- **companies** and **sectors** are lookup tables, first loaded from the old CRM. Users pick from them rather than typing a company into each record. This keeps names consistent, so the restricted company check matches on IDs, not spelling.
-- **Only RAs can add a company** when it isn't on the list. Companies can't be edited or removed in version 1, so they have no `deleted_at` yet. Sectors stay fixed.
+- **companies** and **sectors** are lookup tables, first loaded from the old CRM. The old CRM has no company list, so the import takes companies from the experts' employment text and adds each one that isn't in `companies` yet. Users pick from them rather than typing a company into each record. This keeps names consistent, so the restricted company check matches on IDs, not spelling.
+- **In the app, only RAs can add a company** when it isn't on the list. Companies can't be edited or removed in version 1, so they have no `deleted_at` yet. Sectors stay fixed.
 - **No other names for now.** A `company_aliases` table (other names such as "Acme" for Acme Motors, so the import can match a company) is left out of this phase. It may come back with the import.
 
 ### Experts (PRD 03)

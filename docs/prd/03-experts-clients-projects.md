@@ -8,9 +8,9 @@ Who can do what follows PRD 01. Records are never removed for good. Deleting one
 
 ## Companies and sectors
 
-- Companies and sectors come from a list loaded from the old CRM. Until the import is built, a seeder loads a starter list.
+- Companies come from the experts' employment history in the old CRM. The import adds each one that isn't on the list yet. Sectors come from a list loaded from the old CRM. Until the import is built, a seeder loads a starter list of both.
 - Users pick from that list.
-- Only RAs can add a company that isn't on the list.
+- In the app, only RAs can add a company that isn't on the list.
 - Other names for a company (such as "Acme" for Acme Motors) are left out for now. They may come back with the import.
 - Nobody can edit or remove companies, or add, edit or remove sectors, in version 1.
 - Importing from the old CRM gets its own PRD later.

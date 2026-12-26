@@ -11,16 +11,20 @@ npm run dev                 # tsx watch, loads .env via --env-file
 npm run worker              # background jobs (BullMQ), needs Redis
 npm run lint                # eslint + prettier --check
 npm run format              # prettier --write
-npm run typecheck           # tsc --noEmit (covers src/ only; prisma/ is not checked)
+npm run typecheck           # tsc --noEmit (covers src/ and scripts/; prisma/ is not checked)
 npm test                    # vitest run
 npx vitest run tests/services/auth.service.test.ts   # one file
 npx vitest run -t "complianceStatus"                 # tests whose name matches
 npm run build               # tsc to dist/
+npm run legacy:generate     # fake old CRM export to legacy-data/ (3 CSVs + ground-truth.json), no DB or .env needed
+npm run legacy:generate -- --seed 7 --experts 50 --clients 5 --projects 10 --out /tmp/legacy   # all options
 npx prisma migrate dev      # apply / create migrations
 npm run seed                # all seeders; or: npm run seed -- roles users
 ```
 
 CI (`.github/workflows/ci.yml`) runs lint, typecheck, test and build on every PR. Tests need no database or `.env`: `tests/setup.ts` sets the config values, and service tests mock repositories. The seeder refuses to run when `NODE_ENV=production`, and prints a new random password for each seeded account (`ra@`, `pm@`, `co@`, `admin@rolodesk.local`) on every run.
+
+`legacy:generate` (`scripts/legacy/`) must stay deterministic: the same seed and sizes give identical files. Use only the seeded faker, never `Math.random()`, `Date.now()` or today's date.
 
 ## Docs are the source of truth
 

@@ -158,6 +158,9 @@ src/
   jobs/             BullMQ job definitions
   lib/              logger.ts, redis.ts, password.ts, jwt.ts
 prisma/             schema, migrations, seed.ts runner and seeders/ (npm run seed)
+scripts/
+  legacy/           fake old CRM export for testing the import (npm run legacy:generate, TASK-027); not in the build
+                    generate.ts is the entry point; constants/, helpers/ and services/ hold the rest
 tests/
   api/              Supertest API tests
   services/         service unit tests, repositories mocked

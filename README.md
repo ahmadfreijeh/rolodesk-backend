@@ -15,6 +15,27 @@ Backend for the Rolodesk CRM.
 5. `npm run dev`
 6. In a second terminal, `npm run worker` to run the background jobs (the daily compliance check at 06:00 UTC). It needs Redis; the API doesn't.
 
+## Fake old CRM data
+
+Generates a messy export of the old CRM, for building and testing the import. It needs no database and no `.env`.
+
+```bash
+npm run legacy:generate                                                # default sizes
+npm run legacy:generate -- --seed 7                                    # different data
+npm run legacy:generate -- --experts 50 --clients 5 --projects 10      # small files
+npm run legacy:generate -- --out /tmp/legacy                           # another folder
+```
+
+| Option | Default | |
+|---|---|---|
+| `--seed` | 42 | The same seed and sizes always give the same files |
+| `--experts` | 5000 | Real people. Duplicate rows come on top (about 8%) |
+| `--clients` | 200 | One row each, no duplicates |
+| `--projects` | 500 | |
+| `--out` | `legacy-data/` | Ignored by git. Existing files with the same names are overwritten |
+
+It writes `experts.csv`, `clients.csv`, `projects.csv` and `ground-truth.json`, which lists the rows that are really the same and every planted defect.
+
 ## Docs
 
 See [docs/](docs/README.md) for the product requirements, the architecture, and the technical decision records.
