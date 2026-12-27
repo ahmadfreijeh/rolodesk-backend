@@ -14,7 +14,7 @@ Analyse only suggests. Something must apply the certain fixes on its own, and th
 
 ## How
 
-- **Service** `src/services/legacy-fix.service.ts`, **entry point** `src/cli/legacy-fix.ts`, `"legacy:fix"` in `package.json`. Options: `--entity`, `--dry-run`, `--accept <issue types>` (comma-separated, e.g. `--accept company_spelling,duplicate_email`).
+- **Service** `scripts/legacy/import/services/fix.service.ts`, **entry point** `scripts/legacy/import/commands/fix.ts`, `"legacy:fix"` in `package.json`. Options: `--entity`, `--dry-run`, `--accept <issue types>` (comma-separated, e.g. `--accept company_spelling,duplicate_email`).
 - **Rows it picks:** `needs_fix`, in the order clients, experts, projects.
 - **Applying:** start from `cleaned` if set, otherwise a copy of `raw`. For each issue with a `cleaned` value that is certain, or whose type is in `--accept`, write the value into the record and set `applied: true`. Save the record in `cleaned`. `raw` is never changed.
 - **Merging** (an accepted `duplicate_*` issue):

@@ -66,7 +66,7 @@ The BullMQ worker runs in its own process (`src/worker.ts`, `npm run worker`), a
 
 ## Old CRM import
 
-The import (PRD 06, T010) isn't a request either. It is four commands, each with an entry point in `src/cli/` that calls one service, like the daily job does. The services use repositories as usual.
+The import (PRD 06, T010) isn't a request either. It is four commands, and the whole import lives on its own in `scripts/legacy/import/`: `commands/` (entry points), `services/`, `repositories/` and `rules/`. Each command calls one service, and the services use the import's own repositories.
 
 ```mermaid
 flowchart LR
@@ -79,8 +79,9 @@ flowchart LR
 
 - Only `legacy:stage` reads the CSV files. Only `legacy:import` writes to the real tables.
 - Every command handles clients, then experts, then projects, and takes `--entity` to run one only. Analyse, fix and import take `--dry-run`.
-- The cleaning and matching rules are plain functions in `src/lib/legacy/`, so they can be tested without a database.
-- The import service creates records through each module's service (experts, clients, projects, companies, users), never through their repositories (T001).
+- The cleaning and matching rules are plain functions in `rules/`, so they can be tested without a database.
+- **An exception to the layers (T001):** the import is used once, for the move from the old CRM, and then dropped. So it has its own repositories, which use Prisma and write straight to the app's tables (experts, clients, projects, companies, users), instead of going through each module's service. It reuses `src/lib/`, `src/types/` and the Prisma client from `src/repositories/prisma.ts`. Nothing in `src/` imports from it.
+- `npm run build` compiles it too, so it runs with plain `node` in production. The generator isn't built.
 - `legacy:score` reads `import_rows` and the generator's `ground-truth.json` and prints how well the import did.
 
 ## Layers
@@ -176,14 +177,14 @@ src/
   errors/           named errors and the error handler
   types/            all types and interfaces, one file per domain (plus the constant a type is built from, e.g. ROLE_NAMES)
   jobs/             BullMQ job definitions
-  cli/              entry points of the old CRM import commands (legacy:stage, analyse, fix, import, score)
   lib/              logger.ts, error-log.ts, redis.ts, password.ts, jwt.ts
-    legacy/         import rules: value cleaning, synonym maps, company and duplicate matching (no database)
 prisma/             schema, migrations, seed.ts runner and seeders/ (npm run seed)
 scripts/
-  legacy/           old CRM tooling; not in the build
-    generator/      fake old CRM export for testing the import (npm run legacy:generate, TASK-027)
+  legacy/           old CRM tooling
+    generator/      fake old CRM export for testing the import (npm run legacy:generate, TASK-027); not in the build
                     generate.ts is the entry point; constants/, helpers/ and services/ hold the rest
+    import/         the old CRM import (legacy:stage, analyse, fix, import, score, PRD 06); in the build
+                    commands/, services/, repositories/ (own Prisma access) and rules/ (no database)
 tests/
   api/              Supertest API tests
   services/         service unit tests, repositories mocked

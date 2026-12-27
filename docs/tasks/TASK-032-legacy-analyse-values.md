@@ -14,15 +14,15 @@ Most of the mess in the export is in single values (PRD 06). Each one must be fo
 
 ## How
 
-- **Service** `src/services/legacy-analyse.service.ts`, **entry point** `src/cli/legacy-analyse.ts`, `"legacy:analyse"` in `package.json`. Options: `--entity`, `--dry-run`.
+- **Service** `scripts/legacy/import/services/analyse.service.ts`, **entry point** `scripts/legacy/import/commands/analyse.ts`, `"legacy:analyse"` in `package.json`. Options: `--entity`, `--dry-run`.
 - **Rows it picks:** `staged`, `clean`, `needs_fix` and `failed` rows that have `cleaned` set. It reads `cleaned` when set, otherwise `raw`. It replaces the row's issues each run, and runs clients, then experts, then projects.
-- **Rules** are plain functions in `src/lib/legacy/`, one file per kind. Each returns a list of issues: `{ column, raw, issue, cleaned, applied_rule, certain, applied: false }`.
+- **Rules** are plain functions in `scripts/legacy/import/rules/`, one file per kind. Each returns a list of issues: `{ column, raw, issue, cleaned, applied_rule, certain, applied: false }`.
 - **Certain:**
   - Rates with a symbol, code or word (`$450`, `450 GBP`, `60,000 yen`, `KD 45.500`), and `4.5k`, as long as the currency matches the row's `currency`.
   - Dates in another format that can only be read one way (`4 Mar 2019`, `2019-03-04`, `25/03/2019`).
   - `created_at` with an offset or zone name, converted to UTC. With no zone, read as UTC (still written as an issue).
   - Stray whitespace. Garbled accents (`JosÃ©`) when re-reading the text as UTF-8 gives a valid result.
-  - Picklist spellings on the committed synonym maps in `src/lib/legacy/`: the 14 sectors, countries (to one English name), client type (`consulting`, `fund`, `corporate`) and project status (`Open`, `Closed`).
+  - Picklist spellings on the committed synonym maps in `scripts/legacy/import/rules/`: the 14 sectors, countries (to one English name), client type (`consulting`, `fund`, `corporate`) and project status (`Open`, `Closed`).
 - **Guesses:**
   - A slash date where both parts can be a month (`03/04/2019`). The suggestion uses the country's usual order: month first for the United States and Canada, day first for everyone else.
   - An invalid email or phone with an obvious fix (`@@`).
@@ -35,7 +35,7 @@ Most of the mess in the export is in single values (PRD 06). Each one must be fo
 - **Status:** a row with no issues is `clean`. One with any issue, even a certain one, is `needs_fix`. A row that can't be used at all stays `failed`.
 - `--dry-run` prints the counts by status and issue type, and saves nothing.
 - **Done when:**
-  - Unit tests in `tests/lib/legacy/` cover each rule above, including the certain and guess cases.
+  - Unit tests in `tests/legacy/import/` cover each rule above, including the certain and guess cases.
   - On the default generated files, every value defect of these kinds in `ground-truth.json` has an issue on the same row and column: date and time zone, email, phone, rate, employment text, garbled text, whitespace and drifted picklist.
   - No `clean` row has a defect of these kinds in `ground-truth.json`.
   - Running it twice gives the same issues.

@@ -14,8 +14,8 @@ Matching is the hardest part of the import. A missed company match breaks the re
 
 ## How
 
-- **Migration:** `company_aliases` (`id`, `company_id` → `companies`, `name`, `created_at`, `updated_at`) with a unique index on `lower(name)`, plus a `pg_trgm` GIN index on `companies.name` and `company_aliases.name` for close spellings (declared with `@@index(..., map:)`). Aliases belong under the companies module: `companies.repository` and `companies.service`.
-- **Rules** in `src/lib/legacy/`, called from `legacy-analyse.service.ts`. They read existing records only through each module's service (T001), and write nothing outside `import_rows`.
+- **Migration:** `company_aliases` (`id`, `company_id` → `companies`, `name`, `created_at`, `updated_at`) with a unique index on `lower(name)`, plus a `pg_trgm` GIN index on `companies.name` and `company_aliases.name` for close spellings (declared with `@@index(..., map:)`). The import reads and writes aliases through its own repository in `scripts/legacy/import/repositories/`.
+- **Rules** in `scripts/legacy/import/rules/`, called from `analyse.service.ts`. Existing companies, aliases and users are read through the import's own repositories. Analyse writes nothing outside `import_rows`.
 - **Company names** (employment text and project restrictions). The match runs against existing companies and aliases, and against the other names found in this run:
   - exact name or alias, in any case: certain
   - the same name without a legal ending (Inc, Inc., AG, SE, Ltd, PLC, LLC, S.A., N.V.): certain
@@ -36,7 +36,7 @@ Matching is the hardest part of the import. A missed company match breaks the re
     - no match: suggests a new PM user with the owner's name and email (certain)
 - Each guess's issue type is the name `legacy:fix --accept` uses (TASK-034).
 - **Done when:**
-  - Unit tests in `tests/lib/legacy/` cover each match rule, including names that look alike but aren't (two people with the same name and different email and phone get only `duplicate_name`).
+  - Unit tests in `tests/legacy/import/` cover each match rule, including names that look alike but aren't (two people with the same name and different email and phone get only `duplicate_name`).
   - On the default generated files: every planted duplicate's later row has a duplicate issue pointing at the right row, every `missing_client` project has an issue, and every `owner_email_typo` and `owner_email_domain` variant gets `owner_email_close` with the real email.
   - Every `company_misspelling` defect gets a `company_spelling` guess, and every `company_legal` one a certain match to the right company.
   - Analyse writes nothing to `companies`, `company_aliases` or `users`.
