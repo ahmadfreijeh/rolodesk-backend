@@ -1,4 +1,4 @@
-import type { LegacyFile, LegacyLineDamageKind } from '../../../src/types/legacy.types.js';
+import type { LegacyFile, LegacyLineDamageKind } from '../../../../src/types/legacy.types.js';
 
 // How often each kind hits a row it can apply to.
 export const RATES = {

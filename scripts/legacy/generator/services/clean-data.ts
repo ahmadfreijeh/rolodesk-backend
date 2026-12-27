@@ -1,6 +1,6 @@
 import { Faker, base, en, generateMersenne53Randomizer } from '@faker-js/faker';
-import { CURRENCY_DECIMALS } from '../../../src/lib/currency.js';
-import { addDays } from '../../../src/lib/dates.js';
+import { CURRENCY_DECIMALS } from '../../../../src/lib/currency.js';
+import { addDays } from '../../../../src/lib/dates.js';
 import type {
   LegacyCleanData,
   LegacyClientRow,
@@ -11,7 +11,7 @@ import type {
   LegacyRegion,
   LegacySizes,
   LegacyTruthOwner,
-} from '../../../src/types/legacy.types.js';
+} from '../../../../src/types/legacy.types.js';
 import { COMPANIES } from '../constants/companies.js';
 import { DUPLICATES_FROM, EXPORT_DATE, RECORDS_FROM } from '../constants/dates.js';
 import { AREAS, FIRM_TYPES, LEVELS, REGIONS, TOPICS } from '../constants/vocabulary.js';

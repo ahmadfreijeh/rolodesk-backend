@@ -1,4 +1,4 @@
-import type { LegacyLineDamage } from '../../../src/types/legacy.types.js';
+import type { LegacyLineDamage } from '../../../../src/types/legacy.types.js';
 
 // Quotes a value only when it needs it (RFC 4180).
 function cell(value: string): string {

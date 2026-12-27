@@ -1,5 +1,5 @@
 import type { Faker } from '@faker-js/faker';
-import { CURRENCY_DECIMALS } from '../../../src/lib/currency.js';
+import { CURRENCY_DECIMALS } from '../../../../src/lib/currency.js';
 import { CURRENCY_STYLES } from '../constants/spellings.js';
 import { typo } from './name-variants.js';
 import { EMAIL_DOMAINS } from './people.js';

@@ -6,7 +6,7 @@ import type {
   LegacyMessyData,
   LegacyPlantedDefect,
   LegacyTruthEntity,
-} from '../../../src/types/legacy.types.js';
+} from '../../../../src/types/legacy.types.js';
 import { COMPANIES } from '../constants/companies.js';
 import { DUPLICATES_FROM, EXPORT_DATE } from '../constants/dates.js';
 import { NAME_KINDS, SHORT_NAMES } from '../constants/names.js';

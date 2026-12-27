@@ -14,8 +14,8 @@ The import from the old CRM needs data to be built and tested against (PRD 03), 
 
 ## How
 
-- **Files:** the code lives in `scripts/legacy/`, with the entry point `scripts/legacy/generate.ts`. Types go in `src/types/legacy.types.ts`. It is a standalone script: no database, no Prisma, no `.env`.
-- **Command:** `"legacy:generate": "tsx scripts/legacy/generate.ts"` in `package.json`.
+- **Files:** the code lives in `scripts/legacy/generator/`, with the entry point `scripts/legacy/generator/generate.ts`. Types go in `src/types/legacy.types.ts`. It is a standalone script: no database, no Prisma, no `.env`.
+- **Command:** `"legacy:generate": "tsx scripts/legacy/generator/generate.ts"` in `package.json`.
 - **Options:**
 
   | Option | Default |
@@ -35,7 +35,7 @@ The import from the old CRM needs data to be built and tested against (PRD 03), 
   - No run time or absolute path is written to any file.
 - **People:** fictional names from faker, in several locales so some have accents. Emails use `example` domains only. Phone numbers are made up.
 - **Currencies:** each expert is paid in the currency of their country. There are 20, including JPY (no decimals) and KWD (three), and rates are written with that currency's decimals.
-- **Companies:** a committed list of real company names in `scripts/legacy/`. Each has its legal name, and where they exist its brand, abbreviation and old name. The clean files always use one main name per company.
+- **Companies:** a committed list of real company names in `scripts/legacy/generator/`. Each has its legal name, and where they exist its brand, abbreviation and old name. The clean files always use one main name per company.
 - **CSV files:** UTF-8, with a header row and correct quoting. Every row has an old CRM ID that is unique in its file.
 
   | File | Holds |
@@ -59,7 +59,7 @@ The import from the old CRM needs data to be built and tested against (PRD 03), 
 - No call history for now: calls were built first, then taken out. There is no `calls.csv` and no `--calls` option. Projects keep their call budget.
 - Three CSV files. There is no companies file and no contacts file: contacts are columns on the client row, and company names appear only in employment text, project restrictions and client names.
 - 5,000 experts means real people. Duplicate rows come on top.
-- The code lives in `scripts/legacy/`, not in `src/` or `prisma/`.
+- The code lives in `scripts/legacy/generator/`, not in `src/` or `prisma/`.
 - Names come from `@faker-js/faker`, pinned. Upgrading it can change the files for the same seed.
 - The output is not committed. Anyone can make it again from the seed.
 - Employment history is one free-text column even in the clean data, because that is how the old CRM stored it. The clean version uses one consistent format.
@@ -72,7 +72,7 @@ The import from the old CRM needs data to be built and tested against (PRD 03), 
 ## QA
 
 - **Built:**
-  - `scripts/legacy/generate.ts` (entry point), with the rest in `constants/` (lists and settings), `helpers/` (small functions) and `services/` (the build steps)
+  - `scripts/legacy/generator/generate.ts` (entry point), with the rest in `constants/` (lists and settings), `helpers/` (small functions) and `services/` (the build steps)
   - `src/types/legacy.types.ts`
   - `tsconfig.scripts.json`, `package.json` and `package-lock.json` (`legacy:generate`, `typecheck` also covers `scripts/`, `@faker-js/faker` pinned to 10.6.0), `eslint.config.js`
   - `.gitignore`, `.prettierignore`, `CLAUDE.md`
@@ -97,4 +97,4 @@ The import from the old CRM needs data to be built and tested against (PRD 03), 
 6. Open the CSV files in a spreadsheet as UTF-8: accented names look right, and the columns line up.
 7. Pick a row in `projects.csv`: its `client_id` is in `clients.csv`, and its main contact is one of that client's contacts.
 8. Try bad options: `-- --experts abc`, `-- --bogus 1` and `-- --clients 0`. Each prints a clear message, exits with 1 and writes nothing.
-9. Run `npm run lint` and `npm run typecheck`: both pass. Add `const x: number = 'a';` to a file in `scripts/legacy/` and typecheck fails. Undo it.
+9. Run `npm run lint` and `npm run typecheck`: both pass. Add `const x: number = 'a';` to a file in `scripts/legacy/generator/` and typecheck fails. Undo it.

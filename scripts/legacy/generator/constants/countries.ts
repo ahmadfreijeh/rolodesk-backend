@@ -21,7 +21,7 @@ import {
   sv,
   tr,
 } from '@faker-js/faker';
-import type { LegacyCountry } from '../../../src/types/legacy.types.js';
+import type { LegacyCountry } from '../../../../src/types/legacy.types.js';
 
 // Only locales with Latin letters, so an email can be made from the name.
 // Phone numbers are made up and use 555-style blocks where there is one.

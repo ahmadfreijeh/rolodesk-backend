@@ -9,7 +9,7 @@ import type {
   LegacyPlantedDefect,
   LegacyProjectRow,
   LegacyValueDefect,
-} from '../../../src/types/legacy.types.js';
+} from '../../../../src/types/legacy.types.js';
 import { LINES, MAX_LINE_SHARE, RATES, TEXT_COLUMN } from '../constants/damage.js';
 import {
   CLIENT_TYPE_SPELLINGS,

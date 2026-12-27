@@ -49,9 +49,9 @@ Finding records that are the same is the hardest part of the import. Missed comp
 ## QA
 
 - **Built:**
-  - `scripts/legacy/services/duplicates.ts` (the new step), `scripts/legacy/helpers/name-variants.ts` (typos, company name variants), `scripts/legacy/constants/names.ts` (short names)
-  - `scripts/legacy/generate.ts` (runs the step), `scripts/legacy/services/ground-truth.ts` (line numbers and companies in the ground truth)
-  - `scripts/legacy/services/clean-data.ts`, `scripts/legacy/helpers/people.ts` (first and last names kept apart, helpers shared)
+  - `scripts/legacy/generator/services/duplicates.ts` (the new step), `scripts/legacy/generator/helpers/name-variants.ts` (typos, company name variants), `scripts/legacy/generator/constants/names.ts` (short names)
+  - `scripts/legacy/generator/generate.ts` (runs the step), `scripts/legacy/generator/services/ground-truth.ts` (line numbers and companies in the ground truth)
+  - `scripts/legacy/generator/services/clean-data.ts`, `scripts/legacy/generator/helpers/people.ts` (first and last names kept apart, helpers shared)
   - `src/types/legacy.types.ts`
 - **Checks:** lint pass, typecheck pass, tests pass (existing 228)
 - **Tests written:** None (skipped)

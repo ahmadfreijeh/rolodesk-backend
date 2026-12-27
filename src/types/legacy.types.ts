@@ -1,6 +1,6 @@
 import type { Faker, LocaleDefinition } from '@faker-js/faker';
 
-// Types for the fake old CRM export (scripts/legacy, TASK-027).
+// Types for the fake old CRM export (scripts/legacy/generator, TASK-027).
 
 export interface LegacySizes {
   experts: number;

@@ -1,5 +1,5 @@
 import { parseArgs } from 'node:util';
-import type { LegacyOptions } from '../../../src/types/legacy.types.js';
+import type { LegacyOptions } from '../../../../src/types/legacy.types.js';
 
 // The random generator takes a 32-bit seed. A bigger one would be cut down
 // silently, so two different seeds could give the same files.

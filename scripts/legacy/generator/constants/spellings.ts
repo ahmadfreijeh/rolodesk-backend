@@ -1,4 +1,4 @@
-import type { LegacyCurrencyStyle } from '../../../src/types/legacy.types.js';
+import type { LegacyCurrencyStyle } from '../../../../src/types/legacy.types.js';
 
 // Drifted picklists: other spellings of the same value. The old CRM took these
 // fields as free text for its first years, and over ten years many people typed

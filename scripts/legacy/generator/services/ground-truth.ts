@@ -7,7 +7,7 @@ import type {
   LegacyMessyData,
   LegacyOptions,
   LegacyTruthEntity,
-} from '../../../src/types/legacy.types.js';
+} from '../../../../src/types/legacy.types.js';
 
 const ROW_IDS: { [File in LegacyFile]: (data: LegacyData) => string[] } = {
   'experts.csv': (data) => data.experts.map((row) => row.expert_id),

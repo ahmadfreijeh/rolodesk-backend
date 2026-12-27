@@ -14,9 +14,9 @@ The import finds the owning PM by email, not by name (PRD 06). Today the file on
 
 ## How
 
-- **Clean data** (`scripts/legacy/services/clean-data.ts`): each owner gets one email, made from their name on an `example` domain, like every other email in the files. The same owner always has the same email.
+- **Clean data** (`scripts/legacy/generator/services/clean-data.ts`): each owner gets one email, made from their name on an `example` domain, like every other email in the files. The same owner always has the same email.
 - **Column:** `owner_email` goes right after `owner` in `projects.csv`.
-- **Close variants** (a new kind in the bad values step, rate in `scripts/legacy/constants/damage.ts`, about 5% of project rows):
+- **Close variants** (a new kind in the bad values step, rate in `scripts/legacy/generator/constants/damage.ts`, about 5% of project rows):
   - `owner_email_case`: the same email in another case (`Phoebe.Deckow@example.com`)
   - `owner_email_typo`: one letter changed, missing or swapped
   - `owner_email_domain`: the same name on another `example` domain
@@ -42,11 +42,11 @@ The import finds the owning PM by email, not by name (PRD 06). Today the file on
 ## QA
 
 - **Built:**
-  - `scripts/legacy/services/clean-data.ts` (each owner gets an email, owners returned for the ground truth)
-  - `scripts/legacy/helpers/value-damage.ts` (`closeEmail`: case, typo, domain)
-  - `scripts/legacy/services/bad-values.ts` (the three `owner_email_` kinds)
-  - `scripts/legacy/constants/damage.ts` (`ownerEmail` rate), `scripts/legacy/constants/columns.ts` (`owner_email` after `owner`)
-  - `scripts/legacy/services/duplicates.ts`, `scripts/legacy/services/ground-truth.ts` (`owners` in the ground truth)
+  - `scripts/legacy/generator/services/clean-data.ts` (each owner gets an email, owners returned for the ground truth)
+  - `scripts/legacy/generator/helpers/value-damage.ts` (`closeEmail`: case, typo, domain)
+  - `scripts/legacy/generator/services/bad-values.ts` (the three `owner_email_` kinds)
+  - `scripts/legacy/generator/constants/damage.ts` (`ownerEmail` rate), `scripts/legacy/generator/constants/columns.ts` (`owner_email` after `owner`)
+  - `scripts/legacy/generator/services/duplicates.ts`, `scripts/legacy/generator/services/ground-truth.ts` (`owners` in the ground truth)
   - `src/types/legacy.types.ts` (`owner_email`, `LegacyTruthOwner`)
 - **Checks:** lint pass, typecheck pass, tests pass (existing 227)
 - **Tests written:** None (skipped)

@@ -181,7 +181,8 @@ src/
     legacy/         import rules: value cleaning, synonym maps, company and duplicate matching (no database)
 prisma/             schema, migrations, seed.ts runner and seeders/ (npm run seed)
 scripts/
-  legacy/           fake old CRM export for testing the import (npm run legacy:generate, TASK-027); not in the build
+  legacy/           old CRM tooling; not in the build
+    generator/      fake old CRM export for testing the import (npm run legacy:generate, TASK-027)
                     generate.ts is the entry point; constants/, helpers/ and services/ hold the rest
 tests/
   api/              Supertest API tests
