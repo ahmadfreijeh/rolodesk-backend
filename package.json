@@ -17,7 +17,8 @@
     "test": "vitest run",
     "seed": "tsx --env-file=.env prisma/seed.ts",
     "legacy:generate": "tsx scripts/legacy/generator/generate.ts",
-    "legacy:stage": "tsx --env-file=.env scripts/legacy/import/commands/stage.ts"
+    "legacy:stage": "tsx --env-file=.env scripts/legacy/import/commands/stage.ts",
+    "legacy:analyse": "tsx --env-file=.env scripts/legacy/import/commands/analyse.ts"
   },
   "repository": {
     "type": "git",
