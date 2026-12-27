@@ -40,3 +40,27 @@ export async function findCloseNames(
       ON a.name <> b.other AND similarity(a.name, b.other) >= ${threshold}
     ORDER BY a.name, similarity DESC, b.other`;
 }
+
+export async function isCompanySlugTaken(slug: string, db: Db = prisma): Promise<boolean> {
+  const found = await db.company.findUnique({ where: { slug }, select: { id: true } });
+  return found !== null;
+}
+
+export async function createCompany(name: string, slug: string, db: Db = prisma): Promise<number> {
+  const { id } = await db.company.create({ data: { name, slug }, select: { id: true } });
+  return id;
+}
+
+// Adds another name for a company. Returns false if the name is already taken
+// (unique on lower(name)).
+export async function createAlias(
+  companyId: number,
+  name: string,
+  db: Db = prisma,
+): Promise<boolean> {
+  const { count } = await db.companyAlias.createMany({
+    data: [{ companyId, name }],
+    skipDuplicates: true,
+  });
+  return count > 0;
+}

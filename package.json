@@ -19,7 +19,8 @@
     "legacy:generate": "tsx scripts/legacy/generator/generate.ts",
     "legacy:stage": "tsx --env-file=.env scripts/legacy/import/commands/stage.ts",
     "legacy:analyse": "tsx --env-file=.env scripts/legacy/import/commands/analyse.ts",
-    "legacy:fix": "tsx --env-file=.env scripts/legacy/import/commands/fix.ts"
+    "legacy:fix": "tsx --env-file=.env scripts/legacy/import/commands/fix.ts",
+    "legacy:import": "tsx --env-file=.env scripts/legacy/import/commands/import.ts"
   },
   "repository": {
     "type": "git",

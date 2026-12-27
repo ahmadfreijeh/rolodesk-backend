@@ -128,7 +128,7 @@ The business rules work, but the app is not ready for real users yet.
 - **Auth:** access and refresh tokens (short-lived access token), action-based permissions (`role_permissions` in place of `requireRole`), audit log, tests for `authenticate` (bad or expired token, deleted user, old token version, database error).
 - **Notifications** in the app and by email, sent by a background job with retries so a failed email doesn't break the app or go out twice: compliance (expert needs approval or expires soon), project manager (project near its budget), associate (call scheduled, changed or coming soon).
 - **Code:** a shared success/error response helper and a try/catch in every controller; clearer function naming (fine for now); one BullMQ job per chunk of 50 experts so a retry repeats only that chunk.
-- **Import:** a review screen for staged rows (see issues, accept fixes, edit the cleaned record), and running the import as a BullMQ job started by a command (PRD 06).
+- **Import:** a review screen for staged rows (see issues, accept fixes, edit the cleaned record), running the import as a BullMQ job started by a command (PRD 06), and service tests for `legacy:fix` and `legacy:import` (TASK-034, TASK-035).
 - **UI:** basic because time was short and the business rules came first. Add the missing actions and updates, and improve it after sitting with the research team to see how they really work.
 
 ### Moving the team

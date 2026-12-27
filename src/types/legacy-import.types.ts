@@ -1,8 +1,14 @@
-import type { ImportEntity, ImportRow, ImportStatus } from '@prisma/client';
+import type {
+  ClientAccountType,
+  ImportEntity,
+  ImportRow,
+  ImportStatus,
+  ProjectStatus,
+} from '@prisma/client';
 
 // Types for the old CRM import (scripts/legacy/import, PRD 06, T010).
 
-export { ImportEntity, ImportStatus } from '@prisma/client';
+export { ClientAccountType, ImportEntity, ImportStatus } from '@prisma/client';
 
 // The files of the export, in the order every command handles them.
 export const IMPORT_FILES = [
@@ -298,4 +304,116 @@ export interface FixRow {
   issues: ImportIssue[];
   mergedIntoId: string | null;
   recordId: string | null;
+}
+
+export interface ImportOptions {
+  entity?: ImportEntity;
+  // Only rows with this status; clean and approved if not given.
+  status?: 'clean' | 'approved';
+  dryRun?: boolean;
+}
+
+// Rows import picked by entity, by what happened to them.
+export interface ImportEntitySummary {
+  entity: ImportEntity;
+  rows: number;
+  imported: number;
+  skipped: number;
+  failed: number;
+}
+
+export interface ImportSummary {
+  entities: ImportEntitySummary[];
+  companies: number;
+  aliases: number;
+  users: number;
+}
+
+// A company by any of its names in lower case. id is null for one a dry run
+// would create.
+export type CompanyIds = Map<string, number | null>;
+
+// A user by email in lower case, with their role. id is null for one a dry
+// run would create.
+export type UserIds = Map<string, { id: string | null; role: string }>;
+
+export interface NewContact {
+  name: string;
+  email: string;
+  phone: string;
+  createdAt?: Date;
+}
+
+export interface NewClientAccount {
+  name: string;
+  type: ClientAccountType;
+  createdAt?: Date;
+  contacts: NewContact[];
+}
+
+export interface NewEmployment {
+  companyId: number;
+  jobTitle: string;
+  startDate: Date;
+  endDate: Date | null;
+}
+
+export interface NewExpert {
+  name: string;
+  email: string;
+  phone: string;
+  country: string;
+  bio: string;
+  hourlyRate: string;
+  currency: string;
+  termsSignedAt: Date | null;
+  conflictCheckPassed: boolean | null;
+  complianceRecordedAt: Date;
+  createdAt?: Date;
+  sectorIds: number[];
+  employments: NewEmployment[];
+}
+
+export interface NewProject {
+  accountId: string;
+  mainContactId: string;
+  ownerId: string;
+  brief: string;
+  callBudgetCredits: string;
+  status: ProjectStatus;
+  createdAt?: Date;
+  restrictedCompanyIds: number[];
+}
+
+export interface ImportedContact {
+  id: string;
+  name: string;
+}
+
+// A user with their ID, for the owning PM.
+export interface ImportUserId {
+  id: string;
+  email: string;
+  role: string;
+}
+
+// What import keeps between rows: names and IDs it has looked up or created.
+export interface ImportContext {
+  dryRun: boolean;
+  companies: CompanyIds;
+  users: UserIds;
+  pmRoleId: number | null;
+  sectors: Map<string, number>;
+  // Client account ID by the client row's old CRM ID, null until imported.
+  clients: Map<string, string | null>;
+  contacts: Map<string, ImportedContact[]>;
+  created: { companies: number; aliases: number; users: number };
+}
+
+// What one row adds to the context, kept apart until its save commits.
+export interface ImportRowWork {
+  companies: CompanyIds;
+  users: UserIds;
+  contacts: Map<string, ImportedContact[]>;
+  created: { companies: number; aliases: number; users: number };
 }

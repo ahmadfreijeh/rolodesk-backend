@@ -82,7 +82,7 @@ Every CSV row becomes one row in `import_rows`, even if it is broken. It keeps:
 - Sectors come from a fixed list of sectors. The import loads this list into `sectors`. An expert needs at least one.
 - The employment text is split into roles: company, job title, start and end date. A role that can't be read, or that ends before it starts, is an issue with no fix.
 - Compliance (terms date and conflict check) is imported as it is. Blank means not recorded, which is allowed. The CO who recorded it is left empty, and the time it was recorded is the import time. The daily job sets the Expiring soon badge on its next run.
-- **Duplicates are never merged on their own.** A later row with the same email (in any case), the same phone or a similar name to an earlier row is a guess: "merge into row X". When accepted, the later row becomes `merged` and points at the earlier row, which takes its values for any blanks it has. The earlier row keeps its own values where both have one.
+- **Duplicates are never merged on their own.** A later row with the same email (in any case), the same phone or a similar name to an earlier row is a guess: "merge into row X". When accepted, the later row becomes `merged` and points at the earlier row, which takes its values for any blanks it has. The earlier row keeps its own values where both have one. If the earlier row is already imported, it takes nothing, and the merged row points at the same record.
 
 **Companies**
 - Companies come from the employment text and the project restrictions.

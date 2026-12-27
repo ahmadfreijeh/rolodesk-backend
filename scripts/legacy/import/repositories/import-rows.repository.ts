@@ -77,3 +77,12 @@ export async function updateRow(
     },
   });
 }
+
+// Gives every row merged into this one the record it became.
+export async function setMergedRecordId(
+  intoId: string,
+  recordId: string,
+  db: Db = prisma,
+): Promise<void> {
+  await db.importRow.updateMany({ where: { mergedIntoId: intoId }, data: { recordId } });
+}

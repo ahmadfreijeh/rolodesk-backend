@@ -117,12 +117,13 @@ It writes `experts.csv`, `clients.csv`, `projects.csv` and `ground-truth.json`, 
 
 ## Import the old CRM data
 
-The import runs as commands, in this order (PRD 06, [T010](docs/engineering/tdr/T010-import-staging-table.md)). They need the database and `.env`. Each command handles clients, then experts, then projects, and can be run again: it picks up rows by status where the last run stopped.
+The import runs as commands, in this order (PRD 06, [T010](docs/engineering/tdr/T010-import-staging-table.md)). They need the database and `.env`, and `npm run seed` first (import needs the PM role). Each command handles clients, then experts, then projects, and can be run again: it picks up rows by status where the last run stopped.
 
 ```bash
 npm run legacy:stage                                   # read the CSV files into import_rows
 npm run legacy:analyse                                 # check each row and write its issues
 npm run legacy:fix -- --accept duplicate_email         # apply fixes, merge accepted duplicates
+npm run legacy:import                                  # save clean and approved rows into the real tables
 ```
 
 | Command | Options |
@@ -130,5 +131,6 @@ npm run legacy:fix -- --accept duplicate_email         # apply fixes, merge acce
 | `legacy:stage` | `--dir` (default `legacy-data/`), `--entity` |
 | `legacy:analyse` | `--entity`, `--dry-run` |
 | `legacy:fix` | `--entity`, `--dry-run`, `--accept` and `--reject`: comma-separated guess types for every row, or `<old CRM ID>:<type>` for one row |
+| `legacy:import` | `--entity`, `--status clean\|approved` (both if not given), `--dry-run` |
 
-`--entity` is `client`, `expert` or `project`. `--dry-run` prints what would happen and saves nothing. To start over, empty the staging table: `TRUNCATE import_rows;`.
+`--entity` is `client`, `expert` or `project`. `--dry-run` prints what would happen and saves nothing. Only `legacy:import` writes to the real tables. To start over, empty the staging table: `TRUNCATE import_rows;`.

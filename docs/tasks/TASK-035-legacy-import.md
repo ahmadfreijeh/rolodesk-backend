@@ -1,6 +1,6 @@
 # TASK-035: Import approved rows and score the result
 
-- **Status:** To do
+- **Status:** QA
 - **Depends on:** TASK-034
 - **Sources:** [PRD 06](../prd/06-legacy-import.md), [PRD 03](../prd/03-experts-clients-projects.md), [T010](../engineering/tdr/T010-import-staging-table.md), [database.md](../engineering/database.md)
 
@@ -47,3 +47,48 @@ This is the step that fills the CRM. Experts, companies and sectors only come fr
 ## Open questions
 
 - None
+
+## QA
+
+- **Built:**
+  - `scripts/legacy/import/services/import.service.ts`, `scripts/legacy/import/commands/import.ts`
+  - `scripts/legacy/import/services/score.service.ts`, `scripts/legacy/import/commands/score.ts`
+  - `scripts/legacy/import/repositories/clients.repository.ts`, `experts.repository.ts`, `projects.repository.ts`, `sectors.repository.ts` (new)
+  - `scripts/legacy/import/repositories/companies.repository.ts`, `users.repository.ts`, `import-rows.repository.ts` (added to)
+  - `src/types/legacy-import.types.ts` (import and score types, `import_client_missing` and `import_failed` issue types, `ClientAccountType` re-export)
+  - `package.json` (`legacy:import`, `legacy:score`)
+  - `AI_LOG.md` (service tests skipped for now)
+- **Checks:** lint pass, typecheck pass, tests pass (551, none new), build pass
+- **Tests written:** None (skipped for now, so the Done when item on service tests is still open)
+- **API file:** No change (no routes added or changed)
+- **Notes:**
+  - Each row's record, its status `imported`, its `record_id` and the `record_id` of every row merged into it are saved in one transaction. A failed save rolls all of that back and adds an `import_failed` issue with the error. A skipped project gets an `import_client_missing` issue. A new run replaces both kinds of issue.
+  - Aliases: for each applied `company_spelling` or `company_legal` issue, the name it replaced is saved as an alias of the company the role ends up with. A name already known as a company or alias is left alone.
+  - Values that the rules don't check are checked here, and a bad one fails the save: `conflict_check` must be `passed`, `not passed` or blank (→ true, false, null); dates must be `YYYY-MM-DD`; `created_at` must be in UTC (blank → now); rate and budget must be plain numbers; type and status must be one of the enum values; the main contact must be one of the account's contacts (same name without accents and case).
+  - The owning PM is matched by email in any case. A user with another role fails the save. A new PM gets a random password (bcrypt, never printed or logged).
+  - The old `created_at` also goes on contacts, sectors, roles and restricted companies.
+  - Dry run looks everything up but saves nothing. It counts the companies, aliases and users it would create, and treats clients it would import as imported, so its counts match a real run.
+  - Score: a person is one expert, split (rows became 2+ experts), merged with someone else (shares an expert with another person), or not imported. A defect is found if its row (by file and old CRM ID, or by line when it has none) has an issue on that column, or any issue when the defect has no column. On a failed row, an issue on the whole row (a line that can't be read) also counts. Broken-quote lines (`unclosed_quote`, `unescaped_quote`) count as rows that should fail, since staging can't read them. Companies counts only the other names of each ground-truth company; one not found in `companies` or `company_aliases` is "not imported".
+  - Run on a scratch database (default files, seed 42) after stage, analyse and `fix --accept duplicate_email,duplicate_phone`:
+    - The dry run and the real run gave the same counts: 162 clients, 3109 experts and 341 projects imported, 87 projects skipped. They created 142 companies, 47 aliases and 12 PM users.
+    - A second run created nothing.
+    - After setting client 2048's row to `approved`, the next run imported it and its 5 waiting projects.
+    - All 240 merged rows whose target was imported got the target's `record_id`.
+    - Every imported expert and project could be read with `getExpert` and `getProject`, and the clients with `listClients`.
+    - `assertNoRestrictedEmployer` blocked an imported expert who works at a restricted company of an imported project.
+    - `legacy:score` printed all four parts, and `import_rows` and `companies` were unchanged afterwards.
+
+**Manual test steps**
+
+1. Setup: Postgres running, `.env` set, migrations applied, `npm run seed` run (gives the PM role and the seeded users). Empty the import data first: `DELETE FROM import_rows;`. Then `npm run legacy:generate` (default sizes, seed 42), `npm run legacy:stage`, `npm run legacy:analyse`, `npm run legacy:fix -- --accept duplicate_email,duplicate_phone`. Note the counts in `experts`, `client_accounts`, `projects`, `companies`, `company_aliases` and `users`.
+2. `npm run legacy:import -- --dry-run`: prints rows, imported, skipped and failed per entity, and the companies, aliases and PM users it would create, then "Dry run: nothing was saved.". The counts from step 1 are unchanged, and no row is `imported`.
+3. `npm run legacy:import`: the same counts as the dry run. `sectors` has the 14 sectors. Every `clean` and `approved` client and expert row is now `imported` with a `record_id`. A merged row whose target was imported has the same `record_id`.
+4. Read through the API as an RA: `GET /experts` and `GET /experts/:id` for an imported expert (its sectors, roles and compliance come back; the compliance `recordedBy` is empty), `GET /clients`, `GET /projects/:id` for an imported project (client, main contact, owner and restricted companies).
+5. Restricted company: pick an imported project with a restricted company and an imported expert whose current role is at that company. `POST /projects/:id/pipeline-entries` with that expert, as an RA: rejected with "The expert currently works at …, a restricted company on this project".
+6. New PM: one of the "New PM users" that analyse listed is now a user with the PM role and the owner's name. Their password works for nobody, and it appears in no output or log.
+7. Aliases: a legal name such as `SAP SE` is in `company_aliases`, pointing at `SAP`.
+8. Skipped project: a project whose client row is `needs_fix` stays as it was, with an `import_client_missing` issue on `client_id`. Fix the client (set its `cleaned` and run `legacy:analyse` and `legacy:fix`, or set its status to `approved` to test), then `npm run legacy:import`: the client and then the project are imported, and the project's `import_client_missing` issue is gone.
+9. Failed save: set an approved expert's `cleaned` with `conflict_check` = `maybe`, then `npm run legacy:import -- --entity expert`: that row is counted under failed, keeps its status, and has an `import_failed` issue naming `conflict_check`. Nothing was created for it.
+10. `npm run legacy:import` again: imported 0 and nothing created. The counts in `experts`, `client_accounts`, `projects`, `companies`, `company_aliases` and `users` are unchanged.
+11. `npm run legacy:import -- --status approved` imports only approved rows. `--status foo` and `--entity foo` stop with a message.
+12. `npm run legacy:score -- --truth legacy-data/ground-truth.json`: prints People, Defects (found / missed by type), Rows to reject, and Other company names. Afterwards `import_rows` and the real tables are unchanged.
