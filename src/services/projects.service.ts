@@ -278,19 +278,26 @@ export async function bookCall(
       );
     }
     const used = await sumProjectCredits(projectId, db);
-    const total = used + creditsFor(billableMinutes(plannedMinutes));
+    const billable = billableMinutes(plannedMinutes);
+    const total = used + creditsFor(billable);
     const budget = project.callBudgetCredits.toNumber();
     if (total > budget) {
       throw new RuleBroken(
         `This call would take the project over its call budget: ${total} of ${budget} credits`,
       );
     }
+    const { hourlyRate, currency } = await getExpertRate(entry.expertId, db);
     const call = await createCall(
       {
         pipelineEntryId: entryId,
         startsAt,
         plannedMinutes,
         status: CallStatus.Scheduled,
+        billableMinutes: billable,
+        rateSnapshot: hourlyRate,
+        currencySnapshot: currency,
+        feeAmount: feeFor(hourlyRate, billable, currency),
+        credits: creditsFor(billable),
         bookedById: userId,
       },
       db,
@@ -307,7 +314,7 @@ export async function bookCall(
   });
 }
 
-// Saves the rate on the call, so later rate changes don't change the fee (PRD 04).
+// Uses the rate locked at booking, and works out fee and credits again from the actual length (PRD 04).
 export async function completeCall(
   projectId: string,
   entryId: string,
@@ -331,7 +338,11 @@ export async function completeCall(
     if (call.status !== CallStatus.Scheduled) {
       throw new RuleBroken(`Only a Scheduled call can be completed. The call is ${call.status}`);
     }
-    const { hourlyRate, currency } = await getExpertRate(entry.expertId, db);
+    // Calls booked before the rate was locked at booking have no snapshot yet.
+    const { hourlyRate, currency } =
+      call.rateSnapshot && call.currencySnapshot
+        ? { hourlyRate: call.rateSnapshot, currency: call.currencySnapshot }
+        : await getExpertRate(entry.expertId, db);
     const billable = billableMinutes(actualMinutes);
     const completed = await updateCallCompletion(
       call.id,

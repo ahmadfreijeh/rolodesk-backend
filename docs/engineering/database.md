@@ -209,7 +209,7 @@ erDiagram
         int actual_minutes
         int billable_minutes
         text status "Pending override, Scheduled, Completed, Void"
-        numeric rate_snapshot "numeric(15,3), rate at completion"
+        numeric rate_snapshot "numeric(15,3), rate at booking"
         char3 currency_snapshot
         numeric fee_amount "numeric(15,3), rounded to currency"
         numeric credits "numeric(10,2)"
@@ -338,7 +338,7 @@ erDiagram
 - **Budget overrides live on the call** (not built yet). When an RA books a call that goes over budget, the call is saved with `status = 'Pending override'` and the expert stays Selected. The owning PM approves it with a reason, and the call becomes Scheduled and the expert moves to Scheduled, or rejects it, and the call becomes Void. Who decided, why and when are saved on the call as `override_by_id`, `override_reason` and `override_at`. These fields are empty for calls booked within budget. Until the override is built, a booking over budget is simply blocked.
 - **Money in any currency.** Rates and fees are `numeric(15,3)`, enough for currencies with 0, 2 or 3 decimals. The service rounds each fee to its currency's decimals, taken from ISO 4217 data in the code: JPY 1500, EUR 225.00, KWD 12.345. A rate can't have more decimals than its currency allows. Rates can't be entered in the app for now, so the import must check this.
 - **Time zone snapshot on the pipeline entry.** `time_zone_snapshot` copies the expert's time zone when they are added to the project, so a later change to their profile doesn't change it here. If it was not known then, reads use the expert's current time zone.
-- **Snapshots on the call.** `rate_snapshot` and `currency_snapshot` copy the expert's rate when the call is completed, so a later rate change doesn't change past fees. `billable_minutes`, `fee_amount` and `credits` are saved too, because a completed call is final.
+- **Snapshots on the call.** `rate_snapshot` and `currency_snapshot` copy the expert's rate when the call is booked, so a rate change after booking doesn't change the call's fee. `billable_minutes`, `fee_amount` and `credits` are saved at booking from the planned length, worked out again from the actual length at completion (a completed call is final), and cleared when the call is voided. Calls booked before this change have no snapshot, and take the expert's current rate when completed.
 - **Budget check.** The service sums `credits` of Completed calls plus planned credits of Scheduled calls for the project. Void calls are left out. This sum runs inside the booking transaction so two RAs can't both book past the budget at the same time.
 
 ## Deleting records (T007)
