@@ -4,11 +4,11 @@ An honest, dated summary of how this project is being built with AI (Claude Code
 
 **When I worked:** in separate blocks of hours over the last two days before Monday, not full days. The recruiter's email gave me until Monday 28 December to submit, but I kept to the time box as much as I could.
 
-**Scope:** there is a lot I would change later. For the sake of time, and because this assessment checks how I steer the AI, I stuck to the flow and the bare minimum of the product instead of focusing fully on the product. This is truest for the frontend: it is only linked to the backend at a basic level. It has its own skills and decision records, and plans and creates its own tasks with them. To stay in sync, it reads the backend's docs, through its Claude settings file, to see what we are working on. For a real production build I would steer the frontend the same way as the backend.
+**Scope:** there is a lot I would change later. For the sake of time, and because this assessment checks how I steer the AI, I stuck to the flow and the bare minimum of the product instead of focusing fully on the product. This is truest for the [frontend](https://github.com/ahmadfreijeh/rolodesk-fe): it is only linked to the backend at a basic level. It has its own skills and decision records, and plans and creates its own tasks with them. To stay in sync, it reads the backend's docs, through its Claude settings file, to see what we are working on. For a real production build I would steer the frontend the same way as the backend.
 
 **Time spent:** about 14 hours, including the frontend repo. Worked out from the session times: Claude's work plus my checking after each reply, at most 15 minutes per check, with longer breaks left out. Time when the backend and frontend ran at the same time is counted once.
 
-**Where it stands:** 29 tasks: 9 Done, 18 built and in QA, 2 not built (sign-out and the logs table). The legacy import isn't built yet.
+**Where it stands:** 29 tasks: 24 Done, 3 in QA (the legacy data generator), 2 not built (sign-out and the logs table). The legacy import isn't built yet.
 
 ## Timeline
 
