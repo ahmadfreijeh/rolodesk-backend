@@ -23,6 +23,7 @@ erDiagram
     experts ||--o{ employments : ""
     experts ||--o{ expert_sectors : ""
     companies ||--o{ employments : ""
+    companies ||--o{ company_aliases : ""
     sectors ||--o{ expert_sectors : ""
 
     client_accounts ||--o{ contacts : ""
@@ -35,7 +36,7 @@ erDiagram
     pipeline_entries ||--o| calls : ""
 ```
 
-`logs` stands alone: it points at any table by name, with no foreign key.
+`logs` stands alone: it points at any table by name, with no foreign key. So does `import_rows`, the import's staging table (see [Import](#import)).
 
 ### Login and access
 
@@ -87,6 +88,7 @@ erDiagram
     companies ||--o{ employments : "employs"
     experts ||--o{ expert_sectors : "works in"
     sectors ||--o{ expert_sectors : "covers"
+    companies ||--o{ company_aliases : "also called"
 
     experts {
         uuid id PK
@@ -118,6 +120,11 @@ erDiagram
         int id PK
         text name
         text slug UK "e.g. acme-motors"
+    }
+    company_aliases {
+        int id PK
+        int company_id FK
+        text name "unique on lower(name)"
     }
     expert_sectors {
         uuid id PK
@@ -217,6 +224,29 @@ erDiagram
     }
 ```
 
+### Import
+
+```mermaid
+erDiagram
+    import_rows |o--o{ import_rows : "merged into"
+
+    import_rows {
+        uuid id PK
+        text entity "client, expert, project"
+        text file "e.g. experts.csv"
+        int line
+        text legacy_id "old CRM ID, null if the row has none"
+        jsonb raw "the record as it was in the file"
+        jsonb cleaned "the record after fixes, null until fix"
+        text status "staged ... merged"
+        jsonb issues "list of issues, default []"
+        uuid merged_into_id FK "→ import_rows, for duplicates"
+        uuid record_id "experts, client_accounts or projects id, null until imported"
+        int attempts "default 0"
+        timestamptz last_run_at
+    }
+```
+
 ## Common columns
 
 - **`created_at` and `updated_at` on every table.** Both are `timestamptz` in UTC and default to `now()`. Prisma's `@updatedAt` sets `updated_at` on every write. On `logs`, which is append-only, rows are never changed, so `updated_at` always equals `created_at`.
@@ -254,12 +284,13 @@ erDiagram
 
 - **companies** and **sectors** are lookup tables, first loaded from the old CRM. The old CRM has no company list, so the import takes companies from the experts' employment text and adds each one that isn't in `companies` yet. Users pick from them rather than typing a company into each record. This keeps names consistent, so the restricted company check matches on IDs, not spelling.
 - **Companies can't be added in the app for now;** they only come from the import. When adding is built, only RAs can do it. Companies can't be edited or removed in version 1, so they have no `deleted_at` yet. Sectors stay fixed.
-- **No other names for now.** A `company_aliases` table (other names such as "Acme" for Acme Motors, so the import can match a company) is left out of this phase. It may come back with the import.
+- **companies → company_aliases (one to many).** Other names for a company, such as "Acme" for Acme Motors or a misspelling the import has seen, so the import can match a company by any of its names (PRD 06). An alias belongs to one company, and a name can be an alias of only one company (unique on `lower(name)`). Aliases are added by the import only, and can't be edited or removed in version 1, so they have no `deleted_at`.
 
 ### Experts (PRD 03)
 
 - **experts ↔ sectors (many to many, through `expert_sectors`).** An expert has one or more sectors, and a sector has many experts. Needed for "search by sector". Removing a sector from an expert soft deletes the row.
 - **experts → employments (one to many), employments → companies (many to one).** An expert has a list of roles, each at a company from the list, with a `start_date` and an `end_date`. A role with no `end_date` is current, so there is no separate current flag. This is what the restricted company check reads (only current, non-deleted rows) and what "search by current or past employer" reads. Removing a role soft deletes the row.
+- **Imported compliance.** An expert imported from the old CRM keeps its terms date and conflict check, with `compliance_recorded_by_id` null and `compliance_recorded_at` set to the import time (PRD 06).
 - **Compliance is stored on the expert, not in its own table.** Each expert has one current compliance state: a terms date and a conflict check result. Only a CO records it, and recording it is the approval (PRD 01), so there is no separate approval step. `compliance_recorded_by_id` and `compliance_recorded_at` say which CO set it and when. "Complete" is worked out from the two fields (terms in the last 12 months and check passed), so it is never stored and can't go stale.
 - **`expiring_soon`** is set by the daily job (PRD 05). It is stored, not computed, because the PRD says the job raises the badge and search must filter by it. When a CO records a new terms date, the same write sets it back to false, so the badge clears right away. The job also clears it from experts who are no longer in the 30-day window, such as those whose compliance has expired.
 
@@ -280,6 +311,17 @@ erDiagram
 - **The audit trail lives in `logs`.** There is no separate audit table. Every stage change writes one log row: `action = 'pipeline.stage'`, `entity = 'pipeline_entries'`, the entry's ID, `before = { stage }` with the old stage, and `after = { stage, reason }`. When the entry is created, `before` is null. The move and its log row are written in one transaction (architecture.md).
 - **From and to are both saved.** Each row stores the old stage in `before`, so the trail shows who, when, from, to and the reason (PRD 02) without depending on the order of rows. This matters for experts brought in by the import, who don't start at Sourced. Sorting by `created_at` gives the trail in order.
 - **Who** is the log row's `user_id`. Moves triggered by calls are logged under the RA who did the call action.
+
+### Import (PRD 06, T010)
+
+- **`import_rows` is the staging table for the old CRM import.** One row per CSV row, broken or not, with the full record in `raw`. Every step after staging reads from here, never from the files.
+- **`cleaned`** holds the record after fixes. Later steps use it when it is set, otherwise `raw`. `raw` is never changed.
+- **`status`** is a Postgres enum: `staged`, `clean`, `needs_fix`, `approved`, `imported`, `failed`, `merged`. Each command picks its rows by status.
+- **`issues`** is a jsonb list. Each item: `column`, `raw`, `issue`, `cleaned`, `applied_rule`, `certain` (the rule has only one answer) and `applied`.
+- **`merged_into_id`** points at the `import_rows` row a duplicate was merged into. Only `merged` rows have it.
+- **`record_id`** is the ID of the record the row became, once imported. A merged row gets the same `record_id` as the row it was merged into. It has no foreign key, because it points at one of three tables, chosen by `entity`.
+- **One row per old record.** `(entity, legacy_id)` is unique where `legacy_id` is set. A row with no ID is unique on `(file, line)`, so staging the same files again doesn't add rows twice.
+- **No `deleted_at`.** Staged rows are never deleted. Contacts have no row of their own: they are part of their client's row.
 
 ### Logs
 
@@ -329,6 +371,8 @@ The services hold the business rules (T001), but the database backs up the ones 
 | No negative budget, rate or length | `CHECK` constraints |
 | Unique emails for active users | Unique index on `lower(email) WHERE deleted_at IS NULL` |
 | No duplicate links | Unique `(expert_id, sector_id)` and `(project_id, company_id)` `WHERE deleted_at IS NULL` |
+| A company name means one company | Unique index on `lower(name)` on `company_aliases` |
+| An old record is staged once | Unique `(entity, legacy_id)` `WHERE legacy_id IS NOT NULL`, and `(file, line)` `WHERE legacy_id IS NULL`, on `import_rows` |
 
 ## Why Postgres
 

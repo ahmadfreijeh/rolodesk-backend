@@ -5,7 +5,7 @@
 
 ## Context
 
-A compliance job must run once a day at 06:00 UTC in the background. It flags experts whose compliance expires within 30 days (PRD 05). More background jobs may come later, such as the import from the old CRM.
+A compliance job must run once a day at 06:00 UTC in the background. It flags experts whose compliance expires within 30 days (PRD 05). More background jobs may come later. The import from the old CRM runs as commands for now and may move to a job later (T010).
 
 ## Decision
 

@@ -11,9 +11,9 @@ Who can do what follows PRD 01. Records are never removed for good. Deleting one
 - Companies come from the experts' employment history in the old CRM. The import adds each one that isn't on the list yet. Sectors come from a list loaded from the old CRM. Until the import is built, both lists start empty.
 - Users pick from that list.
 - Nobody can add a company in the app for now: companies only come from the import. When adding is built, only RAs can do it.
-- Other names for a company (such as "Acme" for Acme Motors) are left out for now. They may come back with the import.
+- A company can have other names (such as "Acme" for Acme Motors). The import uses them to match companies, and adds a spelling once it is accepted ([PRD 06](06-legacy-import.md)).
 - Nobody can edit or remove companies, or add, edit or remove sectors, in version 1.
-- Importing from the old CRM gets its own PRD later.
+- Importing from the old CRM is in [PRD 06](06-legacy-import.md).
 
 ## Experts
 
@@ -76,7 +76,7 @@ Who can do what follows PRD 01. Records are never removed for good. Deleting one
 
 - Editing or removing companies, and managing sectors.
 - Removing any record for good.
-- Importing from the old CRM (it gets its own PRD).
+- Importing from the old CRM (see [PRD 06](06-legacy-import.md)).
 
 ## Open questions
 

@@ -42,7 +42,7 @@ The import from the old CRM needs data to be built and tested against (PRD 03), 
   |---|---|
   | `experts.csv` | name, email, phone, country, bio, rate, currency, sectors, employment history (free text in one column), terms date, conflict check, created at |
   | `clients.csv` | name, type, and the contacts as columns (name, email, phone), created at |
-  | `projects.csv` | client ID, main contact, owner, brief, restricted companies, call budget, status, created at |
+  | `projects.csv` | client ID, main contact, owner, owner email (since TASK-030), brief, restricted companies, call budget, status, created at |
 
 - **Created at:** a UTC time such as `2019-03-04T14:30:00Z`. It goes up with the ID.
 - **Clean means consistent:** every ID points at a real row, a project's main contact is one of its client's contacts, and end dates aren't before start dates.

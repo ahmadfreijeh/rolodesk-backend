@@ -64,6 +64,25 @@ The BullMQ worker runs in its own process (`src/worker.ts`, `npm run worker`), a
 - Each run sets `expiring_soon` on experts whose compliance is complete but expires within 30 days, and clears it from everyone else.
 - A failed run is tried 3 times in total, waiting 1 minute, then 2. After that, the next run is the next day.
 
+## Old CRM import
+
+The import (PRD 06, T010) isn't a request either. It is four commands, each with an entry point in `src/cli/` that calls one service, like the daily job does. The services use repositories as usual.
+
+```mermaid
+flowchart LR
+    CSV[("CSV files")] --> Stage["legacy:stage"]
+    Stage --> Rows[("import_rows")]
+    Rows --> Analyse["legacy:analyse"] --> Rows
+    Rows --> Fix["legacy:fix"] --> Rows
+    Rows --> Import["legacy:import"] --> DB[("experts, clients,<br/>projects, ...")]
+```
+
+- Only `legacy:stage` reads the CSV files. Only `legacy:import` writes to the real tables.
+- Every command handles clients, then experts, then projects, and takes `--entity` to run one only. Analyse, fix and import take `--dry-run`.
+- The cleaning and matching rules are plain functions in `src/lib/legacy/`, so they can be tested without a database.
+- The import service creates records through each module's service (experts, clients, projects, companies, users), never through their repositories (T001).
+- `legacy:score` reads `import_rows` and the generator's `ground-truth.json` and prints how well the import did.
+
 ## Layers
 
 ### Route
@@ -157,7 +176,9 @@ src/
   errors/           named errors and the error handler
   types/            all types and interfaces, one file per domain (plus the constant a type is built from, e.g. ROLE_NAMES)
   jobs/             BullMQ job definitions
+  cli/              entry points of the old CRM import commands (legacy:stage, analyse, fix, import, score)
   lib/              logger.ts, error-log.ts, redis.ts, password.ts, jwt.ts
+    legacy/         import rules: value cleaning, synonym maps, company and duplicate matching (no database)
 prisma/             schema, migrations, seed.ts runner and seeders/ (npm run seed)
 scripts/
   legacy/           fake old CRM export for testing the import (npm run legacy:generate, TASK-027); not in the build
