@@ -317,7 +317,7 @@ erDiagram
 - **`import_rows` is the staging table for the old CRM import.** One row per CSV row, broken or not, with the full record in `raw`. Every step after staging reads from here, never from the files.
 - **`cleaned`** holds the record after fixes. Later steps use it when it is set, otherwise `raw`. `raw` is never changed.
 - **`status`** is a Postgres enum: `staged`, `clean`, `needs_fix`, `approved`, `imported`, `failed`, `merged`. Each command picks its rows by status.
-- **`issues`** is a jsonb list. Each item: `column`, `raw`, `issue`, `cleaned`, `applied_rule`, `certain` (the rule has only one answer) and `applied`.
+- **`issues`** is a jsonb list. Each item: `column`, `raw`, `issue`, `cleaned`, `applied_rule`, `certain` (the rule has only one answer), `applied` and `rejected` (a guess a person turned down).
 - **`merged_into_id`** points at the `import_rows` row a duplicate was merged into. Only `merged` rows have it.
 - **`record_id`** is the ID of the record the row became, once imported. A merged row gets the same `record_id` as the row it was merged into. It has no foreign key, because it points at one of three tables, chosen by `entity`.
 - **One row per old record.** `(entity, legacy_id)` is unique where `legacy_id` is set. A row with no ID is unique on `(file, line)`, so staging the same files again doesn't add rows twice.

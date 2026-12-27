@@ -23,6 +23,8 @@ export interface ImportIssue {
   // True if the rule has only one possible answer.
   certain: boolean;
   applied: boolean;
+  // True if a person turned the guess down with legacy:fix --reject.
+  rejected?: boolean;
 }
 
 // A CSV line read into values by header name, or the text of a line that
@@ -187,4 +189,113 @@ export interface AnalysedRow {
   status: ImportStatus;
   issues: ImportIssue[];
   values: ImportRecord;
+}
+
+// Every issue type the rules write, for checking legacy:fix --accept and
+// --reject (TASK-034). Keep in step with the rules.
+export const ISSUE_TYPES = [
+  'stage_unreadable_line',
+  'stage_no_id',
+  'stage_expert_no_email',
+  'record_unreadable',
+  'required_blank',
+  'garbled_text',
+  'whitespace',
+  'email_invalid',
+  'phone_invalid',
+  'date_format',
+  'date_ambiguous',
+  'date_impossible',
+  'date_unreadable',
+  'created_at_format',
+  'created_at_no_zone',
+  'created_at_offset',
+  'created_at_zone_name',
+  'created_at_zone_unknown',
+  'created_at_unreadable',
+  'rate_format',
+  'rate_other_currency',
+  'rate_decimals',
+  'rate_unreadable',
+  'picklist_spelling',
+  'picklist_unknown',
+  'sectors_none',
+  'employment_format',
+  'employment_dates',
+  'employment_unreadable',
+  'company_case',
+  'company_alias',
+  'company_legal',
+  'company_spelling',
+  'duplicate_email',
+  'duplicate_phone',
+  'duplicate_name',
+  'missing_client',
+  'contact_name',
+  'contact_spelling',
+  'contact_unknown',
+  'owner_email_case',
+  'owner_email_close',
+  'owner_not_pm',
+  'merge_filled',
+  'import_client_missing',
+  'import_failed',
+] as const;
+
+// The types that can be a guess, so --accept and --reject take only these.
+export const GUESS_ISSUES = [
+  'email_invalid',
+  'phone_invalid',
+  'date_ambiguous',
+  'rate_other_currency',
+  'rate_decimals',
+  'employment_format',
+  'company_spelling',
+  'duplicate_email',
+  'duplicate_phone',
+  'duplicate_name',
+  'contact_spelling',
+  'owner_email_close',
+] as const satisfies readonly (typeof ISSUE_TYPES)[number][];
+
+export const DUPLICATE_ISSUES = [
+  'duplicate_email',
+  'duplicate_phone',
+  'duplicate_name',
+] as const satisfies readonly DuplicateKind[];
+
+// One --accept or --reject value: a guess type on every row, or on the row
+// with this old CRM ID.
+export interface FixChoice {
+  legacyId: string | null;
+  type: string;
+}
+
+export interface FixOptions {
+  entity?: ImportEntity;
+  dryRun?: boolean;
+  accept?: FixChoice[];
+  reject?: FixChoice[];
+}
+
+// Rows fixed by entity, by the status they got, and the issues applied,
+// rejected and merged on by type in this run.
+export interface FixSummary {
+  entity: ImportEntity;
+  rows: number;
+  byStatus: Partial<Record<ImportStatus, number>>;
+  applied: Record<string, number>;
+  rejected: Record<string, number>;
+  merged: Record<string, number>;
+}
+
+// A row as fix holds it while it works: its record and what will be saved.
+// record is null if the row has no set of values by column.
+export interface FixRow {
+  row: ImportRow;
+  record: ImportRecord | null;
+  status: ImportStatus;
+  issues: ImportIssue[];
+  mergedIntoId: string | null;
+  recordId: string | null;
 }

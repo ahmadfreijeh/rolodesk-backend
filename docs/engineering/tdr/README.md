@@ -13,7 +13,7 @@ One file per decision, numbered T001, T002 and so on. Each record covers the con
 | [T007](T007-soft-delete.md) | Soft delete, no hard deletes | Accepted |
 | [T008](T008-runtime-tooling.md) | Runtime and tooling: Node 22 ESM, npm, ESLint + Prettier | Accepted |
 | [T009](T009-jwt-access-token.md) | Login with a 7-day JWT access token in the `Authorization` header, user loaded on every request | Accepted |
-| [T010](T010-import-staging-table.md) | Import the old CRM through the `import_rows` staging table: stage, analyse, fix, import | Accepted |
+| [T010](T010-import-staging-table.md) | Import the old CRM through the `import_rows` staging table: stage, analyse, fix, import; guesses accepted or rejected by type or row | Accepted |
 
 ## Adding a record
 

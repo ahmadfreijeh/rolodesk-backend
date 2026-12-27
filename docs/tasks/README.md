@@ -37,5 +37,5 @@ Implementation tasks, in build order. Each one solves one problem and says what,
 | [TASK-031](TASK-031-legacy-stage.md) | Stage the old CRM files into import_rows | QA | TASK-030 |
 | [TASK-032](TASK-032-legacy-analyse-values.md) | Analyse staged rows: values and picklists | QA | TASK-031 |
 | [TASK-033](TASK-033-legacy-analyse-matching.md) | Analyse staged rows: companies, duplicates and project links | QA | TASK-032 |
-| [TASK-034](TASK-034-legacy-fix.md) | Apply fixes and merge duplicates in import_rows | To do | TASK-033 |
+| [TASK-034](TASK-034-legacy-fix.md) | Apply fixes and merge duplicates in import_rows | QA | TASK-033 |
 | [TASK-035](TASK-035-legacy-import.md) | Import approved rows and score the result | To do | TASK-034 |

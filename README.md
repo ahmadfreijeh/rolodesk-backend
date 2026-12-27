@@ -122,11 +122,13 @@ The import runs as commands, in this order (PRD 06, [T010](docs/engineering/tdr/
 ```bash
 npm run legacy:stage                                   # read the CSV files into import_rows
 npm run legacy:analyse                                 # check each row and write its issues
+npm run legacy:fix -- --accept duplicate_email         # apply fixes, merge accepted duplicates
 ```
 
 | Command | Options |
 |---|---|
 | `legacy:stage` | `--dir` (default `legacy-data/`), `--entity` |
 | `legacy:analyse` | `--entity`, `--dry-run` |
+| `legacy:fix` | `--entity`, `--dry-run`, `--accept` and `--reject`: comma-separated guess types for every row, or `<old CRM ID>:<type>` for one row |
 
 `--entity` is `client`, `expert` or `project`. `--dry-run` prints what would happen and saves nothing. To start over, empty the staging table: `TRUNCATE import_rows;`.

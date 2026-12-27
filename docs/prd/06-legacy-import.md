@@ -62,7 +62,7 @@ Every CSV row becomes one row in `import_rows`, even if it is broken. It keeps:
 ## Certain fixes and guesses
 
 - **Certain:** the rule has only one possible answer. Fix applies it without asking. Examples: a rate written `$450` or `60,000 yen`, `4.5k`, a known spelling of a picklist value (`U.K.`, `Pharma`, `PE`, `active`), a date in another format that can only be read one way, stray spaces, garbled accents (`JosÃ©`), and a `created_at` with an offset or zone name.
-- **Guess:** more than one answer is possible. Fix applies it only when told to, by issue type (`legacy:fix --accept company_spelling,duplicate_email`). Examples: a company with a close spelling, a likely duplicate expert, a close PM email, a date like `03/04/2019` that could be read either way.
+- **Guess:** more than one answer is possible. Fix applies it only when told to, by issue type or for one row (`legacy:fix --accept company_spelling,duplicate_email,105319:duplicate_name`). A person turns a guess down the same way with `--reject`: it is never applied and no longer holds the row back. Examples: a company with a close spelling, a likely duplicate expert, a close PM email, a date like `03/04/2019` that could be read either way.
 - **No fix:** some issues have nothing to suggest, such as a blank phone, a blank rate, a missing client or an impossible date (`31/02/2018`). The row stays `needs_fix` until someone sets its `cleaned` record.
 - Until a review screen exists, a person changes `cleaned` in the database and runs analyse again.
 
