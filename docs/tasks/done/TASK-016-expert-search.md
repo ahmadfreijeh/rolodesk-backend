@@ -1,8 +1,8 @@
 # TASK-016: Expert list and search
 
-- **Status:** QA
+- **Status:** Done
 - **Depends on:** TASK-014, TASK-015
-- **Sources:** [PRD 03](../prd/03-experts-clients-projects.md), [database.md](../engineering/database.md), [architecture.md](../engineering/architecture.md)
+- **Sources:** [PRD 03](../../prd/03-experts-clients-projects.md), [database.md](../../engineering/database.md), [architecture.md](../../engineering/architecture.md)
 
 ## What
 

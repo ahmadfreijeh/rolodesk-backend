@@ -1,8 +1,8 @@
 # TASK-022: Move an expert through the pipeline
 
-- **Status:** QA
+- **Status:** Done
 - **Depends on:** TASK-015, TASK-021
-- **Sources:** [PRD 02](../prd/02-pipeline.md), [database.md](../engineering/database.md), [architecture.md](../engineering/architecture.md)
+- **Sources:** [PRD 02](../../prd/02-pipeline.md), [database.md](../../engineering/database.md), [architecture.md](../../engineering/architecture.md)
 
 ## What
 

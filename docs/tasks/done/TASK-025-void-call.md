@@ -1,8 +1,8 @@
 # TASK-025: Void a booked call when the expert leaves the project
 
-- **Status:** QA
+- **Status:** Done
 - **Depends on:** TASK-023
-- **Sources:** [PRD 04](../prd/04-calls-billing.md), [PRD 02](../prd/02-pipeline.md), [database.md](../engineering/database.md)
+- **Sources:** [PRD 04](../../prd/04-calls-billing.md), [PRD 02](../../prd/02-pipeline.md), [database.md](../../engineering/database.md)
 
 ## What
 

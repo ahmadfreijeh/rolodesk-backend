@@ -1,8 +1,8 @@
 # TASK-026: Show credits used and over budget on projects
 
-- **Status:** QA
+- **Status:** Done
 - **Depends on:** TASK-024
-- **Sources:** [PRD 04](../prd/04-calls-billing.md), [database.md](../engineering/database.md)
+- **Sources:** [PRD 04](../../prd/04-calls-billing.md), [database.md](../../engineering/database.md)
 
 ## What
 

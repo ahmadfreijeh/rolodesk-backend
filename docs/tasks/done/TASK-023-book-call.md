@@ -1,8 +1,8 @@
 # TASK-023: Book a call
 
-- **Status:** QA
+- **Status:** Done
 - **Depends on:** TASK-021, TASK-022
-- **Sources:** [PRD 04](../prd/04-calls-billing.md), [PRD 02](../prd/02-pipeline.md), [database.md](../engineering/database.md), [architecture.md](../engineering/architecture.md)
+- **Sources:** [PRD 04](../../prd/04-calls-billing.md), [PRD 02](../../prd/02-pipeline.md), [database.md](../../engineering/database.md), [architecture.md](../../engineering/architecture.md)
 
 ## What
 

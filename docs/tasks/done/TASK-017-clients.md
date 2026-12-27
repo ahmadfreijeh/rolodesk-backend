@@ -1,8 +1,8 @@
 # TASK-017: Client accounts and contacts
 
-- **Status:** QA
+- **Status:** Done
 - **Depends on:** TASK-011
-- **Sources:** [PRD 03](../prd/03-experts-clients-projects.md), [database.md](../engineering/database.md)
+- **Sources:** [PRD 03](../../prd/03-experts-clients-projects.md), [database.md](../../engineering/database.md)
 
 ## What
 
