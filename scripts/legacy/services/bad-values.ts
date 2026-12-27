@@ -19,6 +19,7 @@ import {
 } from '../constants/spellings.js';
 import { inOfficeTime } from '../helpers/times.js';
 import {
+  closeEmail,
   garble,
   impossibleDate,
   invalidEmail,
@@ -221,6 +222,7 @@ export function plantBadValues(seed: number, messy: LegacyMessyData): LegacyLine
     { ...whitespace, columns: ['name', ...CONTACT_NAMES, ...CONTACT_EMAILS] },
   ]);
 
+  const ownerEmails = new Set(messy.owners.map(({ email }) => email));
   // Clients deleted long ago, with IDs from before the oldest one left.
   const firstClient = Math.min(...data.clients.map((row) => Number(row.client_id)));
   damageValues('projects.csv', data.projects, projectId, [
@@ -239,6 +241,13 @@ export function plantBadValues(seed: number, messy: LegacyMessyData): LegacyLine
     },
     { ...garbled, columns: ['main_contact', 'owner'] },
     { ...whitespace, columns: ['main_contact', 'owner'] },
+    // PMs typed their own email by hand, so the same PM's email varies (TASK-030).
+    ...(['case', 'typo', 'domain'] as const).map((style) => ({
+      type: `owner_email_${style}`,
+      rate: RATES.ownerEmail,
+      columns: ['owner_email' as const],
+      change: (value: string) => closeEmail(random, style, value, ownerEmails),
+    })),
   ]);
 
   const damages: LegacyLineDamages = {

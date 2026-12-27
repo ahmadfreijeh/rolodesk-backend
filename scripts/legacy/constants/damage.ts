@@ -17,6 +17,8 @@ export const RATES = {
   whitespace: 0.05,
   missingClient: 0.04,
   drift: 0.1,
+  // Each of the three kinds of close owner email, so about 5% in all.
+  ownerEmail: 0.017,
 };
 
 // Rows per file whose line is damaged: 11 with no ID, which are rejected, and 6

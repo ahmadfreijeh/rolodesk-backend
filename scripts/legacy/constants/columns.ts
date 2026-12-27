@@ -40,6 +40,7 @@ export const PROJECT_COLUMNS: (keyof LegacyProjectRow)[] = [
   'client_id',
   'main_contact',
   'owner',
+  'owner_email',
   'brief',
   'restricted_companies',
   'call_budget',

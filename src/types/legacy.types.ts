@@ -87,6 +87,7 @@ export interface LegacyProjectRow {
   client_id: string;
   main_contact: string;
   owner: string;
+  owner_email: string;
   brief: string;
   restricted_companies: string;
   call_budget: string;
@@ -104,12 +105,21 @@ export interface LegacyData {
 // hold only the full name, which can't be split safely ("Juan Manuel de Vries").
 export interface LegacyCleanData extends LegacyData {
   expertNames: Map<string, { first: string; last: string }>;
+  owners: LegacyTruthOwner[];
 }
 
 // One real person or client, and every row that is really them.
 export interface LegacyTruthEntity {
   id: string;
   name: string;
+  rowIds: string[];
+}
+
+// A PM who owns projects: their real name and email, and the project row IDs
+// they own (TASK-030).
+export interface LegacyTruthOwner {
+  name: string;
+  email: string;
   rowIds: string[];
 }
 
@@ -188,6 +198,7 @@ export interface LegacyMessyData {
   people: LegacyTruthEntity[];
   clients: LegacyTruthEntity[];
   companies: LegacyTruthCompany[];
+  owners: LegacyTruthOwner[];
   defects: LegacyPlantedDefect[];
 }
 
@@ -197,5 +208,6 @@ export interface LegacyGroundTruth {
   people: LegacyTruthEntity[];
   clients: LegacyTruthEntity[];
   companies: LegacyTruthCompany[];
+  owners: LegacyTruthOwner[];
   defects: LegacyDefect[];
 }

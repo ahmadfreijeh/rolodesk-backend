@@ -234,6 +234,7 @@ export function plantDuplicates(seed: number, clean: LegacyCleanData): LegacyMes
     data: { experts, clients: clean.clients, projects },
     people: truthEntities('person', people, expertCopies),
     clients: truthEntities('client', clients),
+    owners: clean.owners,
     // In the order of the company list, so it doesn't depend on who came first.
     companies: COMPANIES.filter(({ name }) => otherNames.has(name)).map(({ name }) => ({
       name,

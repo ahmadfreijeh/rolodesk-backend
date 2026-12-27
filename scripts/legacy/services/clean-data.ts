@@ -10,11 +10,12 @@ import type {
   LegacyProjectRow,
   LegacyRegion,
   LegacySizes,
+  LegacyTruthOwner,
 } from '../../../src/types/legacy.types.js';
 import { COMPANIES } from '../constants/companies.js';
 import { DUPLICATES_FROM, EXPORT_DATE, RECORDS_FROM } from '../constants/dates.js';
 import { AREAS, FIRM_TYPES, LEVELS, REGIONS, TOPICS } from '../constants/vocabulary.js';
-import { createPeople, createRegions } from '../helpers/people.js';
+import { EMAIL_DOMAINS, createPeople, createRegions, emailPart } from '../helpers/people.js';
 import { createdTimes } from '../helpers/times.js';
 
 // The old CRM numbered each kind of record from its own starting point.
@@ -165,18 +166,40 @@ function buildClients(
   });
 }
 
+// Each owner's email is made from their name, with no random draws, so adding
+// it (TASK-030) left the rest of the clean data as it was.
+function ownerEmails(owners: { first: string; last: string }[]): string[] {
+  const taken = new Set<string>();
+  return owners.map(({ first, last }, index) => {
+    const user = `${emailPart(first)}.${emailPart(last)}`;
+    const domain = EMAIL_DOMAINS[index % EMAIL_DOMAINS.length];
+    let email = `${user}@${domain}`;
+    for (let n = 2; taken.has(email); n++) {
+      email = `${user}${n}@${domain}`;
+    }
+    taken.add(email);
+    return email;
+  });
+}
+
 function buildProjects(
   count: number,
   random: Faker,
   regions: LegacyRegion[],
   clients: LegacyClientRow[],
-): LegacyProjectRow[] {
+): { projects: LegacyProjectRow[]; owners: LegacyTruthOwner[] } {
   const created = createdTimes(random, count, RECORDS_FROM, EXPORT_DATE);
-  const owners = Array.from({ length: OWNERS }, () => {
+  const names = Array.from({ length: OWNERS }, () => {
     const { faker } = random.helpers.arrayElement(regions);
-    return faker.person.firstName() + ' ' + faker.person.lastName();
+    return { first: faker.person.firstName(), last: faker.person.lastName() };
   });
-  return Array.from({ length: count }, (_, index) => {
+  const emails = ownerEmails(names);
+  const owners = names.map(({ first, last }, index) => ({
+    name: `${first} ${last}`,
+    email: emails[index],
+    rowIds: [] as string[],
+  }));
+  const projects = Array.from({ length: count }, (_, index) => {
     const client = random.helpers.arrayElement(clients);
     const contacts = [client.contact_1_name, client.contact_2_name, client.contact_3_name];
     const sector = random.helpers.arrayElement(COMPANIES).sector;
@@ -186,11 +209,16 @@ function buildProjects(
     );
     const topic = random.helpers.arrayElement(TOPICS);
     const area = random.helpers.arrayElement(AREAS).toLowerCase();
+    const projectId = idAt(FIRST_ID.projects, index);
+    const contact = random.helpers.arrayElement(contacts.filter((name) => name !== ''));
+    const owner = random.helpers.arrayElement(owners);
+    owner.rowIds.push(projectId);
     return {
-      project_id: idAt(FIRST_ID.projects, index),
+      project_id: projectId,
       client_id: client.client_id,
-      main_contact: random.helpers.arrayElement(contacts.filter((name) => name !== '')),
-      owner: random.helpers.arrayElement(owners),
+      main_contact: contact,
+      owner: owner.name,
+      owner_email: owner.email,
       brief: `${sector}, ${random.helpers.arrayElement(REGIONS)}: calls with former heads of ${area} about ${topic}.`,
       restricted_companies: restricted.map((company) => company.name).join('; '),
       // 1 to 20 credits, in half credits.
@@ -199,6 +227,8 @@ function buildProjects(
       created_at: created[index],
     };
   });
+  // Owners who got no project aren't in the files, so they aren't in the truth.
+  return { projects, owners: owners.filter(({ rowIds }) => rowIds.length > 0) };
 }
 
 // Clean, consistent data: every reference points at a real row. The mess is
@@ -212,6 +242,6 @@ export function buildCleanData(seed: number, sizes: LegacySizes): LegacyCleanDat
   const expertNames: LegacyCleanData['expertNames'] = new Map();
   const experts = buildExperts(sizes.experts, random, regions, person, expertNames);
   const clients = buildClients(sizes.clients, random, regions, person);
-  const projects = buildProjects(sizes.projects, random, regions, clients);
-  return { experts, clients, projects, expertNames };
+  const { projects, owners } = buildProjects(sizes.projects, random, regions, clients);
+  return { experts, clients, projects, expertNames, owners };
 }

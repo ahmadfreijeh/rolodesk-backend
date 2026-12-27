@@ -62,6 +62,10 @@ export function buildGroundTruth(
     people: withRealIds('experts.csv', messy.people),
     clients: withRealIds('clients.csv', messy.clients),
     companies: messy.companies,
+    owners: messy.owners.map((owner) => ({
+      ...owner,
+      rowIds: owner.rowIds.filter((id) => !losesId(damages, 'projects.csv', id)),
+    })),
     defects: withLines(messy, damages),
   };
 }

@@ -33,7 +33,7 @@ Implementation tasks, in build order. Each one solves one problem and says what,
 | [TASK-027](TASK-027-legacy-clean-data.md) | Generate clean legacy CSV files from a seed | QA | TASK-001 |
 | [TASK-028](TASK-028-legacy-duplicates.md) | Plant duplicate people and company name variants | QA | TASK-027 |
 | [TASK-029](TASK-029-legacy-bad-values.md) | Plant bad values, broken references and rows to reject | QA | TASK-028 |
-| [TASK-030](TASK-030-legacy-owner-emails.md) | Add owner emails to projects and plant close variants | To do | TASK-029 |
+| [TASK-030](TASK-030-legacy-owner-emails.md) | Add owner emails to projects and plant close variants | QA | TASK-029 |
 | [TASK-031](TASK-031-legacy-stage.md) | Stage the old CRM files into import_rows | To do | TASK-030 |
 | [TASK-032](TASK-032-legacy-analyse-values.md) | Analyse staged rows: values and picklists | To do | TASK-031 |
 | [TASK-033](TASK-033-legacy-analyse-matching.md) | Analyse staged rows: companies, duplicates and project links | To do | TASK-032 |
