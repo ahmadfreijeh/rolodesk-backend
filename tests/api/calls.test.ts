@@ -122,8 +122,20 @@ describe('POST /projects/:id/pipeline-entries/:entryId/call (TASK-023)', () => {
     vi.mocked(lockPipelineEntry).mockResolvedValue(entryRecord({ stage }));
     vi.mocked(hasCall).mockResolvedValue(false);
     vi.mocked(sumProjectCredits).mockResolvedValue(used);
+    vi.mocked(findActiveExpertRate).mockResolvedValue({
+      hourlyRate: new Prisma.Decimal(300),
+      currency: 'EUR',
+    });
     vi.mocked(createCall).mockImplementation(async (data) =>
-      callRecord({ startsAt: data.startsAt, plannedMinutes: data.plannedMinutes }),
+      callRecord({
+        startsAt: data.startsAt,
+        plannedMinutes: data.plannedMinutes,
+        billableMinutes: data.billableMinutes,
+        rateSnapshot: data.rateSnapshot,
+        currencySnapshot: data.currencySnapshot,
+        feeAmount: data.feeAmount,
+        credits: new Prisma.Decimal(data.credits),
+      }),
     );
     vi.mocked(updatePipelineEntryStage).mockImplementation(async (_id, data) =>
       entryRecord({ stage: data.stage }),
@@ -141,9 +153,9 @@ describe('POST /projects/:id/pipeline-entries/:entryId/call (TASK-023)', () => {
       startsAt: FUTURE,
       plannedMinutes: 60,
       actualMinutes: null,
-      billableMinutes: null,
-      credits: null,
-      fee: null,
+      billableMinutes: 60,
+      credits: 1,
+      fee: { amount: 300, currency: 'EUR' },
       bookedBy: { id: RA_ID, name: 'Seed RA' },
       completedBy: null,
       completedAt: null,
@@ -153,6 +165,16 @@ describe('POST /projects/:id/pipeline-entries/:entryId/call (TASK-023)', () => {
       { stage: 'Scheduled', reason: null, updatedById: RA_ID },
       expect.anything(),
     );
+  });
+
+  it('returns 404 "Expert not found" when the expert was deleted', async () => {
+    setupBooking();
+    vi.mocked(findActiveExpertRate).mockResolvedValue(null);
+
+    const res = await book({ startsAt: FUTURE, plannedMinutes: 60 });
+
+    expect(res.status).toBe(404);
+    expect(res.body.error.message).toBe('Expert not found');
   });
 
   it('returns 422 for a Screened expert', async () => {
@@ -285,13 +307,19 @@ describe('GET /projects/:id shows each entry with its call (TASK-023)', () => {
 });
 
 describe('PATCH /projects/:id/pipeline-entries/:entryId/call/complete (TASK-024)', () => {
-  function setupCompletion(call = callRecord({ status: 'Scheduled' })) {
+  // Booked for 60 minutes at a locked 300 EUR.
+  function setupCompletion(
+    call = callRecord({
+      status: 'Scheduled',
+      billableMinutes: 60,
+      rateSnapshot: new Prisma.Decimal(300),
+      currencySnapshot: 'EUR',
+      feeAmount: new Prisma.Decimal(300),
+      credits: new Prisma.Decimal(1),
+    }),
+  ) {
     vi.mocked(findActiveProject).mockResolvedValue(projectRecord());
     vi.mocked(lockPipelineEntry).mockResolvedValue(entryRecord({ stage: 'Scheduled', call }));
-    vi.mocked(findActiveExpertRate).mockResolvedValue({
-      hourlyRate: new Prisma.Decimal(300),
-      currency: 'EUR',
-    });
     vi.mocked(updateCallCompletion).mockImplementation(async (id, data) =>
       callRecord({
         id,
@@ -363,14 +391,14 @@ describe('PATCH /projects/:id/pipeline-entries/:entryId/call/complete (TASK-024)
     expect(res.body.error.message).toBe('This project is closed');
   });
 
-  it('returns 404 "Expert not found" when the expert was deleted', async () => {
+  it('uses the rate locked at booking even if the expert was deleted since', async () => {
     setupCompletion();
     vi.mocked(findActiveExpertRate).mockResolvedValue(null);
 
     const res = await complete({ actualMinutes: 37 });
 
-    expect(res.status).toBe(404);
-    expect(res.body.error.message).toBe('Expert not found');
+    expect(res.status).toBe(200);
+    expect(res.body.fee).toEqual({ amount: 225, currency: 'EUR' });
   });
 
   it.each(['PM', 'CO'] as const)('returns 403 for a %s', async (role) => {

@@ -89,18 +89,29 @@ describe('bookCall (TASK-023)', () => {
     entry = entryRecord(),
     called = false,
     used = 0,
+    rate = { hourlyRate: new Prisma.Decimal(300), currency: 'EUR' },
   }: {
     project?: ReturnType<typeof projectRecord> | null;
     entry?: ReturnType<typeof entryRecord> | null;
     called?: boolean;
     used?: number;
+    rate?: { hourlyRate: Prisma.Decimal; currency: string } | null;
   } = {}) {
     vi.mocked(lockActiveProject).mockResolvedValue(project);
     vi.mocked(lockPipelineEntry).mockResolvedValue(entry);
     vi.mocked(hasCall).mockResolvedValue(called);
     vi.mocked(sumProjectCredits).mockResolvedValue(used);
+    vi.mocked(findActiveExpertRate).mockResolvedValue(rate);
     vi.mocked(createCall).mockImplementation(async (data) =>
-      callRecord({ startsAt: data.startsAt, plannedMinutes: data.plannedMinutes }),
+      callRecord({
+        startsAt: data.startsAt,
+        plannedMinutes: data.plannedMinutes,
+        billableMinutes: data.billableMinutes,
+        rateSnapshot: data.rateSnapshot,
+        currencySnapshot: data.currencySnapshot,
+        feeAmount: data.feeAmount,
+        credits: new Prisma.Decimal(data.credits),
+      }),
     );
     echoStageUpdate();
   }
@@ -119,6 +130,11 @@ describe('bookCall (TASK-023)', () => {
         startsAt: START,
         plannedMinutes: 60,
         status: 'Scheduled',
+        billableMinutes: 60,
+        rateSnapshot: new Prisma.Decimal(300),
+        currencySnapshot: 'EUR',
+        feeAmount: new Prisma.Decimal(300),
+        credits: 1,
         bookedById: RA_ID,
       },
       TX,
@@ -134,13 +150,32 @@ describe('bookCall (TASK-023)', () => {
       startsAt: START,
       plannedMinutes: 60,
       actualMinutes: null,
-      billableMinutes: null,
-      credits: null,
-      fee: null,
+      billableMinutes: 60,
+      credits: 1,
+      fee: { amount: 300, currency: 'EUR' },
       bookedBy: { id: RA_ID, name: 'Seed RA' },
       completedBy: null,
       completedAt: null,
     });
+  });
+
+  it("locks the expert's rate and currency, read inside the transaction", async () => {
+    setup({ rate: { hourlyRate: new Prisma.Decimal('16.46'), currency: 'KWD' } });
+
+    await book(37);
+
+    expect(findActiveExpertRate).toHaveBeenCalledWith(EXPERT_ID, TX);
+    const data = vi.mocked(createCall).mock.calls[0][0];
+    expect(data).toMatchObject({ billableMinutes: 45, currencySnapshot: 'KWD', credits: 0.75 });
+    expect(data.rateSnapshot.toString()).toBe('16.46');
+    expect(data.feeAmount.toString()).toBe('12.345');
+  });
+
+  it('throws 404 "Expert not found" when the expert was deleted', async () => {
+    setup({ rate: null });
+
+    await expect(book()).rejects.toEqual(new NotFound('Expert not found'));
+    expect(createCall).not.toHaveBeenCalled();
   });
 
   it('locks the project and the entry inside the transaction', async () => {
@@ -242,12 +277,22 @@ describe('bookCall (TASK-023)', () => {
 });
 
 describe('completeCall (TASK-024)', () => {
-  const scheduled = () => callRecord({ status: 'Scheduled', plannedMinutes: 60 });
+  // A call booked for 60 minutes at the locked rate.
+  const scheduled = (rateSnapshot = new Prisma.Decimal(300), currencySnapshot = 'EUR') =>
+    callRecord({
+      status: 'Scheduled',
+      plannedMinutes: 60,
+      billableMinutes: 60,
+      rateSnapshot,
+      currencySnapshot,
+      feeAmount: rateSnapshot,
+      credits: new Prisma.Decimal(1),
+    });
 
   function setup({
     project = projectRecord(),
     entry = entryRecord({ stage: 'Scheduled', call: scheduled() }),
-    rate = { hourlyRate: new Prisma.Decimal(300), currency: 'EUR' },
+    rate = { hourlyRate: new Prisma.Decimal(500), currency: 'EUR' },
   }: {
     project?: ReturnType<typeof projectRecord> | null;
     entry?: ReturnType<typeof entryRecord> | null;
@@ -329,12 +374,38 @@ describe('completeCall (TASK-024)', () => {
     );
   });
 
-  it('reads the rate of the entry expert inside the transaction', async () => {
+  it("uses the rate locked at booking, not the expert's current rate", async () => {
+    // Booked at 300 EUR; the expert now earns 500 EUR.
     setup();
 
-    await complete();
+    await complete(37);
+
+    expect(findActiveExpertRate).not.toHaveBeenCalled();
+    expect(savedData().rateSnapshot.toString()).toBe('300');
+    expect(savedData().feeAmount.toFixed(2)).toBe('225.00');
+  });
+
+  it('overwrites the booked fee and credits when the call runs longer than planned', async () => {
+    setup();
+
+    const view = await complete(80);
+
+    expect(view).toMatchObject({ billableMinutes: 90, credits: 1.5, fee: { amount: 450 } });
+  });
+
+  it('a call booked before rates were locked reads the rate of the entry expert inside the transaction', async () => {
+    setup({
+      entry: entryRecord({
+        stage: 'Scheduled',
+        call: callRecord({ status: 'Scheduled', plannedMinutes: 60 }),
+      }),
+      rate: { hourlyRate: new Prisma.Decimal(300), currency: 'EUR' },
+    });
+
+    await complete(37);
 
     expect(findActiveExpertRate).toHaveBeenCalledWith(EXPERT_ID, TX);
+    expect(savedData().feeAmount.toFixed(2)).toBe('225.00');
   });
 
   it('10 minutes gives 30 billable minutes and 0.5 credits', async () => {
@@ -346,7 +417,9 @@ describe('completeCall (TASK-024)', () => {
   });
 
   it('gives a JPY fee with no decimals', async () => {
-    setup({ rate: { hourlyRate: new Prisma.Decimal(20001), currency: 'JPY' } });
+    setup({
+      entry: entryRecord({ stage: 'Scheduled', call: scheduled(new Prisma.Decimal(20001), 'JPY') }),
+    });
 
     await complete(37);
 
@@ -355,7 +428,12 @@ describe('completeCall (TASK-024)', () => {
   });
 
   it('gives a KWD fee with 3 decimals', async () => {
-    setup({ rate: { hourlyRate: new Prisma.Decimal('16.46'), currency: 'KWD' } });
+    setup({
+      entry: entryRecord({
+        stage: 'Scheduled',
+        call: scheduled(new Prisma.Decimal('16.46'), 'KWD'),
+      }),
+    });
 
     await complete(37);
 
@@ -442,8 +520,14 @@ describe('completeCall (TASK-024)', () => {
     expect(updateCallCompletion).not.toHaveBeenCalled();
   });
 
-  it('throws 404 "Expert not found" when the expert was deleted after booking', async () => {
-    setup({ rate: null });
+  it('throws 404 "Expert not found" for a call booked before rates were locked when the expert was deleted', async () => {
+    setup({
+      entry: entryRecord({
+        stage: 'Scheduled',
+        call: callRecord({ status: 'Scheduled', plannedMinutes: 60 }),
+      }),
+      rate: null,
+    });
 
     await expect(complete()).rejects.toEqual(new NotFound('Expert not found'));
     expect(updateCallCompletion).not.toHaveBeenCalled();
@@ -572,6 +656,10 @@ describe('moveStage voids a booked call (TASK-025)', () => {
     vi.mocked(lockActiveProject).mockResolvedValue(projectRecord());
     vi.mocked(lockPipelineEntry).mockResolvedValue(entryRecord({ stage: 'Selected' }));
     vi.mocked(hasCall).mockResolvedValue(false);
+    vi.mocked(findActiveExpertRate).mockResolvedValue({
+      hourlyRate: new Prisma.Decimal(300),
+      currency: 'EUR',
+    });
     vi.mocked(createCall).mockResolvedValue(callRecord({ plannedMinutes: 180 }));
     echoStageUpdate();
     const book = () =>
