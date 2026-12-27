@@ -2,13 +2,13 @@
 
 An honest, dated summary of how this project is being built with AI (Claude Code). The AI drafted it from the saved sessions and git history, and I answered what those couldn't show. The longer day-by-day entries it replaces are in the git history of this file.
 
-**When I worked:** in separate blocks of hours over the last two days before Monday, not full days. The recruiter's email gave me until Monday 28 December to submit, but I kept to the time box as much as I could.
+**When I worked:** in separate blocks of hours over the last three days before Monday, not full days. The recruiter's email gave me until Monday 28 December to submit, but I kept to the time box as much as I could.
 
 **Scope:** there is a lot I would change later. For the sake of time, and because this assessment checks how I steer the AI, I stuck to the flow and the bare minimum of the product instead of focusing fully on the product. This is truest for the [frontend](https://github.com/ahmadfreijeh/rolodesk-fe): it is only linked to the backend at a basic level. It has its own skills and decision records, and plans and creates its own tasks with them. To stay in sync, it reads the backend's docs, through its Claude settings file, to see what we are working on. For a real production build I would steer the frontend the same way as the backend.
 
-**Time spent:** about 14 hours, including the frontend repo. Worked out from the session times: Claude's work plus my checking after each reply, at most 15 minutes per check, with longer breaks left out. Time when the backend and frontend ran at the same time is counted once.
+**Time spent:** about 18 hours, including the frontend repo. Worked out from the session times: Claude's work plus my checking after each reply, at most 15 minutes per check, with longer breaks left out. Time when the backend and frontend ran at the same time is counted once.
 
-**Where it stands:** 29 tasks: 24 Done, 3 in QA (the legacy data generator), 2 not built (sign-out and the logs table). The legacy import isn't built yet.
+**Where it stands:** 35 tasks: 24 Done, 9 in QA (the legacy data generator and the old CRM import), 2 not built (sign-out and the logs table).
 
 ## Timeline
 
@@ -17,16 +17,18 @@ An honest, dated summary of how this project is being built with AI (Claude Code
 | 25 Dec, evening | PRDs, architecture, decision records, database design, project skills, project setup, sign-in, switch to JWT | 5 h |
 | 26 Dec, night and morning | Role checks, companies, experts, compliance, clients, projects, pipeline, calls, daily compliance job | 5 h |
 | 26 Dec, afternoon | Role access check, PRs, legacy data generator, code clean-up, time zones, errors file | 4 h |
+| 27 Dec, midday and afternoon | Old CRM import: plan (PRD 06, T010, six tasks), stage, analyse, fix, import and score; call rate locked at booking | 4 h |
 
 ## How we split the work
 
 - **Documents first.** Five PRDs, then the architecture, decision records and database design. The AI asked questions before writing, and I decided.
 - **Then small tasks.** One problem per task, in dependency order, each with what, why, how and when it's done.
 - **Same steps every time.** I had the AI write skills to plan, build, test and review tasks.
-- **Merged to save time.** 11 setup tasks became 5, and 20 feature tasks became 13.
+- **Merged to save time.** 11 setup tasks became 5, and 20 feature tasks became 13. The import was cut down to six tasks.
+- **Groomed before building.** On the import, the groom step checked each task against the code and data first, and found 9 gaps each in TASK-033 and TASK-034 before any code was written.
 - **Who did what.** The AI wrote most of the code and docs. I made the decisions, reviewed and corrected.
 
-## Real prompts for five key tasks
+## Real prompts for six key tasks
 
 Copied word for word. "[...]" marks a cut.
 
@@ -43,6 +45,8 @@ Copied word for word. "[...]" marks a cut.
    > - Generate clean data first, then add realistic mess on purpose: [...]
    > - Ground truth: which rows are really the same person, and every defect planted (file, row ID, type).
    > - Same seed must give the same files.
+6. **Old CRM import steps**
+   > I was thinking let's have a stage command, and an analyse command that will suggest the fixes or say it's good, and a fix command that will fix and clean rows, and import that will import the fixed or fully reviewed and accepted rows
 
 ## Main decisions
 
@@ -53,6 +57,9 @@ Copied word for word. "[...]" marks a cut.
 - **Calls:** one call per expert per project. Times are stored in UTC, and fees are rounded half up.
 - **Real data comes from the import,** so only roles and users are seeded.
 - **I approve every merge.** The AI never merges unless I ask.
+- **Import through a staging table:** every CSV row is staged once, then analysed, fixed and imported from the table, never from the files. Certain fixes are applied, guesses wait for a person, and duplicates are never merged on their own.
+- **The import sits outside the layers,** in `scripts/legacy/import/` with its own repositories, because it is used once and then dropped.
+- **A call locks the expert's rate and currency at booking,** so a later rate change doesn't change its fee.
 
 ## AI suggestions I turned down
 
@@ -70,15 +77,21 @@ Not a full list: there were other mistakes, these are the main ones.
 - It created a `.env` and tried the example login on my database. That file is now blocked for it.
 - It used role names as plain strings, and `count() > 0` to check that a row exists. I had both changed.
 - It reported a gap in the restricted company rule that PRD 03 had already settled.
+- It cut the seed output short and lost the new passwords. I made showing the full output a rule.
+- The import score counted the broken-quote rows as rows that shouldn't fail. I had it fixed.
 
 **Its own checks caught:**
 - A signed token with a bad user ID gave a 500 instead of a 401.
 - A second booking would have returned the wrong error.
 - Two of its scripts for checking the generator were wrong, not the generator.
+- The company rule in TASK-033 could only match 30 of 68 legal company names, so the task's own check could never pass.
+- Locking the rate at booking left a fee on voided calls.
 
 **My own changes that cost time:**
 - Sign-in was designed with sessions, then changed to JWT before it was built.
 - Company aliases, demo seeders, project editing, and the write APIs for experts and companies were built, then removed. We didn't need them in this phase.
+- The import was planned inside `src/`, then moved to its own folder.
+- Fees were worked out only when a call was completed. I had the rate locked at booking instead.
 - I kept postponing the logs table and the budget override, so two of the six business rules aren't finished. Status changes aren't audited, and a PM can't approve an over-budget call: it's just blocked.
 
 ## Where I took over by hand
@@ -102,8 +115,15 @@ Not a full list: there were other mistakes, these are the main ones.
 - The same seed gives identical files.
 - I went through the list of defects and changed the ones I didn't want.
 
+**How the import did** (seed 42, scored against the ground truth)
+- 3,101 people became exactly one expert, none split and none wrongly merged. The other 1,899 wait in staging, mostly on blank values or guesses not accepted yet.
+- All 246 rows that should fail failed, and none that shouldn't.
+- Most value defects are found (rates, dates, time zones, picklists, emails, phones).
+- Missed by design: companies under abbreviations or old names, and duplicates with a different email or a short first name (0 of 50 each).
+- 341 of 500 projects imported; the rest wait for their client.
+
 **Still weak**
-- These checks were one-off scripts. The generator has no tests in the repo.
+- The generator checks were one-off scripts, and the generator has no tests in the repo. The import's rules have tests; its fix and import services don't yet.
 - Duplicates are easier to match than real ones: at most two rows per person, and the phone number often matches.
 - There are no lookalikes (different people who seem the same), so false merges won't be tested well.
 - We had no real old CRM export to compare with.
@@ -118,7 +138,7 @@ The business rules work, but the app is not ready for real users yet.
 - **Accounts:** create users, change or reset a password, sign out; production roles and a first admin.
 - **Monitoring:** Sentry, with real-time Slack alerts for a failed import, a missed daily compliance job or the app going down. No personal data in logs, Sentry or Slack.
 - **Data:** backups with a tested restore, and a rule for how long we keep people's data.
-- **Import:** still to be built; it must also update rows changed since the last run.
+- **Import:** built and scored on fake data only. Run it on the real export in staging, and add updating rows changed since the last run.
 - **Fees:** finance checks them against real old calls before we pay anyone.
 
 ### Might have, or later

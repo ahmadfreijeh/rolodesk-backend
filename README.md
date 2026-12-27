@@ -37,7 +37,7 @@ npm run seed -- users       # 2. one account per role, needs the roles
 - **Accounts:** `ra@`, `pm@`, `co@` and `admin@rolodesk.local`. Each run gives them new random passwords and prints the logins at the end.
 - **Safe to rerun:** seeders upsert, so nothing is duplicated.
 - **Not in production:** it refuses to run when `NODE_ENV` is `production`.
-- **No other data:** companies, experts, clients and projects will come from the old CRM import (not built yet).
+- **No other data:** companies, experts, clients and projects come from the old CRM import (see [Import the old CRM data](#import-the-old-crm-data)).
 
 ## Try the API
 
