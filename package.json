@@ -18,7 +18,12 @@
     "seed": "tsx --env-file=.env prisma/seed.ts",
     "legacy:generate": "tsx scripts/legacy/generator/generate.ts",
     "legacy:stage": "tsx --env-file=.env scripts/legacy/import/commands/stage.ts",
-    "legacy:analyse": "tsx --env-file=.env scripts/legacy/import/commands/analyse.ts"
+    "legacy:analyse": "tsx --env-file=.env scripts/legacy/import/commands/analyse.ts",
+    "legacy:fix": "tsx --env-file=.env scripts/legacy/import/commands/fix.ts",
+    "legacy:import": "tsx --env-file=.env scripts/legacy/import/commands/import.ts",
+    "legacy:score": "tsx --env-file=.env scripts/legacy/import/commands/score.ts",
+    "legacy:all": "npm run legacy:generate && npm run legacy:stage && npm run legacy:analyse && npm run legacy:fix -- --accept duplicate_email,duplicate_phone && npm run legacy:import && npm run legacy:score",
+    "legacy:fresh": "prisma migrate reset --force --skip-seed && npm run seed && npm run legacy:all"
   },
   "repository": {
     "type": "git",

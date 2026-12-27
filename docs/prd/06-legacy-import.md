@@ -62,7 +62,7 @@ Every CSV row becomes one row in `import_rows`, even if it is broken. It keeps:
 ## Certain fixes and guesses
 
 - **Certain:** the rule has only one possible answer. Fix applies it without asking. Examples: a rate written `$450` or `60,000 yen`, `4.5k`, a known spelling of a picklist value (`U.K.`, `Pharma`, `PE`, `active`), a date in another format that can only be read one way, stray spaces, garbled accents (`JosÃ©`), and a `created_at` with an offset or zone name.
-- **Guess:** more than one answer is possible. Fix applies it only when told to, by issue type (`legacy:fix --accept company_spelling,duplicate_email`). Examples: a company with a close spelling, a likely duplicate expert, a close PM email, a date like `03/04/2019` that could be read either way.
+- **Guess:** more than one answer is possible. Fix applies it only when told to, by issue type or for one row (`legacy:fix --accept company_spelling,duplicate_email,105319:duplicate_name`). A person turns a guess down the same way with `--reject`: it is never applied and no longer holds the row back. Examples: a company with a close spelling, a likely duplicate expert, a close PM email, a date like `03/04/2019` that could be read either way.
 - **No fix:** some issues have nothing to suggest, such as a blank phone, a blank rate, a missing client or an impossible date (`31/02/2018`). The row stays `needs_fix` until someone sets its `cleaned` record.
 - Until a review screen exists, a person changes `cleaned` in the database and runs analyse again.
 
@@ -82,7 +82,7 @@ Every CSV row becomes one row in `import_rows`, even if it is broken. It keeps:
 - Sectors come from a fixed list of sectors. The import loads this list into `sectors`. An expert needs at least one.
 - The employment text is split into roles: company, job title, start and end date. A role that can't be read, or that ends before it starts, is an issue with no fix.
 - Compliance (terms date and conflict check) is imported as it is. Blank means not recorded, which is allowed. The CO who recorded it is left empty, and the time it was recorded is the import time. The daily job sets the Expiring soon badge on its next run.
-- **Duplicates are never merged on their own.** A later row with the same email (in any case), the same phone or a similar name to an earlier row is a guess: "merge into row X". When accepted, the later row becomes `merged` and points at the earlier row, which takes its values for any blanks it has. The earlier row keeps its own values where both have one.
+- **Duplicates are never merged on their own.** A later row with the same email (in any case), the same phone or a similar name to an earlier row is a guess: "merge into row X". When accepted, the later row becomes `merged` and points at the earlier row, which takes its values for any blanks it has. The earlier row keeps its own values where both have one. If the earlier row is already imported, it takes nothing, and the merged row points at the same record.
 
 **Companies**
 - Companies come from the employment text and the project restrictions.
@@ -112,7 +112,7 @@ Every CSV row becomes one row in `import_rows`, even if it is broken. It keeps:
 
 ## Checking the import
 
-`legacy:score` compares the results with `ground-truth.json` from the generator: duplicates found and missed, wrong merges, defects found and missed, and rows failed correctly. It only reads.
+`legacy:score` compares the results with `ground-truth.json` from the generator: duplicates found and missed, wrong merges, defects found and missed, and rows failed correctly. It prints the report and saves it as `score.csv` beside the ground truth. It writes nothing to the database.
 
 ## Not in version 1
 
