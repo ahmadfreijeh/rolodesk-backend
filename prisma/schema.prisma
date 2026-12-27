@@ -56,11 +56,31 @@ model Company {
 
   employments         Employment[]
   projectRestrictions ProjectRestrictedCompany[]
+  aliases             CompanyAlias[]
 
   // Created by hand with the pg_trgm extension in the companies_name_trgm
   // migration. Declared here only so Prisma doesn't drop it.
   @@index([name(ops: raw("gin_trgm_ops"))], type: Gin, map: "companies_name_trgm_idx")
   @@map("companies")
+}
+
+// Other names for a company, added by the import only (PRD 06). A name means
+// one company: a unique index on lower(name) is added by hand in the migration,
+// since Prisma can't express it. Can't be edited or removed in version 1, so
+// there is no deleted_at.
+model CompanyAlias {
+  id        Int      @id @default(autoincrement())
+  companyId Int      @map("company_id")
+  name      String
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  company Company @relation(fields: [companyId], references: [id], onDelete: Restrict)
+
+  // Created by hand with pg_trgm in the company_aliases migration, for close
+  // spellings. Declared here only so Prisma doesn't drop it.
+  @@index([name(ops: raw("gin_trgm_ops"))], type: Gin, map: "company_aliases_name_trgm_idx")
+  @@map("company_aliases")
 }
 
 model Sector {
@@ -323,4 +343,55 @@ model Call {
   overrideBy    User?         @relation("CallOverrideBy", fields: [overrideById], references: [id], onDelete: Restrict)
 
   @@map("calls")
+}
+
+enum ImportEntity {
+  client
+  expert
+  project
+
+  @@map("import_entity")
+}
+
+enum ImportStatus {
+  staged
+  clean
+  needs_fix
+  approved
+  imported
+  failed
+  merged
+
+  @@map("import_status")
+}
+
+// The old CRM import's staging table (PRD 06, T010): one row per CSV row, broken
+// or not. Only legacy:stage reads the files; every later step reads from here.
+// record_id has no foreign key: it points at experts, client_accounts or
+// projects, chosen by entity. Unique (entity, legacy_id) where legacy_id is set,
+// and (file, line) where it isn't: partial indexes added by hand in the
+// migration, since Prisma can't express them. Staged rows are never deleted, so
+// there is no deleted_at.
+model ImportRow {
+  id           String       @id @default(uuid()) @db.Uuid
+  entity       ImportEntity
+  file         String
+  line         Int
+  legacyId     String?      @map("legacy_id")
+  raw          Json
+  cleaned      Json?
+  status       ImportStatus
+  issues       Json         @default("[]")
+  mergedIntoId String?      @map("merged_into_id") @db.Uuid
+  recordId     String?      @map("record_id") @db.Uuid
+  attempts     Int          @default(0)
+  lastRunAt    DateTime?    @map("last_run_at") @db.Timestamptz(6)
+  createdAt    DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt    DateTime     @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  mergedInto ImportRow?  @relation("ImportRowMergedInto", fields: [mergedIntoId], references: [id], onDelete: Restrict)
+  merged     ImportRow[] @relation("ImportRowMergedInto")
+
+  @@index([entity, status])
+  @@map("import_rows")
 }
