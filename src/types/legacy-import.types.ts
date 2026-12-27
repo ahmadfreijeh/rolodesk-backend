@@ -397,6 +397,35 @@ export interface ImportUserId {
   role: string;
 }
 
+// ground-truth.json from the generator: only the parts the score reads.
+export interface GroundTruth {
+  people: { id: string; name: string; rowIds: string[] }[];
+  companies: { name: string; otherNames: string[] }[];
+  defects: {
+    file: string;
+    rowId: string | null;
+    line: number;
+    type: string;
+    column: string | null;
+    reject: boolean;
+  }[];
+}
+
+// How the import did against the ground truth (legacy:score).
+export interface ScoreReport {
+  people: { one: number; split: number; mergedWithOthers: number; notImported: number };
+  defects: Record<string, { found: number; missed: number }>;
+  rejects: { failed: number; notFailed: number; failedWrongly: number };
+  companies: { right: number; wrong: number; newCompany: number; notImported: number };
+}
+
+// Ground-truth defects that break the whole CSV line, so staging fails the row
+// even though the person's data is fine.
+export const BROKEN_LINE_DEFECTS: readonly string[] = ['unclosed_quote', 'unescaped_quote'];
+
+// One line of the score report: section, metric and count.
+export type ScoreRow = [string, string, number];
+
 // What import keeps between rows: names and IDs it has looked up or created.
 export interface ImportContext {
   dryRun: boolean;

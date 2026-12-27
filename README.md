@@ -124,6 +124,7 @@ npm run legacy:stage                                   # read the CSV files into
 npm run legacy:analyse                                 # check each row and write its issues
 npm run legacy:fix -- --accept duplicate_email         # apply fixes, merge accepted duplicates
 npm run legacy:import                                  # save clean and approved rows into the real tables
+npm run legacy:score -- --truth legacy-data/ground-truth.json   # compare with the ground truth, also saved as legacy-data/score.csv
 ```
 
 | Command | Options |
@@ -132,5 +133,15 @@ npm run legacy:import                                  # save clean and approved
 | `legacy:analyse` | `--entity`, `--dry-run` |
 | `legacy:fix` | `--entity`, `--dry-run`, `--accept` and `--reject`: comma-separated guess types for every row, or `<old CRM ID>:<type>` for one row |
 | `legacy:import` | `--entity`, `--status clean\|approved` (both if not given), `--dry-run` |
+| `legacy:score` | `--truth` (default `legacy-data/ground-truth.json`), `--out` (default `score.csv` beside the truth file) |
+
+**All at once** (on the default generated files):
+
+```bash
+npm run legacy:all     # generate, stage, analyse, fix (accepting duplicate_email,duplicate_phone), import, score
+npm run legacy:fresh   # local dev only: wipes the database (prisma migrate reset), seeds, then runs legacy:all
+```
+
+Each step runs only if the one before it worked. `legacy:fresh` deletes all data, so never run it against production.
 
 `--entity` is `client`, `expert` or `project`. `--dry-run` prints what would happen and saves nothing. Only `legacy:import` writes to the real tables. To start over, empty the staging table: `TRUNCATE import_rows;`.

@@ -112,7 +112,7 @@ Every CSV row becomes one row in `import_rows`, even if it is broken. It keeps:
 
 ## Checking the import
 
-`legacy:score` compares the results with `ground-truth.json` from the generator: duplicates found and missed, wrong merges, defects found and missed, and rows failed correctly. It only reads.
+`legacy:score` compares the results with `ground-truth.json` from the generator: duplicates found and missed, wrong merges, defects found and missed, and rows failed correctly. It prints the report and saves it as `score.csv` beside the ground truth. It writes nothing to the database.
 
 ## Not in version 1
 

@@ -82,7 +82,7 @@ flowchart LR
 - The cleaning and matching rules are plain functions in `rules/`, so they can be tested without a database.
 - **An exception to the layers (T001):** the import is used once, for the move from the old CRM, and then dropped. So it has its own repositories, which use Prisma and write straight to the app's tables (experts, clients, projects, companies, users), instead of going through each module's service. It reuses `src/lib/`, `src/types/` and the Prisma client from `src/repositories/prisma.ts`. Nothing in `src/` imports from it.
 - `npm run build` compiles it too, so it runs with plain `node` in production. The generator isn't built.
-- `legacy:score` reads `import_rows` and the generator's `ground-truth.json` and prints how well the import did.
+- `legacy:score` reads `import_rows` and the generator's `ground-truth.json` and prints how well the import did, and saves the same report as `score.csv` beside the ground truth.
 
 ## Layers
 
