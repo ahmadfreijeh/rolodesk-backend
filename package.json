@@ -6,6 +6,7 @@
     "doc": "docs"
   },
   "scripts": {
+    "local": "sh scripts/local/start.sh",
     "dev": "tsx watch --env-file=.env src/server.ts",
     "worker": "tsx --env-file=.env src/worker.ts",
     "build": "tsc && tsc -p tsconfig.import.json",

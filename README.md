@@ -14,6 +14,15 @@ Backend for Rolodesk, an internal CRM for an expert network. It helps the team f
 
 You need Node 22, Postgres 16+ and Redis 7+ running locally.
 
+**One command:** with Postgres and Redis running, this copies `.env.example` to `.env` if there is none, applies the migrations, seeds, imports the committed old CRM data from `legacy-data/`, then starts the API and the worker:
+
+```bash
+npm install
+npm run local
+```
+
+**Step by step:**
+
 ```bash
 npm install
 cp .env.example .env        # then fill in your local values
@@ -34,7 +43,15 @@ npm run seed -- users       # 2. one account per role, needs the roles
 ```
 
 - **Order:** roles first, because each user gets a role. Naming several seeders still runs them in this order.
-- **Accounts:** `ra@`, `pm@`, `co@` and `admin@rolodesk.local`. Each run gives them new random passwords and prints the logins at the end.
+- **Accounts:** one per role, with fixed local passwords (printed at the end too):
+
+| Role | Email | Password |
+|---|---|---|
+| Research Associate | `ra@rolodesk.local` | `rolodesk-ra` |
+| Project Manager | `pm@rolodesk.local` | `rolodesk-pm` |
+| Compliance Officer | `co@rolodesk.local` | `rolodesk-co` |
+| Admin | `admin@rolodesk.local` | `rolodesk-admin` |
+
 - **Safe to rerun:** seeders upsert, so nothing is duplicated.
 - **Not in production:** it refuses to run when `NODE_ENV` is `production`.
 - **No other data:** companies, experts, clients and projects come from the old CRM import (see [Import the old CRM data](#import-the-old-crm-data)).
@@ -44,7 +61,7 @@ npm run seed -- users       # 2. one account per role, needs the roles
 ```bash
 curl http://localhost:3000/health
 curl -X POST http://localhost:3000/auth/login -H "Content-Type: application/json" \
-  -d '{"email":"ra@rolodesk.local","password":"<from the seed output>"}'
+  -d '{"email":"ra@rolodesk.local","password":"rolodesk-ra"}'
 curl http://localhost:3000/auth/me -H "Authorization: Bearer <token>"
 ```
 
@@ -143,5 +160,7 @@ npm run legacy:fresh   # local dev only: wipes the database (prisma migrate rese
 ```
 
 Each step runs only if the one before it worked. `legacy:fresh` deletes all data, so never run it against production.
+
+**The import report:** `legacy:score` prints the score against the ground truth and saves it as `legacy-data/score.csv` (committed with the default data). What happened to each row (merged, fixed or rejected, with its issues and the fixes applied) is kept on its row in the `import_rows` table: `status`, `issues`, `cleaned` and `merged_into_id`.
 
 `--entity` is `client`, `expert` or `project`. `--dry-run` prints what would happen and saves nothing. Only `legacy:import` writes to the real tables. To start over, empty the staging table: `TRUNCATE import_rows;`.
