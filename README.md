@@ -114,3 +114,17 @@ The folder is ignored by git, and old files aren't deleted automatically.
 Example: `npm run legacy:generate -- --seed 7 --experts 50 --clients 5 --projects 10 --out /tmp/legacy`
 
 It writes `experts.csv`, `clients.csv`, `projects.csv` and `ground-truth.json`, which lists the rows that are really the same person and every planted defect.
+
+## Import the old CRM data
+
+The import runs as commands, in this order (PRD 06, [T010](docs/engineering/tdr/T010-import-staging-table.md)). They need the database and `.env`. Each command handles clients, then experts, then projects, and can be run again: it picks up rows by status where the last run stopped.
+
+```bash
+npm run legacy:stage                                   # read the CSV files into import_rows
+```
+
+| Command | Options |
+|---|---|
+| `legacy:stage` | `--dir` (default `legacy-data/`), `--entity` |
+
+`--entity` is `client`, `expert` or `project`. To start over, empty the staging table: `TRUNCATE import_rows;`.

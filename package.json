@@ -8,7 +8,7 @@
   "scripts": {
     "dev": "tsx watch --env-file=.env src/server.ts",
     "worker": "tsx --env-file=.env src/worker.ts",
-    "build": "tsc",
+    "build": "tsc && tsc -p tsconfig.import.json",
     "start": "node dist/server.js",
     "typecheck": "tsc --noEmit && tsc -p tsconfig.scripts.json",
     "lint": "eslint . && prettier --check .",
@@ -16,7 +16,8 @@
     "postinstall": "prisma generate",
     "test": "vitest run",
     "seed": "tsx --env-file=.env prisma/seed.ts",
-    "legacy:generate": "tsx scripts/legacy/generator/generate.ts"
+    "legacy:generate": "tsx scripts/legacy/generator/generate.ts",
+    "legacy:stage": "tsx --env-file=.env scripts/legacy/import/commands/stage.ts"
   },
   "repository": {
     "type": "git",
