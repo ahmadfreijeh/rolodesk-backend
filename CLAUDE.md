@@ -41,4 +41,5 @@ Not all of these are spelled out in the docs, so follow them here.
 - **Auth, errors and logging:** follow [architecture.md → Auth](docs/engineering/architecture.md#auth), [→ Errors](docs/engineering/architecture.md#errors) and [T005](docs/engineering/tdr/T005-logging-pino.md). The role is never read from the token, and passwords and the `Authorization` header never reach the logs.
 - **Config:** add every new variable to `.env.example` and `tests/setup.ts` ([architecture.md → Config](docs/engineering/architecture.md#config)).
 - **Seeders:** only `roles` and `users`; all other data comes from the old CRM import ([database.md](docs/engineering/database.md)).
+- **Skipped work:** when I say not now, add it as one short point under [AI_LOG.md → Might have, or later](AI_LOG.md#might-have-or-later).
 - **Legacy generator** (`scripts/legacy/`): must stay deterministic, so the same seed and sizes give identical files. Use only the seeded faker, never `Math.random()`, `Date.now()` or today's date.

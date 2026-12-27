@@ -8,7 +8,7 @@ Backend for Rolodesk, an internal CRM for an expert network. It helps the team f
 - **Calls and billing:** book, complete or void a call; expert fees and client credits are worked out from billable time.
 - **Roles:** Research Associate, Project Manager, Compliance Officer and Admin, each with its own access.
 
-**Stack:** Node 22, TypeScript, Express 5, Postgres with Prisma, Zod, BullMQ with Redis, Pino, Vitest. See [docs/](docs/README.md) for the requirements, architecture and decisions, and [openapi.json](docs/api/openapi.json) for the API.
+**Stack:** Node 22, TypeScript, Express 5, Postgres with Prisma, Zod, BullMQ with Redis, Pino, Vitest. See [docs/](docs/README.md) for the requirements, architecture and decisions, and [openapi.json](docs/api/openapi.json) for the API. The frontend is in [rolodesk-fe](https://github.com/ahmadfreijeh/rolodesk-fe).
 
 ## Setup
 
@@ -38,6 +38,17 @@ npm run seed -- users       # 2. one account per role, needs the roles
 - **Safe to rerun:** seeders upsert, so nothing is duplicated.
 - **Not in production:** it refuses to run when `NODE_ENV` is `production`.
 - **No other data:** companies, experts, clients and projects will come from the old CRM import (not built yet).
+
+## Try the API
+
+```bash
+curl http://localhost:3000/health
+curl -X POST http://localhost:3000/auth/login -H "Content-Type: application/json" \
+  -d '{"email":"ra@rolodesk.local","password":"<from the seed output>"}'
+curl http://localhost:3000/auth/me -H "Authorization: Bearer <token>"
+```
+
+Sign-in returns `{ token, user }`. Send the token as `Authorization: Bearer <token>` on every other call. Every endpoint is in [openapi.json](docs/api/openapi.json).
 
 ## Commands
 
