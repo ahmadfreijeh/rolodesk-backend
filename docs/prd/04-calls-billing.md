@@ -42,7 +42,8 @@ The same rule is used for the expert fee and for client credits:
 
 - Fee = the expert's hourly rate × billable hours.
 - The fee is paid in the expert's own currency, and is rounded to that currency's decimals: none for JPY, 2 for EUR, 3 for KWD.
-- The rate on the expert's profile at the moment the call is marked complete is saved on the call. Changing the rate later doesn't change past calls.
+- The expert's rate and currency are locked on the call when it is booked. Changing the rate after booking doesn't change that call.
+- At booking, the fee and credits are worked out from the planned length. When the call is marked complete, they are worked out again from the actual length, which can be longer or shorter than planned.
 
 Example: a rate of 300 EUR per hour and 45 billable minutes give a fee of 225 EUR.
 

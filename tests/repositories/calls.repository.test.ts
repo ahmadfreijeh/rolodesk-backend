@@ -160,11 +160,14 @@ describe('createCall', () => {
 
 // TASK-025
 describe('voidCall', () => {
-  it('sets the call status to Void', async () => {
+  it('sets the call status to Void and clears the booked fee and credits', async () => {
     const update = vi.fn().mockResolvedValue({});
 
     await voidCall('call-1', fakeDb({ update }));
 
-    expect(update).toHaveBeenCalledWith({ where: { id: 'call-1' }, data: { status: 'Void' } });
+    expect(update).toHaveBeenCalledWith({
+      where: { id: 'call-1' },
+      data: { status: 'Void', billableMinutes: null, feeAmount: null, credits: null },
+    });
   });
 });

@@ -102,6 +102,11 @@ export interface CallBookingData {
   startsAt: Date;
   plannedMinutes: number;
   status: CallStatus;
+  billableMinutes: number;
+  rateSnapshot: Prisma.Decimal;
+  currencySnapshot: string;
+  feeAmount: Prisma.Decimal;
+  credits: number;
   bookedById: string;
 }
 

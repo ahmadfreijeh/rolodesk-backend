@@ -1787,7 +1787,7 @@
             "bearerAuth": []
           }
         ],
-        "description": "Roles: RA. Books the one call for an expert at Selected on an Open project, and moves the expert to Scheduled. The budget check adds the credits of Completed calls, the planned credits of Scheduled calls and the new call's planned credits (each length rounded up to the next 15 minutes, minimum 30; 1 credit per hour). Void calls are left out. A booking over the budget is blocked: the budget override isn't built yet. Nothing is logged yet: the audit row comes with the logs table (TASK-018).",
+        "description": "Roles: RA. Books the one call for an expert at Selected on an Open project, and moves the expert to Scheduled. The budget check adds the credits of Completed calls, the planned credits of Scheduled calls and the new call's planned credits (each length rounded up to the next 15 minutes, minimum 30; 1 credit per hour). Void calls are left out. The expert's current rate and currency are locked on the call, and the fee and credits are worked out from the planned length. A booking over the budget is blocked: the budget override isn't built yet. Nothing is logged yet: the audit row comes with the logs table (TASK-018).",
         "parameters": [
           {
             "name": "id",
@@ -1911,7 +1911,7 @@
             "$ref": "#/components/responses/Forbidden"
           },
           "404": {
-            "description": "404: no such project (\"Project not found\"), or no such entry on this project (\"Pipeline entry not found\")",
+            "description": "404: no such project (\"Project not found\"), no such entry on this project (\"Pipeline entry not found\"), or the expert was deleted (\"Expert not found\")",
             "content": {
               "application/json": {
                 "schema": {
@@ -1977,7 +1977,7 @@
             "bearerAuth": []
           }
         ],
-        "description": "Roles: RA. Completes the entry's Scheduled call on an Open project with its real length, and moves the expert to Completed. Billable time is the length rounded up to the next 15 minutes, minimum 30. Credits are 1 per billable hour. The fee is the expert's current hourly rate × billable hours, rounded half up to the currency's decimals. The rate and currency are saved on the call, so later rate changes don't change it. A completed call is final. Nothing is logged yet: the audit row comes with the logs table (TASK-018).",
+        "description": "Roles: RA. Completes the entry's Scheduled call on an Open project with its real length, and moves the expert to Completed. Billable time is the length rounded up to the next 15 minutes, minimum 30. Credits are 1 per billable hour. The fee is the rate locked at booking × billable hours, rounded half up to the currency's decimals, so a rate change after booking doesn't change it. Fee and credits replace the planned ones. A completed call is final. Nothing is logged yet: the audit row comes with the logs table (TASK-018).",
         "parameters": [
           {
             "name": "id",
@@ -2101,7 +2101,7 @@
             "$ref": "#/components/responses/Forbidden"
           },
           "404": {
-            "description": "404: no such project (\"Project not found\"), no such entry on this project (\"Pipeline entry not found\"), the entry has no call (\"Call not found\"), or the expert was deleted (\"Expert not found\")",
+            "description": "404: no such project (\"Project not found\"), no such entry on this project (\"Pipeline entry not found\"), the entry has no call (\"Call not found\"), or, for a call booked before rates were locked, the expert was deleted (\"Expert not found\")",
             "content": {
               "application/json": {
                 "schema": {
@@ -2706,12 +2706,12 @@
           "billableMinutes": {
             "type": "integer",
             "nullable": true,
-            "description": "Set when the call is completed."
+            "description": "From the planned length at booking, then from the actual length when the call is completed. Null for a Void call."
           },
           "credits": {
             "type": "number",
             "nullable": true,
-            "description": "Set when the call is completed."
+            "description": "From the planned length at booking, then from the actual length when the call is completed. Null for a Void call."
           },
           "fee": {
             "type": "object",
@@ -2727,7 +2727,7 @@
                 "maxLength": 3
               }
             },
-            "description": "The expert fee, in the expert's currency. Set when the call is completed."
+            "description": "The expert fee, in the expert's currency, at the rate locked when the call was booked. From the planned length at booking, then from the actual length when the call is completed. Null for a Void call."
           },
           "bookedBy": {
             "type": "object",
