@@ -86,7 +86,8 @@ Every CSV row becomes one row in `import_rows`, even if it is broken. It keeps:
 
 **Companies**
 - Companies come from the employment text and the project restrictions.
-- A name matches a company when it is the company's name or one of its other names, or the same name without a legal ending (Inc, AG, SE, Ltd). These are certain.
+- A name matches a company when it is the company's name or one of its other names, or the same name without a legal ending (such as Inc, Corporation, AG, GmbH, Ltd, plc, S.A. or a leading "The"). These are certain.
+- Companies start empty, so most names are matched against the other names in the same run. Of two names that match, the one used most is the company, and on a tie the one seen first.
 - A close spelling is a guess. Once accepted, the spelling is saved as another name for the company, so later rows with it match for certain.
 - A name that matches nothing becomes a new company (certain).
 - Other names, such as an abbreviation or the old name after a rebrand, can't be found by these rules. They become new companies unless someone fixes them.
@@ -97,7 +98,7 @@ Every CSV row becomes one row in `import_rows`, even if it is broken. It keeps:
 - The owning PM is found by email:
   - same email (in any case) as a PM user: that user (certain)
   - the email belongs to a user who isn't a PM: an issue with no fix
-  - an email close to a user's or another owner's email: a guess, "use this email"
+  - an email close to a user's or another owner's email: a guess, "use this email". Between two owner emails, the one used on more projects is suggested. It is never applied on its own: a person decides whether it is the same PM or a new one.
   - no match: a new PM user with the owner's name and email (certain). They get a random password that is never shown, so they can't sign in until an Admin sets one.
 - Restricted companies follow the company rules.
 - A project whose client isn't imported yet is skipped and tried again on the next run.

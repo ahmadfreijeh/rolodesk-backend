@@ -80,7 +80,7 @@ The import from the old CRM needs data to be built and tested against (PRD 03), 
 - **Tests written:** None (skipped)
 - **API file:** No change (no routes added or changed)
 - **Notes:**
-  - All dates count back from a fixed export day, 2026-01-01.
+  - All dates count back from a fixed export day, 2026-01-01, except terms dates: they count back up to 540 days from 2026-12-15, so most compliance is still in date when the import is tested.
   - About a third of the clients are real companies from the list. The rest are made-up consulting firms and funds.
   - Two people can share a name, but never an email or phone number. They are listed as different people in the ground truth.
   - About 10% of experts have no compliance recorded, so both fields are blank. That is valid data, not a defect.
