@@ -109,7 +109,7 @@ The folder is ignored by git, and old files aren't deleted automatically.
 | `--experts` | 5000 | Real people; duplicate rows come on top (about 8%) |
 | `--clients` | 200 | One row each, no duplicates |
 | `--projects` | 500 | |
-| `--out` | `legacy-data/` | Ignored by git; files with the same names are overwritten |
+| `--out` | `legacy-data/` | Committed with the default seed and sizes; files with the same names are overwritten |
 
 Example: `npm run legacy:generate -- --seed 7 --experts 50 --clients 5 --projects 10 --out /tmp/legacy`
 

@@ -1,0 +1,90 @@
+section,metric,value
+people,one expert,3101
+people,split across experts,0
+people,merged with someone else,0
+people,not imported,1899
+defects,company_abbreviation found,54
+defects,company_abbreviation missed,134
+defects,company_brand found,34
+defects,company_brand missed,39
+defects,company_legal found,504
+defects,company_legal missed,154
+defects,company_misspelling found,549
+defects,company_misspelling missed,26
+defects,company_old_name found,62
+defects,company_old_name missed,134
+defects,date_format found,456
+defects,date_format missed,18
+defects,drifted_picklist found,1028
+defects,drifted_picklist missed,39
+defects,duplicate_different_email found,0
+defects,duplicate_different_email missed,50
+defects,duplicate_email_case found,46
+defects,duplicate_email_case missed,4
+defects,duplicate_exact found,50
+defects,duplicate_exact missed,0
+defects,duplicate_initial found,45
+defects,duplicate_initial missed,5
+defects,duplicate_missing_accent found,43
+defects,duplicate_missing_accent missed,7
+defects,duplicate_name_typo found,43
+defects,duplicate_name_typo missed,7
+defects,duplicate_short_name found,0
+defects,duplicate_short_name missed,50
+defects,duplicate_swapped_name found,45
+defects,duplicate_swapped_name missed,5
+defects,employment_format found,512
+defects,employment_format missed,21
+defects,garbled_text found,80
+defects,garbled_text missed,3
+defects,impossible_date found,128
+defects,impossible_date missed,10
+defects,invalid_email found,199
+defects,invalid_email missed,1
+defects,invalid_phone found,211
+defects,invalid_phone missed,9
+defects,missing_client found,26
+defects,missing_client missed,0
+defects,missing_email found,235
+defects,missing_email missed,0
+defects,missing_name found,87
+defects,missing_name missed,5
+defects,missing_phone found,277
+defects,missing_phone missed,8
+defects,owner_email_case found,9
+defects,owner_email_case missed,0
+defects,owner_email_domain found,4
+defects,owner_email_domain missed,0
+defects,owner_email_typo found,14
+defects,owner_email_typo missed,0
+defects,rate_blank found,121
+defects,rate_blank missed,12
+defects,rate_code found,218
+defects,rate_code missed,8
+defects,rate_symbol found,228
+defects,rate_symbol missed,8
+defects,rate_thousands found,36
+defects,rate_thousands missed,2
+defects,rate_word found,188
+defects,rate_word missed,5
+defects,reject_no_id found,11
+defects,reject_no_id missed,0
+defects,stray_whitespace found,270
+defects,stray_whitespace missed,18
+defects,time_zone_name found,222
+defects,time_zone_name missed,8
+defects,time_zone_none found,207
+defects,time_zone_none missed,4
+defects,time_zone_offset found,208
+defects,time_zone_offset missed,11
+defects,unclosed_quote found,3
+defects,unclosed_quote missed,0
+defects,unescaped_quote found,3
+defects,unescaped_quote missed,0
+rows to reject,failed,246
+rows to reject,not failed,0
+rows to reject,failed but should not have,0
+other company names,matched to the right company,46
+other company names,matched to the wrong company,0
+other company names,made into a new company,74
+other company names,not imported,405
