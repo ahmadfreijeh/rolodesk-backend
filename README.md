@@ -1,51 +1,105 @@
 # rolodesk-backend
 
-Backend for the Rolodesk CRM.
+Backend for Rolodesk, an internal CRM for an expert network. It helps the team find experts for client projects and book paid calls between them.
+
+- **Experts:** profiles, where they work, and compliance (terms signed and a conflict check, checked every day).
+- **Clients and projects:** client accounts, contacts, and the projects they ask for, each with a call budget.
+- **Pipeline:** each project's experts move from Sourced to Completed. The rules block experts who aren't compliant or who work at a restricted company.
+- **Calls and billing:** book, complete or void a call; expert fees and client credits are worked out from billable time.
+- **Roles:** Research Associate, Project Manager, Compliance Officer and Admin, each with its own access.
+
+**Stack:** Node 22, TypeScript, Express 5, Postgres with Prisma, Zod, BullMQ with Redis, Pino, Vitest. See [docs/](docs/README.md) for the requirements, architecture and decisions, and [openapi.json](docs/api/openapi.json) for the API.
 
 ## Setup
 
-**Prerequisites:** Node 22, Postgres 16+ and Redis 7+ running locally.
+You need Node 22, Postgres 16+ and Redis 7+ running locally.
 
-**Steps:**
+```bash
+npm install
+cp .env.example .env        # then fill in your local values
+npx prisma migrate dev
+npm run seed                # see Seeding below
+npm run dev                 # API on the PORT in .env (3000 in .env.example)
+npm run worker              # in a second terminal: the daily compliance job at 06:00 UTC
+```
 
-1. `npm install`
-2. Copy `.env.example` to `.env` and fill in your local values.
-3. Run the migrations: `npx prisma migrate dev`
-4. Seed the roles and one local account per role: `npm run seed`. It prints the emails and passwords. To run only some seeders, name them: `npm run seed -- roles` or `npm run seed -- users`. It adds no other data: companies, sectors, experts, clients and projects will come from the import (not built yet).
-5. `npm run dev`
-6. In a second terminal, `npm run worker` to run the background jobs (the daily compliance check at 06:00 UTC). It needs Redis; the API doesn't.
+Only the worker needs Redis.
 
-## Debugging API errors
+## Seeding
 
-Every API error (4xx and 5xx) is saved in `logs/errors/YYYY-MM-DD.log`, one file per UTC day and one JSON object per line, with the request, the user ID and the full stack. Passwords are hidden. To find an error, search for the `requestId` from the response:
+```bash
+npm run seed                # all seeders, in order: roles, then users
+npm run seed -- roles       # 1. the four roles (run first)
+npm run seed -- users       # 2. one account per role, needs the roles
+```
+
+- **Order:** roles first, because each user gets a role. Naming several seeders still runs them in this order.
+- **Accounts:** `ra@`, `pm@`, `co@` and `admin@rolodesk.local`. Each run gives them new random passwords and prints the logins at the end.
+- **Safe to rerun:** seeders upsert, so nothing is duplicated.
+- **Not in production:** it refuses to run when `NODE_ENV` is `production`.
+- **No other data:** companies, experts, clients and projects will come from the old CRM import (not built yet).
+
+## Commands
+
+```bash
+npm run lint                # eslint + prettier --check
+npm run format              # prettier --write
+npm run typecheck           # src/ and scripts/ (prisma/ is not checked)
+npm test                    # all tests
+npx vitest run <file>       # one test file; add -t "<name>" for matching tests
+npm run build               # compile to dist/
+npx prisma migrate dev      # apply or create migrations
+```
+
+Tests need no database or `.env`: `tests/setup.ts` sets the config, and service tests mock repositories. The same checks run in CI (see [GitHub and CI](#ai-workflow)).
+
+## AI workflow
+
+This project is built with [Claude Code](https://claude.com/claude-code). Open Claude Code in the repo root; it reads [CLAUDE.md](CLAUDE.md) on start, which points it to the docs and the code rules.
+
+**Setup**
+
+- `.claude/settings.json` blocks Claude from reading or editing `.env`, so the database login and secrets stay with you.
+- The GitHub steps use the [GitHub CLI](https://cli.github.com): run `gh auth login` once.
+
+**Skills** (`.claude/skills/`). Only you can start them: type the name in Claude Code, for example `/implement-task TASK-021`.
+
+| Skill | What it does |
+|---|---|
+| `/task-plan` | Breaks a feature or PRD into small tasks in `docs/tasks/`, asks every open question first, and updates any doc whose decision changes |
+| `/groom-task` | Checks an old task against the current code and docs, asks about each drift, then rewrites the task |
+| `/implement-task` | Builds one task through the layers, runs lint, typecheck and tests, then marks it QA with manual test steps |
+| `/task-tests` | Writes and runs tests for one task; run by the `task-tester` agent when `/implement-task` asks and you agree |
+| `/review-branch` | Reviews every changed line on the branch against the architecture and code rules, and fixes only what you approve |
+| `/finalize` | Runs the checks, pushes, opens the PR with `gh` and waits for CI to pass. It never merges |
+| `/ai-log` | Updates [AI_LOG.md](AI_LOG.md), the honest summary of how the project was built with AI |
+
+**Usual flow:** `/task-plan` → `/implement-task` (with tests) → `/review-branch` → `/finalize` → you review and merge.
+
+**GitHub and CI.** [ci.yml](.github/workflows/ci.yml) runs on every pull request and every push to `main`: `npm ci`, then lint, typecheck, test and build on Node 22. `/finalize` waits for it and, if a check fails, shows the failing log and asks before fixing. You merge every PR yourself, and commits and PRs carry no Claude attribution.
+
+## Finding an API error
+
+Every 4xx and 5xx is saved to `logs/errors/YYYY-MM-DD.log` (one file per UTC day, one JSON line per error, with the request, user ID and stack; passwords hidden). Search it with the `requestId` from the response:
 
 ```bash
 grep "<requestId>" logs/errors/*.log
 ```
 
-The folder is ignored by git, and old files are not deleted automatically.
+The folder is ignored by git, and old files aren't deleted automatically.
 
 ## Fake old CRM data
 
-Generates a messy export of the old CRM, for building and testing the import. It needs no database and no `.env`.
-
-```bash
-npm run legacy:generate                                                # default sizes
-npm run legacy:generate -- --seed 7                                    # different data
-npm run legacy:generate -- --experts 50 --clients 5 --projects 10      # small files
-npm run legacy:generate -- --out /tmp/legacy                           # another folder
-```
+`npm run legacy:generate` writes a messy export of the old CRM, for building and testing the import. It needs no database or `.env`.
 
 | Option | Default | |
 |---|---|---|
 | `--seed` | 42 | The same seed and sizes always give the same files |
-| `--experts` | 5000 | Real people. Duplicate rows come on top (about 8%) |
+| `--experts` | 5000 | Real people; duplicate rows come on top (about 8%) |
 | `--clients` | 200 | One row each, no duplicates |
 | `--projects` | 500 | |
-| `--out` | `legacy-data/` | Ignored by git. Existing files with the same names are overwritten |
+| `--out` | `legacy-data/` | Ignored by git; files with the same names are overwritten |
 
-It writes `experts.csv`, `clients.csv`, `projects.csv` and `ground-truth.json`, which lists the rows that are really the same and every planted defect.
+Example: `npm run legacy:generate -- --seed 7 --experts 50 --clients 5 --projects 10 --out /tmp/legacy`
 
-## Docs
-
-See [docs/](docs/README.md) for the product requirements, the architecture, and the technical decision records.
+It writes `experts.csv`, `clients.csv`, `projects.csv` and `ground-truth.json`, which lists the rows that are really the same person and every planted defect.
