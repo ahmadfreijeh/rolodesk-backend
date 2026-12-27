@@ -13,7 +13,13 @@ import type {
   LegacyTruthOwner,
 } from '../../../../src/types/legacy.types.js';
 import { COMPANIES } from '../constants/companies.js';
-import { DUPLICATES_FROM, EXPORT_DATE, RECORDS_FROM } from '../constants/dates.js';
+import {
+  DUPLICATES_FROM,
+  EXPORT_DATE,
+  RECORDS_FROM,
+  TERMS_MAX_DAYS_BACK,
+  TERMS_UNTIL,
+} from '../constants/dates.js';
 import { AREAS, FIRM_TYPES, LEVELS, REGIONS, TOPICS } from '../constants/vocabulary.js';
 import { EMAIL_DOMAINS, createPeople, createRegions, emailPart } from '../helpers/people.js';
 import { createdTimes } from '../helpers/times.js';
@@ -93,7 +99,7 @@ function buildExperts(
       sectors: sectors.join('; '),
       employment_history: text,
       terms_signed_date: recorded
-        ? addDays(EXPORT_DATE, -random.number.int({ min: 1, max: 1000 }))
+        ? addDays(TERMS_UNTIL, -random.number.int({ min: 1, max: TERMS_MAX_DAYS_BACK }))
         : '',
       conflict_check: recorded ? (random.datatype.boolean(0.93) ? 'passed' : 'not passed') : '',
       created_at: created[index],
