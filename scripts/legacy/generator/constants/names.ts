@@ -1,4 +1,4 @@
-import type { LegacyNameKind } from '../../../src/types/legacy.types.js';
+import type { LegacyNameKind } from '../../../../src/types/legacy.types.js';
 
 // Short forms people use for a first name. Only first names listed here can get
 // the short form variant.

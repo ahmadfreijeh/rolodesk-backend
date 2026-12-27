@@ -31,6 +31,7 @@ Not all of these are spelled out in the docs, so follow them here.
   - **Services:** throw the named errors from `src/errors/app-error.ts`, and own transactions with `inTransaction` from `src/repositories/prisma.ts`.
   - **Repositories:** the only files that import Prisma (types files and `src/lib/billing.ts` excepted). Every function takes `db: Db = prisma` as its last argument. Turn Prisma errors into plain results here (for example, `null` on P2002, and the service throws `Conflict`).
   - **Modules:** a service uses another module only through that module's service, never its repository. Small features live under their parent (compliance is in the `experts.*` files).
+  - **Old CRM import** (`scripts/legacy/import/`, [T010](docs/engineering/tdr/T010-import-staging-table.md)): the one exception. It is used once and then dropped, so it has its own repositories that use Prisma and write straight to the app's tables, without the app's services. Nothing in `src/` imports from it.
 - **Types:** every `type` and `interface` lives in `src/types/<domain>.types.ts`; import them with `import type`. Input types come from Zod with `z.infer`. Keep a constant next to the type built from it (`ROLES`, `COMPLIANCE_STATUSES`), and re-export Prisma enums from there in place of writing them again.
 - **Imports:** relative imports need the `.js` extension (ESM).
 - **Comments:** only for what the code can't show, in one line.
@@ -42,4 +43,4 @@ Not all of these are spelled out in the docs, so follow them here.
 - **Config:** add every new variable to `.env.example` and `tests/setup.ts` ([architecture.md → Config](docs/engineering/architecture.md#config)).
 - **Seeders:** only `roles` and `users`; all other data comes from the old CRM import ([database.md](docs/engineering/database.md)).
 - **Skipped work:** when I say not now, add it as one short point under [AI_LOG.md → Might have, or later](AI_LOG.md#might-have-or-later).
-- **Legacy generator** (`scripts/legacy/`): must stay deterministic, so the same seed and sizes give identical files. Use only the seeded faker, never `Math.random()`, `Date.now()` or today's date.
+- **Legacy generator** (`scripts/legacy/generator/`): must stay deterministic, so the same seed and sizes give identical files. Use only the seeded faker, never `Math.random()`, `Date.now()` or today's date.

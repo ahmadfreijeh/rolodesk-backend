@@ -1,6 +1,6 @@
 import { Faker, base, en } from '@faker-js/faker';
 import type { Randomizer } from '@faker-js/faker';
-import type { LegacyPerson, LegacyRegion } from '../../../src/types/legacy.types.js';
+import type { LegacyPerson, LegacyRegion } from '../../../../src/types/legacy.types.js';
 import { COUNTRIES } from '../constants/countries.js';
 
 export const EMAIL_DOMAINS = ['example.com', 'example.org', 'example.net'];

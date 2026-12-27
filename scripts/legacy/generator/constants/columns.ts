@@ -2,7 +2,7 @@ import type {
   LegacyClientRow,
   LegacyExpertRow,
   LegacyProjectRow,
-} from '../../../src/types/legacy.types.js';
+} from '../../../../src/types/legacy.types.js';
 
 // The first column of each file is the row's ID.
 export const EXPERT_COLUMNS: (keyof LegacyExpertRow)[] = [
@@ -40,6 +40,7 @@ export const PROJECT_COLUMNS: (keyof LegacyProjectRow)[] = [
   'client_id',
   'main_contact',
   'owner',
+  'owner_email',
   'brief',
   'restricted_companies',
   'call_budget',

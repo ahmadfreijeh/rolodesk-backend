@@ -4,7 +4,7 @@ import type {
   LegacyData,
   LegacyGroundTruth,
   LegacyLineDamages,
-} from '../../src/types/legacy.types.js';
+} from '../../../src/types/legacy.types.js';
 import { CLIENT_COLUMNS, EXPERT_COLUMNS, PROJECT_COLUMNS } from './constants/columns.js';
 import { toCsv } from './helpers/csv.js';
 import { readOptions } from './helpers/options.js';

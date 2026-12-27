@@ -7,7 +7,7 @@ import type {
   LegacyMessyData,
   LegacyOptions,
   LegacyTruthEntity,
-} from '../../../src/types/legacy.types.js';
+} from '../../../../src/types/legacy.types.js';
 
 const ROW_IDS: { [File in LegacyFile]: (data: LegacyData) => string[] } = {
   'experts.csv': (data) => data.experts.map((row) => row.expert_id),
@@ -62,6 +62,10 @@ export function buildGroundTruth(
     people: withRealIds('experts.csv', messy.people),
     clients: withRealIds('clients.csv', messy.clients),
     companies: messy.companies,
+    owners: messy.owners.map((owner) => ({
+      ...owner,
+      rowIds: owner.rowIds.filter((id) => !losesId(damages, 'projects.csv', id)),
+    })),
     defects: withLines(messy, damages),
   };
 }

@@ -1,6 +1,8 @@
 import type { Faker } from '@faker-js/faker';
-import { CURRENCY_DECIMALS } from '../../../src/lib/currency.js';
+import { CURRENCY_DECIMALS } from '../../../../src/lib/currency.js';
 import { CURRENCY_STYLES } from '../constants/spellings.js';
+import { typo } from './name-variants.js';
+import { EMAIL_DOMAINS } from './people.js';
 
 // Ways to damage one value. Each returns null if it can't apply.
 
@@ -63,6 +65,33 @@ export function otherDateFormat(random: Faker, date: string, country: string): s
     ? `${month}/${day}/${year}`
     : `${day}/${month}/${year}`;
   return random.helpers.arrayElement([slashes, `${Number(day)} ${monthName(month)} ${year}`]);
+}
+
+// A PM's email as someone typed it by hand: in another case, with a slip in
+// the name, or on another domain. Returns null if the result is a real
+// owner's email, which would then point at the wrong person.
+export function closeEmail(
+  random: Faker,
+  style: 'case' | 'typo' | 'domain',
+  email: string,
+  realEmails: Set<string>,
+): string | null {
+  const [user, domain] = email.split('@');
+  const variants = {
+    case: () =>
+      random.helpers.arrayElement([
+        user.replace(/(^|\.)\p{L}/gu, (start) => start.toUpperCase()) + `@${domain}`,
+        email.toUpperCase(),
+      ]),
+    typo: () => {
+      const slip = typo(random, user);
+      return slip === null ? null : `${slip}@${domain}`;
+    },
+    domain: () =>
+      `${user}@${random.helpers.arrayElement(EMAIL_DOMAINS.filter((other) => other !== domain))}`,
+  };
+  const variant = variants[style]();
+  return variant === null || realEmails.has(variant) ? null : variant;
 }
 
 export function impossibleDate(random: Faker, date: string): string {

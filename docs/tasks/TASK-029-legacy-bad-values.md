@@ -59,10 +59,10 @@ The import has to fix, flag or reject bad rows. With every defect listed, each o
 ## QA
 
 - **Built:**
-  - `scripts/legacy/services/bad-values.ts` (the new step), `scripts/legacy/constants/damage.ts` (all rates in one place), `scripts/legacy/helpers/value-damage.ts` (how each value is damaged), `scripts/legacy/constants/spellings.ts` (drifted picklists, currency styles)
-  - `scripts/legacy/helpers/csv.ts` (writes damaged lines), `scripts/legacy/generate.ts` (runs the step), `scripts/legacy/services/ground-truth.ts` (full defect entries)
-  - `scripts/legacy/helpers/times.ts`, `scripts/legacy/constants/offices.ts`, `scripts/legacy/constants/dates.ts` (created times and time zones)
-  - `scripts/legacy/services/duplicates.ts` (its defects now have a column and clean value too)
+  - `scripts/legacy/generator/services/bad-values.ts` (the new step), `scripts/legacy/generator/constants/damage.ts` (all rates in one place), `scripts/legacy/generator/helpers/value-damage.ts` (how each value is damaged), `scripts/legacy/generator/constants/spellings.ts` (drifted picklists, currency styles)
+  - `scripts/legacy/generator/helpers/csv.ts` (writes damaged lines), `scripts/legacy/generator/generate.ts` (runs the step), `scripts/legacy/generator/services/ground-truth.ts` (full defect entries)
+  - `scripts/legacy/generator/helpers/times.ts`, `scripts/legacy/generator/constants/offices.ts`, `scripts/legacy/generator/constants/dates.ts` (created times and time zones)
+  - `scripts/legacy/generator/services/duplicates.ts` (its defects now have a column and clean value too)
   - `src/types/legacy.types.ts`
 - **Checks:** lint pass, typecheck pass, tests pass (existing 228)
 - **Tests written:** None (skipped)

@@ -16,7 +16,7 @@
     "postinstall": "prisma generate",
     "test": "vitest run",
     "seed": "tsx --env-file=.env prisma/seed.ts",
-    "legacy:generate": "tsx scripts/legacy/generate.ts"
+    "legacy:generate": "tsx scripts/legacy/generator/generate.ts"
   },
   "repository": {
     "type": "git",

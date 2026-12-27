@@ -64,6 +64,26 @@ The BullMQ worker runs in its own process (`src/worker.ts`, `npm run worker`), a
 - Each run sets `expiring_soon` on experts whose compliance is complete but expires within 30 days, and clears it from everyone else.
 - A failed run is tried 3 times in total, waiting 1 minute, then 2. After that, the next run is the next day.
 
+## Old CRM import
+
+The import (PRD 06, T010) isn't a request either. It is four commands, and the whole import lives on its own in `scripts/legacy/import/`: `commands/` (entry points), `services/`, `repositories/` and `rules/`. Each command calls one service, and the services use the import's own repositories.
+
+```mermaid
+flowchart LR
+    CSV[("CSV files")] --> Stage["legacy:stage"]
+    Stage --> Rows[("import_rows")]
+    Rows --> Analyse["legacy:analyse"] --> Rows
+    Rows --> Fix["legacy:fix"] --> Rows
+    Rows --> Import["legacy:import"] --> DB[("experts, clients,<br/>projects, ...")]
+```
+
+- Only `legacy:stage` reads the CSV files. Only `legacy:import` writes to the real tables.
+- Every command handles clients, then experts, then projects, and takes `--entity` to run one only. Analyse, fix and import take `--dry-run`.
+- The cleaning and matching rules are plain functions in `rules/`, so they can be tested without a database.
+- **An exception to the layers (T001):** the import is used once, for the move from the old CRM, and then dropped. So it has its own repositories, which use Prisma and write straight to the app's tables (experts, clients, projects, companies, users), instead of going through each module's service. It reuses `src/lib/`, `src/types/` and the Prisma client from `src/repositories/prisma.ts`. Nothing in `src/` imports from it.
+- `npm run build` compiles it too, so it runs with plain `node` in production. The generator isn't built.
+- `legacy:score` reads `import_rows` and the generator's `ground-truth.json` and prints how well the import did.
+
 ## Layers
 
 ### Route
@@ -160,8 +180,11 @@ src/
   lib/              logger.ts, error-log.ts, redis.ts, password.ts, jwt.ts
 prisma/             schema, migrations, seed.ts runner and seeders/ (npm run seed)
 scripts/
-  legacy/           fake old CRM export for testing the import (npm run legacy:generate, TASK-027); not in the build
+  legacy/           old CRM tooling
+    generator/      fake old CRM export for testing the import (npm run legacy:generate, TASK-027); not in the build
                     generate.ts is the entry point; constants/, helpers/ and services/ hold the rest
+    import/         the old CRM import (legacy:stage, analyse, fix, import, score, PRD 06); in the build
+                    commands/, services/, repositories/ (own Prisma access) and rules/ (no database)
 tests/
   api/              Supertest API tests
   services/         service unit tests, repositories mocked

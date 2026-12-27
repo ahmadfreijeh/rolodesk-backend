@@ -1,5 +1,5 @@
 import type { Faker } from '@faker-js/faker';
-import { fromDateOnly } from '../../../src/lib/dates.js';
+import { fromDateOnly } from '../../../../src/lib/dates.js';
 import { OFFICES } from '../constants/offices.js';
 
 // Times in UTC, spread from one day up to another and in order, because the old

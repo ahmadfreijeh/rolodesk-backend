@@ -6,7 +6,7 @@ import type {
   LegacyMessyData,
   LegacyPlantedDefect,
   LegacyTruthEntity,
-} from '../../../src/types/legacy.types.js';
+} from '../../../../src/types/legacy.types.js';
 import { COMPANIES } from '../constants/companies.js';
 import { DUPLICATES_FROM, EXPORT_DATE } from '../constants/dates.js';
 import { NAME_KINDS, SHORT_NAMES } from '../constants/names.js';
@@ -234,6 +234,7 @@ export function plantDuplicates(seed: number, clean: LegacyCleanData): LegacyMes
     data: { experts, clients: clean.clients, projects },
     people: truthEntities('person', people, expertCopies),
     clients: truthEntities('client', clients),
+    owners: clean.owners,
     // In the order of the company list, so it doesn't depend on who came first.
     companies: COMPANIES.filter(({ name }) => otherNames.has(name)).map(({ name }) => ({
       name,

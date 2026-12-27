@@ -1,4 +1,4 @@
-import type { LegacyCompany } from '../../../src/types/legacy.types.js';
+import type { LegacyCompany } from '../../../../src/types/legacy.types.js';
 
 // Real companies. Sectors are the sector names the old CRM uses. An optional
 // name is left out when the company has none, or it is the same as the main one.

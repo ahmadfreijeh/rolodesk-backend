@@ -1,4 +1,4 @@
-import type { LegacyOffice } from '../../../src/types/legacy.types.js';
+import type { LegacyOffice } from '../../../../src/types/legacy.types.js';
 
 // Where the old CRM's records were typed.
 export const OFFICES: LegacyOffice[] = [

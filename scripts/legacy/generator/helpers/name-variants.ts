@@ -1,5 +1,5 @@
 import type { Faker } from '@faker-js/faker';
-import type { LegacyCompany, LegacyNameKind } from '../../../src/types/legacy.types.js';
+import type { LegacyCompany, LegacyNameKind } from '../../../../src/types/legacy.types.js';
 import { COMPANIES } from '../constants/companies.js';
 
 // Every name in the company list, so a misspelling can't turn into one of them.
