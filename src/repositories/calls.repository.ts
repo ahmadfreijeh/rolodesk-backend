@@ -38,8 +38,12 @@ export function updateCallCompletion(
   return db.call.update({ where: { id }, data, include: CALL_INCLUDE });
 }
 
+// A void call has no fee and no credits (PRD 04). The locked rate stays.
 export async function voidCall(id: string, db: Db = prisma): Promise<void> {
-  await db.call.update({ where: { id }, data: { status: CallStatus.Void } });
+  await db.call.update({
+    where: { id },
+    data: { status: CallStatus.Void, billableMinutes: null, feeAmount: null, credits: null },
+  });
 }
 
 // One query for the whole page of projects. A project with no calls gets 0.
