@@ -1,8 +1,8 @@
 # TASK-005: BullMQ worker and daily compliance job
 
-- **Status:** QA
+- **Status:** Done
 - **Depends on:** TASK-002, TASK-003, TASK-015
-- **Sources:** [PRD 05](../prd/05-daily-job-logs.md), [T004](../engineering/tdr/T004-daily-job-bullmq.md), [architecture.md](../engineering/architecture.md#daily-job), [database.md](../engineering/database.md)
+- **Sources:** [PRD 05](../../prd/05-daily-job-logs.md), [T004](../../engineering/tdr/T004-daily-job-bullmq.md), [architecture.md](../../engineering/architecture.md#daily-job), [database.md](../../engineering/database.md)
 
 ## What
 

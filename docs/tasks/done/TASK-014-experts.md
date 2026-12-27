@@ -2,9 +2,9 @@
 
 > **Changed on 2026-12-26.** The routes that create and edit experts, and add, edit and remove their roles, are removed because the UI doesn't use them. The steps below that call them no longer apply. `GET /experts/:id` stays.
 
-- **Status:** QA
+- **Status:** Done
 - **Depends on:** TASK-011, TASK-012
-- **Sources:** [PRD 03](../prd/03-experts-clients-projects.md), [database.md](../engineering/database.md), [T007](../engineering/tdr/T007-soft-delete.md)
+- **Sources:** [PRD 03](../../prd/03-experts-clients-projects.md), [database.md](../../engineering/database.md), [T007](../../engineering/tdr/T007-soft-delete.md)
 
 ## What
 

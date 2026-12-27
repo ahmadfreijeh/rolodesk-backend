@@ -1,8 +1,8 @@
 # TASK-015: Record compliance
 
-- **Status:** QA
+- **Status:** Done
 - **Depends on:** TASK-014
-- **Sources:** [PRD 01](../prd/01-login-roles-access.md), [PRD 03](../prd/03-experts-clients-projects.md), [database.md](../engineering/database.md), [architecture.md](../engineering/architecture.md)
+- **Sources:** [PRD 01](../../prd/01-login-roles-access.md), [PRD 03](../../prd/03-experts-clients-projects.md), [database.md](../../engineering/database.md), [architecture.md](../../engineering/architecture.md)
 
 ## What
 

@@ -2,9 +2,9 @@
 
 > **Removed on 2026-12-26.** The companies and sectors seeders and their starter lists are gone. `npm run seed` only adds roles and users; other data will come from the import of the old CRM export. The seeding steps below no longer apply.
 
-- **Status:** QA
+- **Status:** Done
 - **Depends on:** TASK-007
-- **Sources:** [PRD 03](../prd/03-experts-clients-projects.md), [database.md](../engineering/database.md)
+- **Sources:** [PRD 03](../../prd/03-experts-clients-projects.md), [database.md](../../engineering/database.md)
 
 ## What
 

@@ -1,8 +1,8 @@
 # TASK-021: Add an expert to a project and show the pipeline
 
-- **Status:** QA
+- **Status:** Done
 - **Depends on:** TASK-014, TASK-019
-- **Sources:** [PRD 02](../prd/02-pipeline.md), [PRD 01](../prd/01-login-roles-access.md), [database.md](../engineering/database.md), [architecture.md](../engineering/architecture.md)
+- **Sources:** [PRD 02](../../prd/02-pipeline.md), [PRD 01](../../prd/01-login-roles-access.md), [database.md](../../engineering/database.md), [architecture.md](../../engineering/architecture.md)
 
 ## What
 
